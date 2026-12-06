@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-05
 
-**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security and architecture batches bring the current standards inventory to 95.
+**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security and architecture batches bring the current standards inventory to 97.
 
 **Purpose:** establish evidence-based review state and a small-batch technical improvement plan. This is an audit, not an approval of draft standards.
 
@@ -18,7 +18,7 @@ The principal governance finding is **HIGH** priority: the former repository pri
 
 The main documentation gap remains limited implementation examples: none of the 36 technology guides contains a fenced code or configuration example, and the scanned domain and technology directories contain no fenced examples. A separate local security sample was added after the initial audit, but it does not provide broad domain or technology coverage. Most recommendations are brief prose. No specific unsafe technical statement was confirmed during this audit, but no draft guide should be treated as technically validated. The source links are generally credible and often primary, yet they are mostly live documentation URLs without a claim-to-edition map or tested examples.
 
-At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 95 pages: 29 `current`, 66 `draft`; the tracker has 50 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 30 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security and architecture standards remain draft pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
+At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 97 pages: 29 `current`, 68 `draft`; the tracker has 50 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 32 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security and architecture standards remain draft pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
 
 The initial Git inspection found branch `main`, no commits, no configured remote, and the repository baseline consisting of untracked project files. No pre-existing staged or modified files were found. A later inspection showed `origin` configured; the user confirmed it as the intended remote. No fetch or push was performed because remote synchronization was not requested. The authorized local baseline commit is separate from any publication or release.
 
@@ -58,7 +58,7 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | `18-reference` | 4 | Source, writing, glossary, and self-assessment guidance. |
 | **Initial audit total** | **87** | **29 front-matter `current`; 58 `draft` at baseline.** |
 
-Current follow-on inventory: **95 pages** (29 `current`, 66 `draft`); `01-architecture` now contains five pages and `06-security` contains eight pages. Added pages and expanded coverage are not approval evidence.
+Current follow-on inventory: **97 pages** (29 `current`, 68 `draft`); `01-architecture` now contains seven pages and `06-security` contains eight pages. Added pages and expanded coverage are not approval evidence.
 
 Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory.
 
@@ -66,7 +66,7 @@ Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CL
 
 ### Foundations and architecture
 
-The foundations provide coherent decision, maturity, and definition-of-done language. `engineering-maturity.md` explicitly rejects universal scores, which avoids false precision. The architecture batch now distinguishes design heuristics from styles and describes use, costs, security, performance, testing, and migration for 16 profiles. DDD, distributed systems, API/integration, system-design methodology, agent workflow, and reference architecture work remains in subsequent batches; all pages remain draft pending competent review.
+The foundations provide coherent decision, maturity, and definition-of-done language. `engineering-maturity.md` explicitly rejects universal scores, which avoids false precision. The architecture batches now distinguish design heuristics from styles, describe trade-offs for 16 profiles, and add strategic/tactical DDD plus failure-aware distributed-systems guidance. API/integration, system-design methodology, agent workflow, and reference architectures remain in subsequent batches; all pages remain draft pending competent review.
 
 ### Software development, backend, and frontend
 

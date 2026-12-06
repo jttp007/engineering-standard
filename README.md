@@ -30,7 +30,7 @@ See [INDEX.md](INDEX.md) for task-to-standard routing, lifecycle coverage, and c
 
 The repository contains Phase 1 foundations and initial domain and technology drafts for Phases 2–5, plus Phase 6 navigation, governance, and validation. The [progress tracker](PROGRESS.md) records what is implemented and what remains. Consult each page's status: draft guidance is not an approved normative standard.
 
-The independent quality review and per-document review state are recorded in [QUALITY_ASSESSMENT.md](QUALITY_ASSESSMENT.md) and [REVIEW_TRACKER.md](REVIEW_TRACKER.md). The current inventory has 95 standards pages; content status and review evidence remain distinct. [CHANGELOG.md](CHANGELOG.md) records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+The independent quality review and per-document review state are recorded in [QUALITY_ASSESSMENT.md](QUALITY_ASSESSMENT.md) and [REVIEW_TRACKER.md](REVIEW_TRACKER.md). The current inventory has 97 standards pages; content status and review evidence remain distinct. [CHANGELOG.md](CHANGELOG.md) records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keep it current
 

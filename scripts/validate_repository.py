@@ -36,6 +36,8 @@ REQUIRED_DOCS = [
     "06-security/security-testing.md",
     "01-architecture/architecture-principles.md",
     "01-architecture/architecture-styles.md",
+    "01-architecture/domain-driven-design.md",
+    "01-architecture/distributed-systems.md",
     "15-ai-agent-protocols/universal-agent-protocol.md",
     "18-reference/documentation-standard.md",
     "18-reference/validation-and-self-assessment.md",
