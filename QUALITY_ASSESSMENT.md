@@ -2,13 +2,13 @@
 
 **Audit date:** 2026-12-05
 
-**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. The follow-on security batch adds six standards, bringing the current standards inventory to 93.
+**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security and architecture batches bring the current standards inventory to 95.
 
 **Purpose:** establish evidence-based review state and a small-batch technical improvement plan. This is an audit, not an approval of draft standards.
 
 ## Executive summary
 
-At the initial audit baseline, the repository was a coherent and navigable standards library with 87 inventoried pages, 36 technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. The follow-on security batch adds six scoped security standards; the current inventory is 93 pages. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
+At the initial audit baseline, the repository was a coherent and navigable standards library with 87 inventoried pages, 36 technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. Follow-on security and architecture work brings the current inventory to 95 pages. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
 
 The mechanical baseline is healthy: `python scripts/validate_repository.py`, `python scripts/validate_structure.py`, and `python scripts/check_links.py` all passed before the audit edits. A live remote-link probe checked 126 URLs; it reported zero broken URLs and one unverified CISA URL because that host denied automated verification. These results establish repository shape and link reachability only. They do not validate technical claims, source currency, security controls, or examples.
 
@@ -18,7 +18,7 @@ The principal governance finding is **HIGH** priority: the former repository pri
 
 The main documentation gap remains limited implementation examples: none of the 36 technology guides contains a fenced code or configuration example, and the scanned domain and technology directories contain no fenced examples. A separate local security sample was added after the initial audit, but it does not provide broad domain or technology coverage. Most recommendations are brief prose. No specific unsafe technical statement was confirmed during this audit, but no draft guide should be treated as technically validated. The source links are generally credible and often primary, yet they are mostly live documentation URLs without a claim-to-edition map or tested examples.
 
-At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. After the security follow-on, 29 remain `current` and 64 are `draft`; the current tracker has 93 rows with 50 `NEEDS_RESEARCH`, 16 `NEEDS_IMPROVEMENT`, and 27 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security standards remain draft pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
+At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 95 pages: 29 `current`, 66 `draft`; the tracker has 50 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 30 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security and architecture standards remain draft pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
 
 The initial Git inspection found branch `main`, no commits, no configured remote, and the repository baseline consisting of untracked project files. No pre-existing staged or modified files were found. A later inspection showed `origin` configured; the user confirmed it as the intended remote. No fetch or push was performed because remote synchronization was not requested. The authorized local baseline commit is separate from any publication or release.
 
@@ -44,7 +44,7 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | Section | Pages | Audit observation |
 | --- | ---: | --- |
 | `00-foundations` | 5 | Useful shared principles and workflow guidance; validate their applicability and normative meaning. |
-| `01-architecture` | 3 | Covers system design, patterns, and ADRs; all require substantive review. |
+| `01-architecture` | 3 | At the initial audit baseline, system design, patterns, and ADRs were present; the follow-on architecture batch has since added principles and style selection. |
 | `02-development` | 5 | Covers coding, type safety, errors, docs, and refactoring; implementation examples are absent. |
 | `03-frontend` | 1 | One broad frontend baseline; accessibility and framework-specific behavior need research. |
 | `04-backend` | 2 | Backend baseline and API design; security, compatibility, and operational details need deeper evidence. |
@@ -58,7 +58,7 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | `18-reference` | 4 | Source, writing, glossary, and self-assessment guidance. |
 | **Initial audit total** | **87** | **29 front-matter `current`; 58 `draft` at baseline.** |
 
-Current follow-on inventory: **93 pages** (29 `current`, 64 `draft`); `06-security` now contains eight pages (the original baseline and threat-modeling pages plus authentication, authorization, API security, secrets management, vulnerability management, and security testing). The extra inventory is not approval evidence.
+Current follow-on inventory: **95 pages** (29 `current`, 66 `draft`); `01-architecture` now contains five pages and `06-security` contains eight pages. Added pages and expanded coverage are not approval evidence.
 
 Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory.
 
@@ -66,7 +66,7 @@ Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CL
 
 ### Foundations and architecture
 
-The foundations provide coherent decision, maturity, and definition-of-done language. `engineering-maturity.md` explicitly rejects universal scores, which avoids false precision. These materials remain abstract and have few direct examples; validate whether principles conflict with real team constraints. Architecture pages name useful concepts but need decision criteria, consequences, and tested examples for service boundaries, synchronous/asynchronous communication, data ownership, deployment topology, and failure containment. Do not make an architecture pattern a default without identifying workload and operational cost.
+The foundations provide coherent decision, maturity, and definition-of-done language. `engineering-maturity.md` explicitly rejects universal scores, which avoids false precision. The architecture batch now distinguishes design heuristics from styles and describes use, costs, security, performance, testing, and migration for 16 profiles. DDD, distributed systems, API/integration, system-design methodology, agent workflow, and reference architecture work remains in subsequent batches; all pages remain draft pending competent review.
 
 ### Software development, backend, and frontend
 
@@ -82,7 +82,7 @@ The follow-on security batch expanded the baseline, threat-modeling method, secu
 
 ### Security follow-on implementation status — 2026-12-06
 
-Six new standards were added and existing security-adjacent pages were expanded. The current review tracker assigns four new pages `READY_FOR_VALIDATION` and two `NEEDS_RESEARCH`; the baseline and threat-modeling standard are also ready for competent validation. `security-testing` now has evidence for a selected local toolchain, and the AI review protocol explicitly requires ten checks. Overall 93-page counts are 50 `NEEDS_RESEARCH`, 16 `NEEDS_IMPROVEMENT`, and 27 `READY_FOR_VALIDATION`. The local sample has 15 passing pytest cases, passing Ruff and Bandit checks, a clean `pip-audit` after upgrading setuptools to 84.2.1, and passing `pip check`; a local Uvicorn smoke check returned 401 with request ID and no-store headers. No security page is validated. The external reference probe found no confirmed broken URLs but could not verify five hosts/requests. A competent independent reviewer must still assess the standards, threat model, code, source applicability, and residual risks.
+At the security-only checkpoint, six new standards had been added and existing security-adjacent pages expanded. That 93-page snapshot had 50 `NEEDS_RESEARCH`, 16 `NEEDS_IMPROVEMENT`, and 27 `READY_FOR_VALIDATION`; the current 95-page tracker is summarized above. The security batch assigned four new pages `READY_FOR_VALIDATION` and two `NEEDS_RESEARCH`; the baseline and threat-modeling standard were also ready for competent validation. `security-testing` has evidence for a selected local toolchain, and the AI review protocol explicitly requires ten checks. The local sample has 15 passing pytest cases, passing Ruff and Bandit checks, a clean `pip-audit` after upgrading setuptools to 84.2.1, and passing `pip check`; a local Uvicorn smoke check returned 401 with request ID and no-store headers. No security page is validated. The external reference probe found no confirmed broken URLs but could not verify five hosts/requests. A competent independent reviewer must still assess the standards, threat model, code, source applicability, and residual risks.
 
 ### Delivery, infrastructure, and networking
 
