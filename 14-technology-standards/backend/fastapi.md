@@ -29,6 +29,10 @@ Use the [authentication standard](../../06-security/authentication.md) for OAuth
 
 Use an ASGI server with bounded worker and connection counts; scale from measured CPU, memory, and I/O. Set timeouts, readiness, graceful shutdown, and proxy headers narrowly. Avoid multiple workers each exceeding DB pool capacity.
 
+## Backend standards mapping
+
+Apply the shared [backend baseline](../../04-backend/backend-baseline.md), [API design](../../04-backend/api-design.md), [data integration](../../04-backend/data-integration.md), [background processing](../../04-backend/background-processing.md), and [observability](../../04-backend/observability.md). Use lifespan for process-owned clients/pools and deterministic cleanup. Keep `async def` endpoints on non-blocking dependencies; ordinary `def` handlers are run through the framework's thread pool, whose capacity must be considered. Use dependencies for identity/resource wiring, but enforce object and tenant policy in the operation that owns the invariant.
+
 ## Anti-patterns and production readiness
 
 Avoid blocking async endpoints, leaking internal exception detail, conflating ORM and public schemas, and treating docs generation as validation. Verify dependencies, authorization, pool math, OpenAPI contract, and production worker lifecycle.
@@ -37,6 +41,7 @@ Avoid blocking async endpoints, leaking internal exception detail, conflating OR
 
 - FastAPI documentation: https://fastapi.tiangolo.com/
 - Pydantic documentation: https://docs.pydantic.dev/latest/
+- FastAPI lifespan and async behavior: https://fastapi.tiangolo.com/advanced/events/ and https://fastapi.tiangolo.com/async/ (reviewed 2026-12-06)
 
 ## Last reviewed
 

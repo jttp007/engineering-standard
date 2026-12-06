@@ -11,7 +11,7 @@ An actionable, technology-aware engineering knowledge base for developers and AI
 
 Claude Code and Codex adapters are in [CLAUDE.md](CLAUDE.md) and [CODEX.md](CODEX.md). GitHub Copilot's repository adapter is [.github/copilot-instructions.md](.github/copilot-instructions.md). Other tools can use AGENTS.md or adapt the portable guidance; support for particular filenames varies by product and version.
 
-A [local-only secure FastAPI reference](examples/secure-fastapi/README.md) demonstrates selected authentication, tenant authorization, validation, logging, error, database, and test controls. Its [worked threat model](examples/secure-fastapi/THREAT_MODEL.md) and limitations are explicit; it is not a production security certification.
+A [local-only FastAPI backend reference](examples/secure-fastapi/README.md) demonstrates a tenant-scoped REST API, idempotency, durable job workflow, W3C trace-context correlation, structured logging, webhook signature/replay handling, and positive/negative tests. Its [worked threat model](examples/secure-fastapi/THREAT_MODEL.md) and limitations are explicit; it is not a production security certification.
 
 ## How to use this library
 
@@ -28,9 +28,9 @@ See [INDEX.md](INDEX.md) for task-to-standard routing, lifecycle coverage, and c
 
 ## Current status
 
-The repository contains Phase 1 foundations and initial domain and technology drafts for Phases 2–5, plus Phase 6 navigation, governance, and validation. The [progress tracker](PROGRESS.md) records what is implemented and what remains. Consult each page's status: draft guidance is not an approved normative standard.
+The repository contains Phase 1 foundations, domain and technology drafts for Phases 2–5, plus Phase 6 navigation, governance, and validation. Phase 2D has a focused backend/API standards set and a local reference implementation; it remains pending independent review. The [progress tracker](PROGRESS.md) records what is implemented and what remains. Consult each page's status: draft guidance is not an approved normative standard.
 
-The independent quality review and per-document review state are recorded in [QUALITY_ASSESSMENT.md](QUALITY_ASSESSMENT.md) and [REVIEW_TRACKER.md](REVIEW_TRACKER.md). The current inventory has 100 standards pages; content status and review evidence remain distinct. [CHANGELOG.md](CHANGELOG.md) records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+The independent quality review and per-document review state are recorded in [QUALITY_ASSESSMENT.md](QUALITY_ASSESSMENT.md) and [REVIEW_TRACKER.md](REVIEW_TRACKER.md). The current inventory has 103 standards pages; content status and review evidence remain distinct. [CHANGELOG.md](CHANGELOG.md) records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keep it current
 

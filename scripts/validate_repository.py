@@ -41,6 +41,11 @@ REQUIRED_DOCS = [
     "01-architecture/reference-architectures.md",
     "01-architecture/domain-driven-design.md",
     "01-architecture/distributed-systems.md",
+    "04-backend/backend-baseline.md",
+    "04-backend/api-design.md",
+    "04-backend/data-integration.md",
+    "04-backend/background-processing.md",
+    "04-backend/observability.md",
     "15-ai-agent-protocols/architecture-design-protocol.md",
     "15-ai-agent-protocols/universal-agent-protocol.md",
     "18-reference/documentation-standard.md",
@@ -56,8 +61,11 @@ REQUIRED_EXAMPLE_FILES = [
     "examples/secure-fastapi/src/secure_fastapi_demo/database.py",
     "examples/secure-fastapi/src/secure_fastapi_demo/security.py",
     "examples/secure-fastapi/src/secure_fastapi_demo/seed.py",
+    "examples/secure-fastapi/src/secure_fastapi_demo/worker.py",
     "examples/secure-fastapi/tests/test_security.py",
+    "examples/secure-fastapi/openapi.json",
     "examples/secure-fastapi/scripts/check.ps1",
+    "examples/secure-fastapi/scripts/export_openapi.py",
 ]
 REQUIRED_TECH = [
     "languages/typescript.md", "languages/javascript.md", "languages/python.md",

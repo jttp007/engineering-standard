@@ -2,8 +2,8 @@
 id: technology.language.typescript
 status: draft
 owner: TypeScript Standards Maintainer
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-06
+next_review: 2027-06-06
 ---
 # TypeScript
 
@@ -14,6 +14,10 @@ No project runtime or compiler version is prescribed. Pin the TypeScript compile
 ## Recommended architecture and structure
 
 Use domain-oriented modules and explicit application boundaries. For packages, separate public entry points from internal implementation. Keep browser and server code in distinct dependency graphs. Organize larger applications by feature rather than technical layer alone.
+
+## Backend standards mapping
+
+Apply the shared [backend baseline](../../04-backend/backend-baseline.md), [API design](../../04-backend/api-design.md), [data integration](../../04-backend/data-integration.md), [background processing](../../04-backend/background-processing.md), and [observability](../../04-backend/observability.md). TypeScript annotations are erased at runtime, so use runtime schemas at HTTP, message, configuration, and database-decoding boundaries. Derive or test static types against those schemas; do not treat a cast or generated client type as validation.
 
 ## Conventions and type safety
 
@@ -56,7 +60,8 @@ Deploy only supported Node.js or browser targets, with source maps and error rep
 - TypeScript handbook: https://www.typescriptlang.org/docs/handbook/intro.html
 - TSConfig reference: https://www.typescriptlang.org/tsconfig/
 - Node.js releases: https://nodejs.org/en/about/previous-releases
+- Type erasure and runtime behavior: https://www.typescriptlang.org/docs/handbook/2/basic-types.html (reviewed 2026-12-06)
 
 ## Last reviewed
 
-2026-12-05
+2026-12-06

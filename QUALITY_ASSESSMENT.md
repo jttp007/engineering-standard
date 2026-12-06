@@ -2,13 +2,15 @@
 
 **Audit date:** 2026-12-05
 
-**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security and architecture batches bring the current standards inventory to 100.
+**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security, architecture, and Phase 2D backend batches bring the current standards inventory to 103.
+
+**Latest implementation checkpoint:** Phase 2D backend/API standards and shared FastAPI examples were added on 2026-12-06. They remain drafts pending independent technical review.
 
 **Purpose:** establish evidence-based review state and a small-batch technical improvement plan. This is an audit, not an approval of draft standards.
 
 ## Executive summary
 
-At the initial audit baseline, the repository was a coherent and navigable standards library with 87 inventoried pages, 36 technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. Follow-on security and architecture work brings the current inventory to 100 pages. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
+At the initial audit baseline, the repository was a coherent and navigable standards library with 87 inventoried pages, 36 technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. Follow-on security, architecture, and backend work brings the current inventory to 103 pages. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
 
 The mechanical baseline is healthy: `python scripts/validate_repository.py`, `python scripts/validate_structure.py`, and `python scripts/check_links.py` all passed before the audit edits. A live remote-link probe checked 126 URLs; it reported zero broken URLs and one unverified CISA URL because that host denied automated verification. These results establish repository shape and link reachability only. They do not validate technical claims, source currency, security controls, or examples.
 
@@ -16,9 +18,9 @@ After the audit edits, the expanded `python scripts/validate_repository.py`, `py
 
 The principal governance finding is **HIGH** priority: the former repository priority list put user/project constraints before legal and security obligations and did not state that repository guidance is subordinate to platform/system/developer instructions and tool-permission boundaries. The README and agent adapters now state those boundaries and the ordered project-level hierarchy. Security and threat-model guidance remains draft and needs source-by-source review before it can support production decisions.
 
-The main documentation gap remains limited implementation examples: none of the 36 technology guides contains a fenced code or configuration example, and the scanned domain and technology directories contain no fenced examples. A separate local security sample was added after the initial audit, but it does not provide broad domain or technology coverage. Most recommendations are brief prose. No specific unsafe technical statement was confirmed during this audit, but no draft guide should be treated as technically validated. The source links are generally credible and often primary, yet they are mostly live documentation URLs without a claim-to-edition map or tested examples.
+The main documentation gap remains limited implementation examples: none of the 36 technology guides contains a fenced runnable code or configuration example on its own page. The Phase 2D local FastAPI sample now demonstrates a REST/OpenAPI contract, multi-tenant resource authorization, transactional idempotency, a durable job workflow, trace-context correlation, structured logs, and webhook signature/replay handling. It is one SQLite/FastAPI implementation, not broad language/framework coverage or production proof. No draft guide should be treated as technically validated.
 
-At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 100 pages: 27 `current`, 73 `draft`; the tracker has 49 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 36 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security and architecture standards remain draft pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
+At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 103 pages: 27 `current`, 76 `draft`; the tracker has 32 `NEEDS_RESEARCH`, 34 `NEEDS_IMPROVEMENT`, and 37 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security, architecture, and backend standards remain drafts pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
 
 The initial Git inspection found branch `main`, no commits, no configured remote, and the repository baseline consisting of untracked project files. No pre-existing staged or modified files were found. A later inspection showed `origin` configured; the user confirmed it as the intended remote. No fetch or push was performed because remote synchronization was not requested. The authorized local baseline commit is separate from any publication or release.
 
@@ -47,7 +49,7 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | `01-architecture` | 3 | At the initial audit baseline, system design, patterns, and ADRs were present; the follow-on architecture batch has since added principles and style selection. |
 | `02-development` | 5 | Covers coding, type safety, errors, docs, and refactoring; implementation examples are absent. |
 | `03-frontend` | 1 | One broad frontend baseline; accessibility and framework-specific behavior need research. |
-| `04-backend` | 2 | Backend baseline and API design; security, compatibility, and operational details need deeper evidence. |
+| `04-backend` | 5 | Backend baseline, API design, data integration, background processing, and observability; detailed guidance and one shared executable example now exist, with engine/queue/telemetry validation still open. |
 | `05-databases` | 1 | Broad database baseline; engine-specific documents add breadth but not runnable migrations or queries. |
 | `06-security` | 2 at initial audit | Security baseline and threat modeling; the audit identified missing implementation profiles and scenario review. |
 | `07-devops`–`13-git-and-workflows` | 7 | Delivery, infrastructure, networking, testing, performance, reliability/incident response, and change management. |
@@ -58,7 +60,7 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | `18-reference` | 4 | Source, writing, glossary, and self-assessment guidance. |
 | **Initial audit total** | **87** | **29 front-matter `current`; 58 `draft` at baseline.** |
 
-Current follow-on inventory: **100 pages** (27 `current`, 73 `draft`); `01-architecture` now contains nine pages, `06-security` contains eight pages, and `15-ai-agent-protocols` contains eight pages. Added pages and expanded coverage are not approval evidence.
+Current follow-on inventory: **103 pages** (27 `current`, 76 `draft`); `01-architecture` now contains nine pages, `04-backend` has five pages, `06-security` contains eight pages, and `15-ai-agent-protocols` contains eight pages. Added pages and expanded coverage are not approval evidence.
 
 Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory.
 
@@ -70,7 +72,13 @@ The foundations provide coherent decision, maturity, and definition-of-done lang
 
 ### Software development, backend, and frontend
 
-The development pages cover core concerns but do not show complete, reviewable code flows. Review mandatory versus recommended language, failure behavior, compatibility, dependency policy, and production diagnostics. Backend and API guidance needs explicit authentication/authorization examples, object-level access checks, request validation, pagination and resource limits, idempotency, version/deprecation policy, and an error contract. Frontend guidance needs concrete accessible interaction examples, browser/security boundary treatment, state and request lifecycle decisions, and framework-version compatibility. The architecture-level API/integration standard adds current protocol/specification references checked on 2026-12-06; that source review does not verify a product implementation or an executable contract example.
+The development pages cover core concerns but do not show complete, reviewable code flows. Review mandatory versus recommended language, failure behavior, compatibility, dependency policy, and production diagnostics. Phase 2D added backend/API detail and the shared executable sample below; the API contract is tested against a checked-in OpenAPI description. Frontend guidance still needs concrete accessible interaction examples, browser/security boundary treatment, state/request lifecycle decisions, and framework-version compatibility.
+
+### Phase 2D backend/API implementation status — 2026-12-06
+
+Five backend standards now cover application architecture and lifecycle, API implementation, data integration, background processing, and observability. The 14 prioritized technology guides plus the Go services guide now link to this common baseline; the version-sensitive claims in those pages were checked against official sources on 2026-12-06. The guides and five domain standards remain drafts, and the technology pages still lack framework-specific executable examples.
+
+The local FastAPI sample's `scripts/check.ps1` passed 30 pytest cases, formatting/lint, Bandit, `pip-audit`, and `pip check` on Python 3.14.3 with its pinned dependencies. Tests cover positive and negative API, authorization, idempotency, job, trace-context/logging, and webhook behavior. The OpenAPI artifact documents runtime error responses and is compared for exact equality. On 2026-12-06 the repository validator passed all 103 standards pages, structure and internal links passed, and external reachability checked 227 references with zero identified broken and seven not verified. These checks do not establish production behavior: there are no distributed queue leases/retries/DLQ/scheduler, dependency-timeout or pool-exhaustion exercise, real OpenTelemetry spans/exporter/metrics, provider-specific webhook signature, or OAuth/OIDC integration. The sample and standards remain pending independent review.
 
 ### Databases and data
 
@@ -78,11 +86,11 @@ The general database standard and five engine guides mention migrations, least p
 
 ### Security and privacy
 
-The follow-on security batch expanded the baseline, threat-modeling method, secure coding, authentication, authorization, API, secrets, vulnerability, testing, database, infrastructure, and incident guidance, with dated OWASP/NIST/IETF/CISA references. A complete fictional threat model and a local FastAPI + SQLite sample with 15 tests are present. The material remains draft and has not received independent qualified approval. OAuth/OIDC provider integration, MFA/recovery, cloud IAM, production network, secrets-manager configuration, and operational vulnerability SLAs remain outside the sample and require separate product-specific review. Do not convert an awareness list into a compliance claim.
+The follow-on security batch expanded the baseline, threat-modeling method, secure coding, authentication, authorization, API, secrets, vulnerability, testing, database, infrastructure, and incident guidance, with dated OWASP/NIST/IETF/CISA references. At that checkpoint, the fictional threat model and local FastAPI + SQLite sample had 15 tests; Phase 2D extended the sample and updated the threat model as detailed below. The material remains draft and has not received independent qualified approval. OAuth/OIDC provider integration, MFA/recovery, cloud IAM, production network, secrets-manager configuration, and operational vulnerability SLAs remain outside the sample and require separate product-specific review. Do not convert an awareness list into a compliance claim.
 
 ### Security follow-on implementation status — 2026-12-06
 
-At the security-only checkpoint, six new standards had been added and existing security-adjacent pages expanded. That 93-page snapshot had 50 `NEEDS_RESEARCH`, 16 `NEEDS_IMPROVEMENT`, and 27 `READY_FOR_VALIDATION`; the current 95-page tracker is summarized above. The security batch assigned four new pages `READY_FOR_VALIDATION` and two `NEEDS_RESEARCH`; the baseline and threat-modeling standard were also ready for competent validation. `security-testing` has evidence for a selected local toolchain, and the AI review protocol explicitly requires ten checks. The local sample has 15 passing pytest cases, passing Ruff and Bandit checks, a clean `pip-audit` after upgrading setuptools to 84.2.1, and passing `pip check`; a local Uvicorn smoke check returned 401 with request ID and no-store headers. No security page is validated. The external reference probe found no confirmed broken URLs but could not verify five hosts/requests. A competent independent reviewer must still assess the standards, threat model, code, source applicability, and residual risks.
+At the security-only checkpoint, six new standards had been added and existing security-adjacent pages expanded. That historic 93-page snapshot had 50 `NEEDS_RESEARCH`, 16 `NEEDS_IMPROVEMENT`, and 27 `READY_FOR_VALIDATION`; the current 103-page tracker is summarized above. The security batch assigned four new pages `READY_FOR_VALIDATION` and two `NEEDS_RESEARCH`; the baseline and threat-modeling standard were also ready for competent validation. `security-testing` has evidence for a selected local toolchain, and the AI review protocol explicitly requires ten checks. The original sample checkpoint had 15 tests; Phase 2D extended it to 30 passing cases as recorded above. No security page is validated. A competent independent reviewer must still assess the standards, threat model, code, source applicability, and residual risks.
 
 ### Delivery, infrastructure, and networking
 
@@ -100,7 +108,7 @@ The hierarchy is now explicit: applicable platform/system/developer and tool per
 
 ## Technology coverage assessment
 
-All 36 requested pages exist: 10 languages, five frontend frameworks, nine backend runtimes/frameworks, five databases, and seven infrastructure/cloud tools. The catalog and index make them findable. All 36 remain `draft` and provide no fenced, runnable code or configuration example. The `Version context` sections instruct maintainers to pin or check compatibility, but the pages do not specify a reviewed version or edition basis. This is appropriate for avoiding stale hard-coded versions, but insufficient evidence for approval: record the version and source checked during each review, and specify applicability or explicitly say that behavior varies by release/service.
+All 36 requested pages exist: 10 languages, five frontend frameworks, nine backend runtimes/frameworks, five databases, and seven infrastructure/cloud tools. The catalog and index make them findable. All remain `draft` and have no fenced runnable example on their own pages. Phase 2D added source-checked release/support context to the 14 priority backend technologies and Go services and routed them through shared backend guidance. Their framework-specific behaviors and examples still need a named-toolchain review; the remaining technology pages need the same version/source evidence as their review batches proceed.
 
 No concrete incorrect version claim was confirmed. The examined source set indicates: OWASP Top 10:2025 is the current released web awareness edition; OWASP API Security Top 10:2023 is the edition referenced in the current official API project materials; NIST SP 800-218 v1.1 is final while SP 800-218 Rev. 1 / SSDF v1.2 was listed as a draft on NIST's publication page. The repository should name those editions and distinguish draft from final where it relies on them. Its OWASP web reference already names 2025; the API project reference does not pin 2023. `OpenAPI` uses a `latest` URL, which is intentionally dynamic but should be paired with the reviewed OAS version when writing version-sensitive guidance.
 
@@ -200,7 +208,7 @@ Promote an individual standard only when all applicable items are evidenced in i
 
 - Most domain and all technology-specific guidance remains draft; none received full technical validation in this pass.
 - The audit is a documentation review, not a penetration test, compliance assessment, production-readiness sign-off, or independent review by a named subject-matter expert.
-- Examples were not available to compile/run; future examples may expose implementation flaws and require revision.
+- The Phase 2D FastAPI sample passes its selected local checks, but most domain guides and all technology pages still lack runnable examples. Passing checks do not rule out implementation flaws; examples and standards require independent review.
 - Live source pages and vendor support policies can change after the audit date. Recheck on review trigger and before implementation/release.
 - One CISA URL was not remotely verified due host refusal; all other 125 probed URLs returned without an identified broken-link error, but semantic relevance was not established.
 - The repository currently has no remote and no prior commit history. The first authorized commit must be reviewed as an initial complete baseline, not treated as a published release.

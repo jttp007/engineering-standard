@@ -2,8 +2,8 @@
 id: technology.backend.express
 status: draft
 owner: Backend Standards Maintainer
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-06
+next_review: 2027-06-06
 ---
 # Express
 
@@ -31,11 +31,16 @@ Set request and header timeouts, body limits, pool sizes, and graceful shutdown.
 
 Avoid missing async error handling, route-level duplicated authorization, broad trust proxy settings, and default error pages. Verify middleware order, version-specific error handling, security headers, limits, logs, and health.
 
+## Backend standards mapping
+
+Apply the shared [backend baseline](../../04-backend/backend-baseline.md), [API design](../../04-backend/api-design.md), [data integration](../../04-backend/data-integration.md), [background processing](../../04-backend/background-processing.md), and [observability](../../04-backend/observability.md). Register request IDs, error handling, security middleware, parsing limits, authentication, routing, and terminal error handling in an intentional order. Error middleware belongs after routes and must preserve the response contract while logging a safe correlation ID. Match async error propagation to the pinned Express major and test rejected handlers; do not assume behavior from examples written for another major.
+
 ## References
 
 - Express documentation: https://expressjs.com/
 - Express production security: https://expressjs.com/en/advanced/best-practice-security.html
+- Express production performance and reliability: https://expressjs.com/en/advanced/best-practice-performance.html (reviewed 2026-12-06)
 
 ## Last reviewed
 
-2026-12-05
+2026-12-06

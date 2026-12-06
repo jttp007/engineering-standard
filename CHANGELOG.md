@@ -13,6 +13,8 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Domain-Driven Design and distributed-systems standards covering domain boundaries, invariants, consistency, delivery semantics, and failure handling.
 - Repeatable system-design methodology, API/integration decision guidance, and technology-neutral modular-monolith and asynchronous-service reference architectures.
 - An architecture design protocol with 12 required steps, explicit ADR requirements, and a severity-rated architecture review checklist.
+- Backend engineering and API design guidance covering application boundaries, lifecycle, concurrency, performance, API contracts, compatibility, data integration, background processing, and observability.
+- FastAPI reference scenarios and tests for a checked-in OpenAPI description, tenant-scoped REST, transactional idempotency, a durable job workflow, W3C trace-context correlation, and signed/replay-protected webhook acceptance.
 
 ### Changed
 
@@ -27,3 +29,5 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Updated the index, review tracker, progress and quality records, README inventory, and required-document validation for the expanded architecture library.
 - Expanded ADR guidance and its template; downgraded the materially revised architecture checklist and ADR template to draft until independent review. The validator now requires all ADR decision-impact sections.
 - Expanded the AI security-review protocol to require ten explicit checks and updated the security checklist with authorization, tenant, privacy, verification, residual-risk, and human-approval gates.
+- Added focused backend data-integration, background-processing, and observability standards; expanded backend/API standards and routed requested Node.js, TypeScript, NestJS, Express, Python, FastAPI, Django, PHP, Laravel, Go, Java, Spring Boot, C#, and ASP.NET Core guides through them.
+- Added OpenAPI and worker assets to structural validation requirements; preserved draft status and recorded Phase 2D review gaps, source dates, and sample limitations in the progress and review trackers.
