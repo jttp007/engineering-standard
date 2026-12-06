@@ -2,14 +2,14 @@
 id: technology.language.python
 status: draft
 owner: Python Standards Maintainer
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-06
+next_review: 2027-06-06
 ---
 # Python
 
 ## Version context
 
-Pin a supported CPython minor version for production and CI; verify the current Python support lifecycle and dependency compatibility before upgrades.
+Pin a supported CPython minor version for production and CI; verify the current Python support lifecycle and dependency compatibility before upgrades. As checked 2026-12-06, Python 3.15 and 3.14 were in bug-fix support, 3.13 and 3.12 in security-fix support; verify the official status table before choosing because this changes over time.
 
 ## Recommended architecture and structure
 
@@ -40,6 +40,10 @@ Use pytest or the repository's established runner; isolate filesystem, clock, ra
 
 Build an immutable wheel or container and run as a non-root identity. Avoid import-time side effects, global mutable state, unbounded thread creation, and catch-all exceptions that return success.
 
+## Backend standards mapping
+
+Apply the shared [backend baseline](../../04-backend/backend-baseline.md), [API design](../../04-backend/api-design.md), [data integration](../../04-backend/data-integration.md), [background processing](../../04-backend/background-processing.md), and [observability](../../04-backend/observability.md). Use context managers for transaction/connection lifetime. In asyncio code, propagate cancellation and deadlines, and do not block the event loop with synchronous database, filesystem, or CPU-heavy work.
+
 ## Production readiness
 
 - [ ] Python and dependency versions are supported and reproducible
@@ -52,7 +56,8 @@ Build an immutable wheel or container and run as a non-root identity. Avoid impo
 - Python documentation: https://docs.python.org/3/
 - Python typing: https://docs.python.org/3/library/typing.html
 - Python release lifecycle: https://devguide.python.org/versions/
+- Python supported version status checked 2026-12-06: https://devguide.python.org/versions/
 
 ## Last reviewed
 
-2026-12-05
+2026-12-06

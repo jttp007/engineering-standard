@@ -15,10 +15,10 @@ try {
     & $python -m pytest
     if ($LASTEXITCODE -ne 0) { throw "pytest failed with exit code $LASTEXITCODE" }
 
-    & $ruff format --check src tests
+    & $ruff format --check src tests scripts
     if ($LASTEXITCODE -ne 0) { throw "Ruff format check failed with exit code $LASTEXITCODE" }
 
-    & $ruff check src tests
+    & $ruff check src tests scripts
     if ($LASTEXITCODE -ne 0) { throw "Ruff lint failed with exit code $LASTEXITCODE" }
 
     & $bandit -q -r src

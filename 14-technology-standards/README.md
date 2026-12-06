@@ -2,12 +2,14 @@
 id: technology.catalog
 status: current
 owner: Technology Standards Maintainer
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-06
+next_review: 2027-06-06
 ---
 # Technology standards catalog
 
 These pages define focused defaults for the named ecosystems. They supplement, and do not repeat, the domain standards in INDEX.md. For each adoption, pin the project's actual runtime, framework, engine, provider, and tool versions; verify support and upgrade policy from the official references linked by the page.
+
+Individual technology pages are drafts pending competent review. A checked release date or official link is evidence for that specific version statement, not approval of the whole guide.
 
 ## Languages
 
@@ -31,6 +33,8 @@ These pages define focused defaults for the named ecosystems. They supplement, a
 - [Svelte](frontend/svelte.md)
 
 ## Backend
+
+Backend guides add ecosystem-specific advice to the shared [backend baseline](../04-backend/backend-baseline.md), [API design](../04-backend/api-design.md), [data integration](../04-backend/data-integration.md), [background processing](../04-backend/background-processing.md), and [observability](../04-backend/observability.md). Review the named official lifecycle/support sources before selecting a version.
 
 - [Node.js](backend/nodejs.md)
 - [NestJS](backend/nestjs.md)

@@ -2,14 +2,14 @@
 id: technology.language.csharp
 status: draft
 owner: .NET Standards Maintainer
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-06
+next_review: 2027-06-06
 ---
 # C#
 
 ## Version context
 
-Pin the .NET SDK and target framework; check Microsoft's current support lifecycle and servicing policy before upgrades.
+Pin the .NET SDK and target framework; check Microsoft's current support lifecycle and servicing policy before upgrades. On 2026-12-06, .NET 10 was the active LTS release and .NET 11 the active STS release; deploy the latest supported patch for the selected train.
 
 ## Recommended architecture and structure
 
@@ -50,11 +50,16 @@ Deploy a framework-dependent or self-contained artifact intentionally. Set conta
 - [ ] Cancellation, disposal, and authorization paths are verified
 - [ ] Deployment mode and health/shutdown behavior are documented
 
+## Backend standards mapping
+
+Apply the shared [backend baseline](../../04-backend/backend-baseline.md), [API design](../../04-backend/api-design.md), [data integration](../../04-backend/data-integration.md), [background processing](../../04-backend/background-processing.md), and [observability](../../04-backend/observability.md). Propagate `CancellationToken` through request-scoped I/O and background work, dispose connections/streams asynchronously when supported, validate options at startup, and avoid storing request or tenant state in singleton services.
+
 ## References
 
 - .NET documentation: https://learn.microsoft.com/dotnet/
 - .NET support policy: https://dotnet.microsoft.com/platform/support/policy/dotnet-core
+- .NET supported releases checked 2026-12-06: https://dotnet.microsoft.com/platform/support/policy
 
 ## Last reviewed
 
-2026-12-05
+2026-12-06
