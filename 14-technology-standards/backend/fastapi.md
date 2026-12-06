@@ -2,8 +2,8 @@
 id: technology.backend.fastapi
 status: draft
 owner: Backend Standards Maintainer
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-06
+next_review: 2027-06-06
 ---
 # FastAPI
 
@@ -23,6 +23,8 @@ Use type hints and Pydantic for runtime boundary validation. Make sync versus as
 
 Enforce application authorization for the function, object, properties, and tenant; generated OpenAPI docs and OAuth scopes are not sufficient object authorization. Use strict request models for security-sensitive writes, configure CORS explicitly, protect secrets, bound payloads, and parameterize SQL. Test ASGI routes, validation failures, negative authorization, safe error responses, auth/session revocation, lifespan, and dependency outages.
 
+Use the [authentication standard](../../06-security/authentication.md) for OAuth/OIDC selection. FastAPI tutorials that demonstrate an OAuth2 password-flow form show framework mechanics; they do not make that grant appropriate for a deployed system. RFC 9700 prohibits the Resource Owner Password Credentials grant. For a local teaching example that is not an OAuth endpoint, see the [secure FastAPI reference](../../examples/secure-fastapi/README.md).
+
 ## Performance and deployment
 
 Use an ASGI server with bounded worker and connection counts; scale from measured CPU, memory, and I/O. Set timeouts, readiness, graceful shutdown, and proxy headers narrowly. Avoid multiple workers each exceeding DB pool capacity.
@@ -38,4 +40,4 @@ Avoid blocking async endpoints, leaking internal exception detail, conflating OR
 
 ## Last reviewed
 
-2026-12-05
+2026-12-06

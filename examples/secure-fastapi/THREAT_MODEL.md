@@ -1,12 +1,12 @@
 # Worked threat model: local secure FastAPI reference
 
-**Model status:** design baseline; implementation evidence is recorded as tests are completed.
+**Model status:** local implementation checks completed 2026-12-06; independent security review pending.
 
 **Owner:** Engineering Standards Maintainer
 
 **Security reviewer:** Security Engineering (independent review pending)
 
-**Reviewed:** 2026-12-05
+**Reviewed:** 2026-12-06
 
 **Scope:** synthetic-data, single-process, developer-local FastAPI and SQLite reference. It binds to loopback only. It is not a production deployment, identity provider, multi-instance service, or internet-exposed API.
 
@@ -74,14 +74,23 @@ flowchart LR
 | T1 Spoofing | Anonymous caller guesses or steals a password through login; account/session compromise | Argon2id password hashes, generic auth failure, opaque random bearer token, short expiry; Security Engineering | Wrong password and unknown user produce same response; log check contains no secret. No MFA, identity proofing, or recovery in this local sample. |
 | T2 Spoofing / replay | Caller replays a stolen bearer token; protected data exposed until invalidated | Store only SHA-256 token digest, compare by digest lookup, expiry, logout revocation, no token in logs; App owner | Test successful use then logout and rejected replay; same-user local malware can still steal in-memory/client token before revocation. |
 | T3 Tampering / elevation | Caller supplies `tenant_id`, `role`, or protected fields in body to change ownership/access | Strict Pydantic schema forbids extra fields; identity context loaded server-side; admin-only delete policy; App owner | Test extra `tenant_id`/`role` rejected. Role assignment is only available to the trusted local seed operator. Compromise of local OS/operator remains in scope assumption. |
-| T4 Information disclosure | User substitutes another tenant's record ID to read or mutate its data | Every read/write SQL predicate includes authenticated tenant; absent cross-tenant object returns uniform 404; Data owner | Cross-tenant list/detail/update tests. A future cache/search/export path must preserve tenant key and is not implemented. |
+| T4 Information disclosure | User substitutes another tenant's record ID to read or delete its data | Every data query includes authenticated tenant; absent cross-tenant object returns uniform 404; Data owner | Cross-tenant list/detail/delete tests. A future update, cache/search/export path must preserve tenant key and is not implemented. |
 | T5 Tampering / business abuse | Editor or viewer attempts a forbidden create/delete/admin action or mass assignment | Separate viewer/editor/admin decisions; default deny; response schema excludes internal tenant fields; App owner | Role matrix negative tests. No complex transactional business flow exists; concurrency invariants need additional tests if added. |
 | T6 Repudiation | A user denies a login or privileged change; insufficient evidence or logs contain credentials | Emit structured security event with generated correlation ID and action/outcome; omit password, token, and raw body; App owner | Capture log events and assert secret strings are absent. Logs are local and not tamper-evident or centrally retained. |
-| T7 Denial of service | Caller sends malformed/large input or repeatedly invokes Argon2 login to consume CPU/memory | Pydantic field length bounds; Argon2 minimum cost; no external exposure; App owner | Invalid input tests. The demo has no distributed rate limiting, total-body ingress cap, connection limit, or load test; reverse proxy/gateway required before any network deployment. |
+| T7 Denial of service | Caller sends malformed/large input or repeatedly invokes Argon2 login to consume CPU/memory | Pydantic field length bounds; bounded per-process login throttle; Argon2 minimum cost; no external exposure; App owner | Invalid-input and throttle tests. The demo has no distributed rate limiting, total-body ingress cap, connection limit, or load test; reverse proxy/gateway required before any network deployment. |
 | T8 Injection | Caller places SQL-like strings in identifiers or record fields and changes query behavior | SQL parameters; typed/length-bounded values; no dynamic SQL; Data owner | Test SQL metacharacter values remain literal data and do not bypass tenant scope. |
-| T9 Exceptional condition | Database or handler error leaks stack, filesystem, query, or credentials | Generic error responses with request ID; details only in restricted server diagnostics; App owner | Force a controlled internal error and assert body has no exception detail. Filesystem/operator-level logs are not centrally protected. |
-| T10 Supply-chain tampering | Malicious or vulnerable dependency changes code execution or exposes tokens | Direct/transitive lock, locally-run SCA/SAST checks as available, code review; Maintainer | Report locked versions, scan versions, database freshness, and advisories. Locking alone does not establish trusted publisher/build provenance. |
-| T11 Misconfiguration | Developer binds to `0.0.0.0`, enables unsafe debug, publishes DB, or adds permissive CORS | Run command binds `127.0.0.1`; no debug mode; local-only warning; no CORS needed; Maintainer | Verify run command, config defaults, response headers, and no network access in tests. Runtime can be misconfigured manually; no production deployment profile is supplied. |
+| T9 Exceptional condition | Database or handler error leaks stack, filesystem, query, or credentials | Generic error response with request ID; app log records event/correlation only and omits exception details; App owner | Force a controlled internal error and assert response contains no exception detail. Process logs are local and not centrally protected. |
+| T10 Supply-chain tampering | Malicious or vulnerable dependency changes code execution or exposes tokens | Exact-version lock, local Bandit, public-advisory dependency audit, and code review; Maintainer | On 2026-12-06, pip-audit 2.10.1 reported no known vulnerabilities in the lock after setuptools was updated to a fixed release. This snapshot can age; locking alone does not establish trusted publisher/build provenance. |
+| T11 Misconfiguration | Developer binds to `0.0.0.0`, enables unsafe debug, publishes DB, or adds permissive CORS | Run command binds `127.0.0.1`; no debug mode; local-only warning; no CORS needed; Maintainer | A local Uvicorn smoke request returned 401 with request ID and `Cache-Control: no-store`; tests verify response headers. Runtime can be misconfigured manually; no production deployment profile is supplied. |
+
+## Verification evidence — 2026-12-06
+
+- `python -m pytest`: 15 passed, including negative authentication, role, cross-tenant list/detail/delete, schema, error, logging, and rate-limit cases.
+- `ruff format --check src tests` and `ruff check src tests`: passed.
+- `bandit -q -r src`: passed with no findings. Ruff's B008 check is narrowly ignored in `pyproject.toml` because FastAPI dependency injection uses `Depends()` defaults.
+- `pip-audit -r requirements.lock`: no known vulnerabilities. The first audit found affected setuptools 81.0.0; the build/dev requirement and lock were updated to setuptools 84.2.1 (fixed release line), then the audit passed. Advisory data can change.
+- Started Uvicorn bound to `127.0.0.1` and probed only `http://127.0.0.1`; unauthenticated `/records` returned 401 with a request ID and `no-store`. No external application or production system was tested.
+- Independent application-security review remains pending; these results do not make the sample or the standard validated.
 
 ## Residual risks and explicit non-goals
 

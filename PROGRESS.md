@@ -8,11 +8,11 @@ This tracker distinguishes implemented standards from planned scope. Completion 
 | --- | --- | --- | --- |
 | 1. Foundations | Repository architecture, principles, agent protocols, documentation standards, governance, templates, initial validation | Complete | Core docs exist and structural checks pass; substantive accuracy and source review are tracked separately and are not implied by this phase |
 | 2. Core engineering | Architecture, development, backend, frontend, database standards | In progress | Domain requirements, decision criteria, examples, verification guidance, and cross-links are reviewed |
-| 3. Secure delivery | Security, networking, DevOps, infrastructure, cloud | In progress | Security guidance and source editions improved, and a complete worked threat model is recorded; local app, negative tests, and independent review remain before any security approval |
+| 3. Secure delivery | Security, networking, DevOps, infrastructure, cloud | In progress | Security guidance and source editions improved; worked threat model, local app, negative tests, and selected tool evidence recorded; independent review remains before any security approval |
 | 4. Quality and operations | Testing, quality, performance, scaling, reliability, SRE | In progress | Verification strategies and operational response guidance cover the lifecycle |
 | 5. Technology standards | Requested languages, frameworks, databases, and infrastructure tools | In progress | All requested technology pages exist; technical/source review and consistency review remain |
 | 6. Automation and governance | Link/structure/metadata validation, navigation, review lifecycle, self-assessment | Complete | Structural validator, navigation, audit status definitions, quality assessment, document tracker, changelog, and maintenance policy are present; technical verification remains separate |
-| 7. Comprehensive review | Consistency, security, completeness, accuracy, discoverability | In progress | Initial 87-page audit plus current 93-page tracker are recorded; current review counts are 52 needs research, 16 needs improvement, 25 ready for validation, and 0 validated; technology-source review remains |
+| 7. Comprehensive review | Consistency, security, completeness, accuracy, discoverability | In progress | Initial 87-page audit plus current 93-page tracker are recorded; current review counts are 50 needs research, 16 needs improvement, 27 ready for validation, and 0 validated; technology-source review remains |
 
 ## Implemented in this baseline
 
@@ -27,16 +27,18 @@ This tracker distinguishes implemented standards from planned scope. Completion 
 - Domain baselines and all requested language, frontend, backend, database, and infrastructure pages are present as drafts, pending substantive technical review and approval.
 - Post-audit external link checking probed 129 unique URLs; none were identified as broken and one host did not permit verification.
 - Security follow-on added six standards and strengthened secure coding, database, infrastructure, threat modeling, incident response, API design, and FastAPI guidance. OWASP Top 10:2025, API Top 10:2023, ASVS 5.0.0 stable, NIST SSDF 1.1 final versus v1.2 draft, NIST SP 800-63-4/63B-4 final, RFC 9700, NIST ABAC SP 800-162, and selected OWASP/CISA guidance were checked against their primary sources on 2026-12-05.
-- Security docs batch is not validated: the local reference app, negative tests, and tool execution are still in progress.
+- The local-only FastAPI + SQLite sample, fictional worked threat model, 15 negative/behavior tests, and selected tool results are recorded. These provide evidence for this sample only; security guidance remains draft pending independent review.
+- The AI security-review protocol now requires ten explicit checks and the checklist covers the same review dimensions, human authorization boundaries, and honest risk reporting.
+- The app uses a local first-party demo login and opaque short-lived sessions; it does not implement OAuth/OIDC, MFA, recovery, cloud IAM, or production controls. It is not a production template or security certification.
 - 2026-12-05 security documentation batch `python scripts/validate_repository.py` — PASS, 93 standards pages; `python scripts/validate_structure.py` — PASS; `python scripts/check_links.py` — PASS.
 - 2026-12-05 external reference check — 170 URLs, 0 confirmed broken, 5 not verified (four CISA hosts denied automated verification; one Bash manual URL timed out). These results verify reachability only, not source meaning or technical correctness.
 
 ## Coverage gaps
 
-- Claim-by-claim technical/source verification and worked examples for domain and technology guidance; all 36 technology guides remain drafts and contain no fenced runnable example.
+- Claim-by-claim technical/source verification and worked examples for domain and technology guidance; all 36 technology guides remain drafts and contain no fenced runnable example on their own pages. The separate local security app is one example, not broad coverage.
 - A competent reviewer/evidence record for the 29 pages currently marked `current` in front matter; repository status and audit status remain separate.
 - Deeper service-specific cloud-provider and deployment guidance, client-level agent instruction tests, validator test fixtures, and CI integration; current validation scripts use regex and a limited YAML/Markdown subset.
-- Current security docs remain draft pending qualified review. The demo cannot prove production federation, MFA/recovery, cloud/cluster controls, high-availability rate limits, privacy/legal obligations, or incident SLAs.
+- Current security docs remain draft pending qualified review. The demo cannot prove production federation, MFA/recovery, cloud/cluster controls, distributed/high-availability rate limits, privacy/legal obligations, or incident SLAs.
 
 ## Validation evidence
 
@@ -46,4 +48,7 @@ Record the command, date, result, and remaining issues after each phase. Do not 
 - 2026-12-05 post-audit `python scripts/validate_structure.py` — PASS; `python scripts/check_links.py` — PASS.
 - 2026-12-05 post-audit `python scripts/check_links.py --external` — PASS; 129 unique URLs probed, 0 identified broken, 1 not verified because the CISA host denied automated verification.
 - 2026-12-05 credential-pattern scan — 104 repository files scanned, 0 high-confidence matches; pattern scanning is not proof that secrets are absent.
-- These results are structural/link evidence only; they do not establish technical correctness or validate code examples.
+- 2026-12-06 `examples/secure-fastapi/scripts/check.ps1` — PASS: 15 pytest cases; Ruff formatting/lint; Bandit; pip-audit (no known vulnerabilities after upgrading setuptools to 84.2.1); and `pip check`. The environment used Python 3.14.3.
+- 2026-12-06 local Uvicorn smoke — PASS: loopback-only unauthenticated request returned 401 with request ID and `Cache-Control: no-store`; process and temporary database were removed afterward. No external or production endpoint was tested.
+- 2026-12-06 `python scripts/validate_repository.py` — PASS, 93 standards pages; `python scripts/validate_structure.py` — PASS; `python scripts/check_links.py` — PASS (internal links; external checks not rerun in this batch).
+- Repository validators establish structural and link evidence only; they do not establish technical correctness or validate security correctness.
