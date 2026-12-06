@@ -11,6 +11,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Security standards for authentication, authorization, API security, secrets, vulnerability management, and security testing.
 - Architecture principles with over-application guidance and a style catalog covering 16 architectural approaches.
 - Domain-Driven Design and distributed-systems standards covering domain boundaries, invariants, consistency, delivery semantics, and failure handling.
+- Repeatable system-design methodology, API/integration decision guidance, and technology-neutral modular-monolith and asynchronous-service reference architectures.
 
 ### Changed
 
@@ -21,4 +22,6 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Added six focused security standards and linked them through the index and relevant API/FastAPI guidance; the security-only checkpoint reached 93 pages, with security reviews explicitly unvalidated.
 - Added a local-only FastAPI + SQLite reference, worked threat model, negative security tests, version lock, and selected Ruff/Bandit/pip-audit quality gates; fixed the vulnerable setuptools version detected during the initial dependency audit.
 - Refocused `architecture-patterns.md` on reusable implementation patterns to reduce overlap with the architecture-style catalog.
+- Clarified the division between API protocol selection in architecture guidance and API implementation requirements in the backend API standard; updated the verified OpenAPI specification edition.
+- Updated the index, review tracker, progress and quality records, README inventory, and required-document validation for the expanded architecture library.
 - Expanded the AI security-review protocol to require ten explicit checks and updated the security checklist with authorization, tenant, privacy, verification, residual-risk, and human-approval gates.

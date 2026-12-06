@@ -9,7 +9,7 @@ next_review: 2027-12-06
 
 ## Objective
 
-Choose an architecture style from workload, domain, ownership, quality attributes, and operating capacity. A style is a set of structural constraints, not a product or deployment recipe. Styles can be combined where their boundaries are explicit; combining them also combines their costs. Use the [architecture principles](architecture-principles.md), [system-design method](system-design.md), [DDD standard](domain-driven-design.md), [distributed-systems standard](distributed-systems.md), and [pattern guide](architecture-patterns.md) with this catalog.
+Choose an architecture style from workload, domain, ownership, quality attributes, and operating capacity. A style is a set of structural constraints, not a product or deployment recipe. Styles can be combined where their boundaries are explicit; combining them also combines their costs. Use the [architecture principles](architecture-principles.md), [system-design method](system-design.md), [DDD standard](domain-driven-design.md), [distributed-systems standard](distributed-systems.md), [API and integration architecture](api-integration-architecture.md), [reference architectures](reference-architectures.md), and [pattern guide](architecture-patterns.md) with this catalog.
 
 Microservices are never the default. A modular monolith is a reasonable starting point when a single deployment meets ownership, scaling, security, and recovery needs. Any style must have an owner, a test strategy, and a migration path.
 
