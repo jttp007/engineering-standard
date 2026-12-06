@@ -2,13 +2,13 @@
 
 **Audit date:** 2026-12-05
 
-**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security and architecture batches bring the current standards inventory to 97.
+**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security and architecture batches bring the current standards inventory to 99.
 
 **Purpose:** establish evidence-based review state and a small-batch technical improvement plan. This is an audit, not an approval of draft standards.
 
 ## Executive summary
 
-At the initial audit baseline, the repository was a coherent and navigable standards library with 87 inventoried pages, 36 technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. Follow-on security and architecture work brings the current inventory to 95 pages. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
+At the initial audit baseline, the repository was a coherent and navigable standards library with 87 inventoried pages, 36 technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. Follow-on security and architecture work brings the current inventory to 99 pages. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
 
 The mechanical baseline is healthy: `python scripts/validate_repository.py`, `python scripts/validate_structure.py`, and `python scripts/check_links.py` all passed before the audit edits. A live remote-link probe checked 126 URLs; it reported zero broken URLs and one unverified CISA URL because that host denied automated verification. These results establish repository shape and link reachability only. They do not validate technical claims, source currency, security controls, or examples.
 
@@ -18,7 +18,7 @@ The principal governance finding is **HIGH** priority: the former repository pri
 
 The main documentation gap remains limited implementation examples: none of the 36 technology guides contains a fenced code or configuration example, and the scanned domain and technology directories contain no fenced examples. A separate local security sample was added after the initial audit, but it does not provide broad domain or technology coverage. Most recommendations are brief prose. No specific unsafe technical statement was confirmed during this audit, but no draft guide should be treated as technically validated. The source links are generally credible and often primary, yet they are mostly live documentation URLs without a claim-to-edition map or tested examples.
 
-At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 97 pages: 29 `current`, 68 `draft`; the tracker has 50 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 32 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security and architecture standards remain draft pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
+At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 99 pages: 29 `current`, 70 `draft`; the tracker has 49 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 35 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security and architecture standards remain draft pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
 
 The initial Git inspection found branch `main`, no commits, no configured remote, and the repository baseline consisting of untracked project files. No pre-existing staged or modified files were found. A later inspection showed `origin` configured; the user confirmed it as the intended remote. No fetch or push was performed because remote synchronization was not requested. The authorized local baseline commit is separate from any publication or release.
 
@@ -58,7 +58,7 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | `18-reference` | 4 | Source, writing, glossary, and self-assessment guidance. |
 | **Initial audit total** | **87** | **29 front-matter `current`; 58 `draft` at baseline.** |
 
-Current follow-on inventory: **97 pages** (29 `current`, 68 `draft`); `01-architecture` now contains seven pages and `06-security` contains eight pages. Added pages and expanded coverage are not approval evidence.
+Current follow-on inventory: **99 pages** (29 `current`, 70 `draft`); `01-architecture` now contains nine pages and `06-security` contains eight pages. Added pages and expanded coverage are not approval evidence.
 
 Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory.
 
@@ -66,11 +66,11 @@ Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CL
 
 ### Foundations and architecture
 
-The foundations provide coherent decision, maturity, and definition-of-done language. `engineering-maturity.md` explicitly rejects universal scores, which avoids false precision. The architecture batches now distinguish design heuristics from styles, describe trade-offs for 16 profiles, and add strategic/tactical DDD plus failure-aware distributed-systems guidance. API/integration, system-design methodology, agent workflow, and reference architectures remain in subsequent batches; all pages remain draft pending competent review.
+The foundations provide coherent decision, maturity, and definition-of-done language. `engineering-maturity.md` explicitly rejects universal scores, which avoids false precision. The architecture batches now distinguish design heuristics from styles, describe trade-offs for 16 profiles, add strategic/tactical DDD and failure-aware distributed-systems guidance, and provide system-design, API/integration, and two reference-architecture documents. On 2026-12-06, the official HTTP, OpenAPI 3.2.1, GraphQL, gRPC, Protocol Buffers, CloudEvents 1.0.2, Pact, and architecture-framework sources cited for this batch were directly inspected; the external checker found 206 links reachable, 0 broken, and 7 unverified. These checks do not establish complete claim accuracy or substitute for independent review. ADR/checklist improvements and the architecture agent workflow remain in the next batch; all architecture pages remain draft pending competent review.
 
 ### Software development, backend, and frontend
 
-The development pages cover core concerns but do not show complete, reviewable code flows. Review mandatory versus recommended language, failure behavior, compatibility, dependency policy, and production diagnostics. Backend and API guidance needs explicit authentication/authorization examples, object-level access checks, request validation, pagination and resource limits, idempotency, version/deprecation policy, and an error contract. Frontend guidance needs concrete accessible interaction examples, browser/security boundary treatment, state and request lifecycle decisions, and framework-version compatibility. The current API references point to stable RFCs, but the actual behavior and sample contracts have not been verified.
+The development pages cover core concerns but do not show complete, reviewable code flows. Review mandatory versus recommended language, failure behavior, compatibility, dependency policy, and production diagnostics. Backend and API guidance needs explicit authentication/authorization examples, object-level access checks, request validation, pagination and resource limits, idempotency, version/deprecation policy, and an error contract. Frontend guidance needs concrete accessible interaction examples, browser/security boundary treatment, state and request lifecycle decisions, and framework-version compatibility. The architecture-level API/integration standard adds current protocol/specification references checked on 2026-12-06; that source review does not verify a product implementation or an executable contract example.
 
 ### Databases and data
 
