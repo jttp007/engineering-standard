@@ -9,6 +9,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Independent quality assessment and document-by-document review tracker.
 - Permanent repository stewardship and Git maintenance guidance.
 - Security standards for authentication, authorization, API security, secrets, vulnerability management, and security testing.
+- Architecture principles with over-application guidance and a style catalog covering 16 architectural approaches.
 
 ### Changed
 
@@ -16,6 +17,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Extended structural validation to require and check the audit and changelog documents.
 - Updated the link checker to retry range GET after a HEAD 404; direct GET verified the NIST SSDF publications page was reachable.
 - Expanded the security architecture baseline, threat-modeling method, secure-coding guidance, and database, infrastructure, and security-incident controls with dated primary references.
-- Added six focused security standards and linked them through the index and relevant API/FastAPI guidance; security review states and inventory now reflect 93 pages and remain explicitly unvalidated.
+- Added six focused security standards and linked them through the index and relevant API/FastAPI guidance; the security-only checkpoint reached 93 pages, with security reviews explicitly unvalidated.
 - Added a local-only FastAPI + SQLite reference, worked threat model, negative security tests, version lock, and selected Ruff/Bandit/pip-audit quality gates; fixed the vulnerable setuptools version detected during the initial dependency audit.
+- Refocused `architecture-patterns.md` on reusable implementation patterns to reduce overlap with the architecture-style catalog.
 - Expanded the AI security-review protocol to require ten explicit checks and updated the security checklist with authorization, tenant, privacy, verification, residual-risk, and human-approval gates.

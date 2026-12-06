@@ -2,7 +2,7 @@
 
 **Audit baseline:** 2026-12-05
 
-**Scope:** original audit baseline: 87 Markdown pages in numbered sections `00`–`18`; current tracked inventory: 93 pages after the six security standards added in the follow-on implementation (2026-12-05).
+**Scope:** original audit baseline: 87 Markdown pages in numbered sections `00`–`18`; current tracked inventory: 95 pages after the follow-on security and architecture work.
 
 **Status meanings, acceptance criteria, research sources, and batch plan:** [QUALITY_ASSESSMENT.md](QUALITY_ASSESSMENT.md).
 
@@ -25,7 +25,9 @@ Shared findings apply to each row unless its note narrows them: the page was rea
 | Document | Repository status | Audit status | Priority | Findings and next action | Owner | Verification |
 | --- | --- | --- | --- | --- | --- | --- |
 | [architecture-decision-records](01-architecture/architecture-decision-records.md) | draft | READY_FOR_VALIDATION | MEDIUM | Align ADR lifecycle and exception/deprecation links with the ADR template; add a concise decision-quality example and link specific claims to the decision record. | Architecture Maintainer | Architect validates one filled ADR, alternatives, consequences, owner, and review trigger. |
-| [architecture-patterns](01-architecture/architecture-patterns.md) | draft | NEEDS_IMPROVEMENT | MEDIUM | Add decision criteria and operational costs for patterns (consistency, failure domains, ownership, deployment, team capability); avoid implying a pattern is a default. | Architecture Maintainer | Source-check patterns; review a monolith and a distributed-service scenario and confirm the trade-offs are explicit. |
+| [architecture-principles](01-architecture/architecture-principles.md) | draft | READY_FOR_VALIDATION | HIGH | Explains SOLID, DRY, KISS, YAGNI, cohesion/coupling, boundaries, dependency inversion, fitness functions, debt, and evolution with over-application cautions; independent review remains. | Architecture Maintainer | Experienced architect checks applicability and counterexamples against a small CRUD app and a complex business domain. |
+| [architecture-patterns](01-architecture/architecture-patterns.md) | draft | READY_FOR_VALIDATION | MEDIUM | Refocused on implementation/resilience patterns and their use/avoid criteria; architectural style trade-offs moved to a separate catalog. | Architecture Maintainer | Source-check patterns and review ownership, consistency, security, failure, cost, and verification. |
+| [architecture-styles](01-architecture/architecture-styles.md) | draft | READY_FOR_VALIDATION | HIGH | Covers 16 profiles with definition, problem, use/avoid, costs, security, performance, testing, migration, and examples; source applicability and cross-style consistency need independent review. | Architecture Maintainer | Experienced architect checks each profile’s dimensions and the explicit no-microservices-default decision rule. |
 | [system-design](01-architecture/system-design.md) | draft | NEEDS_RESEARCH | HIGH | Major design claims need authoritative source mapping and a worked system-boundary/data-flow/failure example; include consistency, overload, degraded mode, security boundaries, and recovery. | Architecture Maintainer | Architect and security reviewer inspect the example, alternatives, failure behavior, and cited edition/source passages. |
 
 ## 02 — Development
