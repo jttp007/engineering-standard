@@ -1,0 +1,44 @@
+# Repository progress
+
+This tracker distinguishes implemented standards from planned scope. Completion requires both substantive documents and the phase gate evidence below; a directory or filename alone does not count as coverage.
+
+## Phase status
+
+| Phase | Scope | Status | Exit evidence |
+| --- | --- | --- | --- |
+| 1. Foundations | Repository architecture, principles, agent protocols, documentation standards, governance, templates, initial validation | Complete | Core docs exist and structural checks pass; substantive accuracy and source review are tracked separately and are not implied by this phase |
+| 2. Core engineering | Architecture, development, backend, frontend, database standards | In progress | Domain requirements, decision criteria, examples, verification guidance, and cross-links are reviewed |
+| 3. Secure delivery | Security, networking, DevOps, infrastructure, cloud | In progress | Threat model and secure defaults are actionable; deployment and network controls are covered |
+| 4. Quality and operations | Testing, quality, performance, scaling, reliability, SRE | In progress | Verification strategies and operational response guidance cover the lifecycle |
+| 5. Technology standards | Requested languages, frameworks, databases, and infrastructure tools | In progress | All requested technology pages exist; technical/source review and consistency review remain |
+| 6. Automation and governance | Link/structure/metadata validation, navigation, review lifecycle, self-assessment | Complete | Structural validator, navigation, audit status definitions, quality assessment, document tracker, changelog, and maintenance policy are present; technical verification remains separate |
+| 7. Comprehensive review | Consistency, security, completeness, accuracy, discoverability | In progress | Full 87-page audit and roadmap are recorded; 52 need research, 15 need improvement, 20 await validation, and 0 are technically validated; security and technology-source review remain |
+
+## Implemented in this baseline
+
+- Root README, portable AGENTS.md, and concise Claude Code and Codex adapters.
+- Discoverable task routing and library index.
+- Independent quality assessment and document-level review tracker; no page is marked validated by this audit.
+- Maintenance guidance for SemVer, changelog, authorized Conventional Commits, staged-diff review, and preserving unrelated work.
+- README and agent-protocol hierarchy clarified so repository guidance cannot override platform/system/developer instructions or tool permission boundaries.
+- Universal priority rules and normative language.
+- Twenty engineering principles with explanation, applicability, examples, common failure modes, and agent enforcement.
+- Task protocols, foundational lifecycle standards, templates, checklists, governance, references, and an offline structural validator.
+- Domain baselines and all requested language, frontend, backend, database, and infrastructure pages are present as drafts, pending substantive technical review and approval.
+- Post-audit external link checking probed 129 unique URLs; none were identified as broken and one host did not permit verification.
+
+## Coverage gaps
+
+- Claim-by-claim technical/source verification and worked examples for domain and technology guidance; all 36 technology guides remain drafts and contain no fenced runnable example.
+- A competent reviewer/evidence record for the 29 pages currently marked `current` in front matter; repository status and audit status remain separate.
+- Deeper service-specific cloud-provider and deployment guidance, client-level agent instruction tests, validator test fixtures, and CI integration; current validation scripts use regex and a limited YAML/Markdown subset.
+
+## Validation evidence
+
+Record the command, date, result, and remaining issues after each phase. Do not turn “not checked” into “passed.”
+
+- 2026-12-05 post-audit `python scripts/validate_repository.py` — PASS; all 87 standards pages checked, including repository metadata, required sections, structure, and links covered by the validator.
+- 2026-12-05 post-audit `python scripts/validate_structure.py` — PASS; `python scripts/check_links.py` — PASS.
+- 2026-12-05 post-audit `python scripts/check_links.py --external` — PASS; 129 unique URLs probed, 0 identified broken, 1 not verified because the CISA host denied automated verification.
+- 2026-12-05 credential-pattern scan — 104 repository files scanned, 0 high-confidence matches; pattern scanning is not proof that secrets are absent.
+- These results are structural/link evidence only; they do not establish technical correctness or validate code examples.

@@ -1,0 +1,202 @@
+# Engineering Standards Quality Assessment
+
+**Audit date:** 2026-12-05
+
+**Scope:** the complete 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts.
+
+**Purpose:** establish evidence-based review state and a small-batch technical improvement plan. This is an audit, not an approval of draft standards.
+
+## Executive summary
+
+The repository is a coherent and navigable standards library. It contains all 87 inventoried standards pages, 36 requested technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
+
+The mechanical baseline is healthy: `python scripts/validate_repository.py`, `python scripts/validate_structure.py`, and `python scripts/check_links.py` all passed before the audit edits. A live remote-link probe checked 126 URLs; it reported zero broken URLs and one unverified CISA URL because that host denied automated verification. These results establish repository shape and link reachability only. They do not validate technical claims, source currency, security controls, or examples.
+
+After the audit edits, the expanded `python scripts/validate_repository.py`, `python scripts/validate_structure.py`, and `python scripts/check_links.py` all passed; all 87 standards pages remained valid and the new assessment/tracker/changelog root links were included. The post-edit external check probed 129 unique URLs with zero identified broken URLs and the same one unverified CISA host. A high-confidence credential-pattern scan of 104 repository files found no matches; this is not a substitute for provider secret scanning or human review.
+
+The principal governance finding is **HIGH** priority: the former repository priority list put user/project constraints before legal and security obligations and did not state that repository guidance is subordinate to platform/system/developer instructions and tool-permission boundaries. The README and agent adapters now state those boundaries and the ordered project-level hierarchy. Security and threat-model guidance remains draft and needs source-by-source review before it can support production decisions.
+
+The main documentation gap is the lack of implementation examples: none of the 36 technology guides contains a fenced code or configuration example, and the scanned domain and technology directories contain no fenced examples. Most recommendations are brief prose. No specific unsafe technical statement was confirmed during this audit, but no draft guide should be treated as technically validated. The source links are generally credible and often primary, yet they are mostly live documentation URLs without a claim-to-edition map or tested examples.
+
+The repository records 29 pages as `current` and 58 as `draft`. The audit status in [REVIEW_TRACKER.md](REVIEW_TRACKER.md) is independent of this front-matter status. Across the 87 standards rows, the audit assigns 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION`; none is `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED` by this audit.** Domain and technology pages generally need research or practical improvement first. No CRITICAL finding was confirmed from the reviewed content. The HIGH findings are listed below; the absence of a confirmed critical issue is not evidence that the unverified guidance is safe.
+
+The initial Git inspection found branch `main`, no commits, no configured remote, and the repository baseline consisting of untracked project files. No pre-existing staged or modified files were found. A later inspection showed `origin` configured; the user confirmed it as the intended remote. No fetch or push was performed because remote synchronization was not requested. The authorized local baseline commit is separate from any publication or release.
+
+## Audit method and status meanings
+
+The review read the root instructions and navigation, all standards under `00-foundations` through `18-reference`, the adapter files, templates, checklists, and validation scripts. It inspected the actual file inventory and Git state, ran the repository's offline validators and live URL probe, and checked selected time-sensitive references against official publication/project pages. It did not compile or execute examples, conduct a threat-model exercise against a real product, test Claude/Codex/Copilot in their separate clients, or independently verify every technical sentence against its upstream source.
+
+Review status is separate from the repository's `current`/`draft` front-matter status:
+
+| Review status | Meaning |
+| --- | --- |
+| `NOT_REVIEWED` | No substantive content review has occurred. |
+| `NEEDS_RESEARCH` | Important claims, editions, or controls require authoritative-source research before improvement or approval. |
+| `NEEDS_IMPROVEMENT` | The main content was inspected; actionable gaps, examples, clarity, or verification need work. |
+| `READY_FOR_VALIDATION` | No known blocking editorial gap remains for this pass; a competent reviewer must validate the content and recorded evidence. |
+| `VALIDATED` | A named competent reviewer has checked claims, scope, examples, references, and required verification evidence. This audit does not assign this status. |
+| `DEPRECATED` | Unsafe or superseded guidance must not be applied; a replacement or retirement path is recorded. No page was deprecated in this audit. |
+
+Priority uses the definitions in the task: CRITICAL means plausible severe breach, data loss, or dangerous production behavior; HIGH means major correctness, security, architecture, or reliability risk; MEDIUM means important missing implementation or engineering detail; LOW means a non-blocking editorial or maintenance improvement. Priorities identify review urgency, not measured likelihood.
+
+## Repository inventory
+
+| Section | Pages | Audit observation |
+| --- | ---: | --- |
+| `00-foundations` | 5 | Useful shared principles and workflow guidance; validate their applicability and normative meaning. |
+| `01-architecture` | 3 | Covers system design, patterns, and ADRs; all require substantive review. |
+| `02-development` | 5 | Covers coding, type safety, errors, docs, and refactoring; implementation examples are absent. |
+| `03-frontend` | 1 | One broad frontend baseline; accessibility and framework-specific behavior need research. |
+| `04-backend` | 2 | Backend baseline and API design; security, compatibility, and operational details need deeper evidence. |
+| `05-databases` | 1 | Broad database baseline; engine-specific documents add breadth but not runnable migrations or queries. |
+| `06-security` | 2 | Security baseline and threat modeling; high-risk draft guidance pending source and scenario review. |
+| `07-devops`–`13-git-and-workflows` | 7 | Delivery, infrastructure, networking, testing, performance, reliability/incident response, and change management. |
+| `14-technology-standards` | 37 | 36 technology guides plus catalog; all 36 guides are drafts. |
+| `15-ai-agent-protocols` | 7 | Short task-oriented protocols, mostly current; hierarchy correction was applied during this audit. |
+| `16-checklists` | 6 | Concise review aids; useful prompts, not evidence that controls work. |
+| `17-templates` | 6 | Practical blank structures; by design they require project-specific evidence. |
+| `18-reference` | 4 | Source, writing, glossary, and self-assessment guidance. |
+| **Total standards pages** | **87** | **29 front-matter `current`; 58 `draft`.** |
+
+Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory.
+
+## Domain-by-domain assessment
+
+### Foundations and architecture
+
+The foundations provide coherent decision, maturity, and definition-of-done language. `engineering-maturity.md` explicitly rejects universal scores, which avoids false precision. These materials remain abstract and have few direct examples; validate whether principles conflict with real team constraints. Architecture pages name useful concepts but need decision criteria, consequences, and tested examples for service boundaries, synchronous/asynchronous communication, data ownership, deployment topology, and failure containment. Do not make an architecture pattern a default without identifying workload and operational cost.
+
+### Software development, backend, and frontend
+
+The development pages cover core concerns but do not show complete, reviewable code flows. Review mandatory versus recommended language, failure behavior, compatibility, dependency policy, and production diagnostics. Backend and API guidance needs explicit authentication/authorization examples, object-level access checks, request validation, pagination and resource limits, idempotency, version/deprecation policy, and an error contract. Frontend guidance needs concrete accessible interaction examples, browser/security boundary treatment, state and request lifecycle decisions, and framework-version compatibility. The current API references point to stable RFCs, but the actual behavior and sample contracts have not been verified.
+
+### Databases and data
+
+The general database standard and five engine guides mention migrations, least privilege, backups, indexes, recovery, and workload-based tuning. That is good coverage at the decision level. There are no runnable schema, transaction, migration, backup/restore, or query-plan examples. Review engine-specific semantics rather than transferring generic advice: isolation, DDL locking, transaction guarantees, replication/failover, consistency, retention, encryption, and restore behavior differ by product and hosted service. Treat exact versions and service guarantees as an input to the standard, not an implied current fact.
+
+### Security and privacy
+
+The security baseline and threat-model page identify relevant threat areas, and the security/release checklists ask for verification and ownership. They are drafts, however, and do not yet provide a sufficiently concrete control profile for implementation. First review authentication and session boundaries, authorization at object/property/function level, secrets and key lifecycle, input/output handling, SSRF, browser protections, logging/retention, vulnerability response, exception authority, and supply-chain integrity. Add secure and negative examples, including what evidence demonstrates a control. Confirm each claim against the applicable OWASP/NIST edition and product documentation; do not convert an awareness list into a compliance claim.
+
+### Delivery, infrastructure, and networking
+
+Delivery and infrastructure guidance covers immutable artifacts, controlled changes, rollback, identity, secrets, policy, and recovery in broad terms. The seven infrastructure technology pages name meaningful failure and security concerns, but lack runnable Dockerfiles/workflows/manifests/IaC examples and provider/version-specific support boundaries. Review GitHub Actions permission and artifact trust, Terraform state exposure and recovery, Kubernetes policy and upgrade semantics, image provenance, cloud identity boundaries, and safe Nginx/TLS proxy examples. Networking guidance needs a decision example for trust zones, DNS, egress, certificates, and timeouts, verified against relevant RFCs and provider behavior.
+
+### Testing, performance, reliability, and change management
+
+Testing, performance, SRE, and incident guidance cover the right areas at a high level, including operational readiness and verification. Improve these with workload and risk-based test matrices, SLO/error-budget and alert examples, load-test assumptions, capacity and overload controls, restore/failover exercises, incident roles, and change/rollback examples. Avoid ungrounded numerical targets: project owners must choose values from service objectives and measured behavior. The checklists support reviews but cannot substitute for test artifacts or demonstrated recovery.
+
+### AI instructions, templates, and checklists
+
+The library is relatively context-efficient: agents are directed to a short root contract and task index, then to relevant documents. The Codex contract is `AGENTS.md`; Codex-specific content is a short adapter. Claude has `CLAUDE.md` and can use the portable contract. GitHub Copilot support depends on client/surface; GitHub documents that some clients combine applicable instruction files without a general precedence order, and capabilities vary. Keep adapters concise and test actual discovery in each supported client/version. Treat these Markdown rules as guidance, not enforcement: Claude Code documentation explicitly describes instruction files as context rather than enforced configuration. Use platform controls/hooks for hard boundaries.
+
+The hierarchy is now explicit: applicable platform/system/developer and tool permission/safety constraints cannot be overridden by this repository; then applicable legal, regulatory, contractual, and security obligations govern the task; then user requirements, project constraints/architecture, repository MUST/MUST NOT standards, SHOULD/SHOULD NOT recommendations, and context-dependent optimizations. Several standards still use imperative prose under `Requirements` without explicit normative strength. Normalize this in small edits. Templates have useful headings but no example of a completed artifact; add one safe, fictional worked example only where it materially teaches use.
+
+## Technology coverage assessment
+
+All 36 requested pages exist: 10 languages, five frontend frameworks, nine backend runtimes/frameworks, five databases, and seven infrastructure/cloud tools. The catalog and index make them findable. All 36 remain `draft` and provide no fenced, runnable code or configuration example. The `Version context` sections instruct maintainers to pin or check compatibility, but the pages do not specify a reviewed version or edition basis. This is appropriate for avoiding stale hard-coded versions, but insufficient evidence for approval: record the version and source checked during each review, and specify applicability or explicitly say that behavior varies by release/service.
+
+No concrete incorrect version claim was confirmed. The examined source set indicates: OWASP Top 10:2025 is the current released web awareness edition; OWASP API Security Top 10:2023 is the edition referenced in the current official API project materials; NIST SP 800-218 v1.1 is final while SP 800-218 Rev. 1 / SSDF v1.2 was listed as a draft on NIST's publication page. The repository should name those editions and distinguish draft from final where it relies on them. Its OWASP web reference already names 2025; the API project reference does not pin 2023. `OpenAPI` uses a `latest` URL, which is intentionally dynamic but should be paired with the reviewed OAS version when writing version-sensitive guidance.
+
+For each technology, review official release/support policy and the exact dependency/provider edition, then write at least one minimal, safe, version-stated example and a negative/failure case. Compile, lint, validate, or run the example with a documented toolchain before marking it validated. A link probe only establishes that an endpoint responded; it does not establish that it is authoritative for the claim or current for a supported version.
+
+## Critical gaps and priority findings
+
+No finding met the CRITICAL definition based on evidence reviewed. The following HIGH items should lead the next work:
+
+| Priority | Finding | Documents / action |
+| --- | --- | --- |
+| HIGH | The repository hierarchy previously failed to put platform/system/developer instructions and tool permission boundaries above repository guidance and placed user/project constraints ahead of legal/security obligations. | README, AGENTS, adapters, universal/autonomous protocols. The hierarchy is now stated consistently in these files; validate instruction discovery and behavior in the supported clients. |
+| HIGH | Security and threat-model standards remain draft and are not backed by claim-to-source verification or worked implementation/evidence examples. | `06-security/*`, security protocol/checklist, threat-model template, API/backend and delivery pages. Run security-first source review and add a focused worked threat model and secure/negative examples before approval. |
+| HIGH | Backend/API/database/delivery/reliability advice could be mistaken for production-ready guidance even though it is concise prose without executable verification examples. | Keep affected pages explicitly draft. Prioritize authorization, state changes/migrations, artifact trust, recovery, and failure behavior in the next technical review batches. |
+
+MEDIUM findings include undefined normative force in imperative prose; no runnable examples; no explicit version/source basis for technology claims; a weak automated Markdown parser and no validator tests or CI gate; and no reviewer/evidence trail for `current` pages beyond owner/date metadata. LOW findings include dynamic links without a nearby edition note, occasional lack of worked template examples, and keeping catalog/routing terminology synchronized.
+
+## Contradictions and unclear rules
+
+1. **Priority order (corrected in this audit):** the former README order put user/project constraints before legal, regulatory, and security obligations and did not mention platform/system/developer or tool-permission constraints. README, AGENTS, all three adapters, and the universal/autonomous protocols now state the boundary and order. Client-level instruction discovery and behavior still need validation.
+2. **Normative strength:** README says MUST/MUST NOT are mandatory and SHOULD/SHOULD NOT are recommendations, while the documentation standard requires authors to distinguish normative strength. Multiple `Requirements` lists contain imperative sentences without MUST/SHOULD. A reader cannot reliably determine which are policy and which are advice. Update the individual rules in their review batch; do not loosen README's rule.
+3. **Front-matter `current` versus audit evidence:** the documentation standard defines `current` as reviewed and approved, but the repository has no reviewer identity or approval record to substantiate that state. Dates are not sufficient proof. Do not silently demote or re-approve pages from this observation; have the designated owner confirm each page and attach review evidence.
+4. **Instruction distribution:** `CLAUDE.md`/`AGENTS.md` coexist intentionally; Copilot combines files differently across clients. Avoid duplicate contradictory rules and verify which files load in the actual target UI/CLI. Do not rely on `CODEX.md` being automatically discovered where `AGENTS.md` is the supported contract.
+
+## Outdated guidance and source currency
+
+The audit did not confirm a specific obsolete recommendation. That conclusion is limited: most claims were not checked sentence by sentence. Dynamic version-dependent sources and products still need owner-led review. Pin the exact edition where the source provides editions; date the source check; record when an upstream change invalidates advice. Examples to handle explicitly are NIST SSDF v1.1 final versus v1.2 draft, OWASP Top 10:2025, OWASP API Security Top 10:2023, RFC 9110/9457/9325, WCAG 2.2, and the selected OpenAPI 3.x edition. Do not refer to a draft NIST publication as final or treat an awareness list as a control standard.
+
+Selected official-source checks (checked 2026-12-05):
+
+- [NIST SSDF publications](https://csrc.nist.gov/projects/ssdf/publications) lists SP 800-218 v1.1 as final (2022-02-03) and SP 800-218 Rev. 1 / v1.2 as draft (2025-12-17); use the final edition as the normative baseline unless draft use is explicitly labeled. The server returned 404 to the checker's HEAD request for this URL, but a direct GET returned HTTP 200. The checker now falls back to a range GET for HEAD 404 responses to avoid reporting a false broken link.
+- [OWASP Top 10 project](https://owasp.org/projects/top-ten) identifies 2025 as its latest released edition.
+- [OWASP API Security Top 10 2023](https://api-security.owasp.org/editions/2023/en/0x00-header/) identifies API1:2023–API10:2023; record the edition beside the reference.
+- [OpenAI Codex AGENTS.md guide](https://developers.openai.com/codex/guides/agents-md/) describes `AGENTS.md` discovery; [Claude Code memory/instructions](https://code.claude.com/docs/en/memory) documents `CLAUDE.md`, `AGENTS.md`, and context behavior; [GitHub Copilot custom instructions](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions) documents client-specific instruction support and precedence behavior.
+- Relevant stable standards already referenced include HTTP Semantics [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110), HTTP Problem Details [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457), TLS recommendations [RFC 9325](https://www.rfc-editor.org/rfc/rfc9325), and [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Validate each recommendation against the cited section and applicability.
+
+## Security weaknesses and verification limits
+
+Security coverage is broad in topic but shallow in implementable evidence. The most important work is to make authorization and session rules testable, state data classification/retention boundaries, document secret/key lifecycle and emergency rotation, bound resource consumption, define safe failure/logging behavior, and map mitigations to negative tests. For software supply chain and deployment, define trust roots, provenance verification, least-privilege credentials, artifact promotion, and recovery evidence. For privacy, identify data minimization, access, deletion/retention, and region/transfer questions without asserting legal compliance.
+
+No specific exploitable vulnerability or clearly dangerous instruction was established from the text reviewed. That is not a security sign-off. Draft pages remain unsuitable as sole release controls until a qualified owner checks the implementation against current product documentation and representative abuse cases.
+
+## Documentation and validation weaknesses
+
+- The 36 technology pages contain no fenced, executable examples. Domain and technology guidance is concise, but generally lacks end-to-end patterns, realistic failure paths, and verification outputs.
+- Sources are usually official links, but technology pages do not record which product/runtime version, release date, or specific claim those links support. Dynamic pages can change without leaving an audit trail.
+- The docs require source/version detail and explicit MUST/SHOULD semantics, yet their own guidance and implementation do not consistently provide either.
+- The metadata parser is a small line-oriented YAML subset, not a YAML parser. Markdown link and heading-anchor detection are regex-based, so reference links, nested Markdown, code fences, and non-GitHub anchor rules may be missed. The link checker only probes URL reachability; access-denied/transient responses can leave links unverified while the command exits PASS. It retries a range GET for HEAD 404 responses so method-specific behavior is less likely to create a false failure.
+- The validators have no test suite and are not wired into CI in the inspected repository. A passing run is still useful evidence for the subset it checks, but not a correctness or completeness argument.
+- Current pages carry owner and dates but no recorded reviewer, source-evidence list, approval note, or review change history. Keep the existing status untouched until an accountable owner reconciles it.
+
+## Recommended review order
+
+1. **Instruction safety and governance:** align universal/autonomous protocols with the corrected hierarchy; check adapter load behavior; normalize MUST/SHOULD semantics and define how a `current` page earns/retains approval.
+2. **Security, identity, and API authorization:** security baseline, threat modeling, backend/API guidance, security checklist/protocol, and the threat-model template. Verify OWASP/NIST editions and build negative tests first.
+3. **Data and recovery:** database baseline and engine-specific migrations/transactions/backup/restore; then reliability/incident procedures. Data-integrity and restore failures have high impact.
+4. **Delivery and infrastructure trust:** build, CI permissions, artifact provenance, cloud identities, secrets, Terraform state, Kubernetes policy/upgrade, and network/proxy/TLS boundaries.
+5. **Architecture and implementation foundations:** system design, architecture patterns/ADRs, coding/type/error standards, then framework-specific backend/frontend guides.
+6. **Testing, performance, and SRE:** define evidence and workload assumptions, test architecture and overload/recovery, then use those patterns in reliability and incident guidance.
+7. **Remaining technology guides and documentation governance:** compile/validate examples, pin source basis, check glossary/routing, validator unit/fixture coverage, CI, and release acceptance.
+
+## Detailed execution plan
+
+Each batch is a focused review, not a wholesale rewrite. An owner should finish the batch's references and examples before opening the next dependent batch. The tracker names per-document next actions; this plan defines batch-level evidence and exit gates.
+
+| Batch | Documents | Expected improvements and research | Required example | Verification and acceptance | Dependencies and completion |
+| --- | --- | --- | --- | --- | --- |
+| **A. Architecture and system design** | `01-architecture/*`, foundation decision-making, architecture-review checklist, ADR template | Validate system boundary, coupling, consistency, availability trade-offs, and pattern applicability. Research C4, authoritative cloud architecture guidance, and established ADR practices; distinguish heuristic from requirement. | One small system-context/container view and an ADR comparing two viable options, including failure and operating cost. | Review assumptions and links; architecture review by an experienced architect; ensure example shows data ownership, trust boundary, failure behavior, and a reversible decision where applicable. | Can start after instruction hierarchy alignment. Complete when all three standards state scope/decision criteria, examples, evidence, and reviewer sign-off; tracker updated. |
+| **B. Software development and coding** | `02-development/*`; language guides in `14-technology-standards/languages/*` in small groups | Check language/compiler/runtime versions, secure defaults, dependency policy, type/error semantics, compatibility, docs, and refactoring risk. Use official language docs and relevant CWE/OWASP guidance; do not impose one style across languages without reason. | A minimal compiling example per language family showing validation, typed failure, safe resource cleanup, and a focused test; add one bad-input/failure case. | Compile/lint/test with pinned toolchain; source check every non-obvious rule; reviewer signs off on language-specific semantics and error/security behavior. | Depends on documentation/normative rules from governance batch and testing strategy. Complete each small language subset independently; no status promotion without recorded command/version/output. |
+| **C. Backend and frontend engineering** | `03-frontend/*`, `04-backend/*`, API and framework pages in technology guides; work by framework family | Verify auth/authz, API contracts, validation, idempotency, pagination/limits, browser boundaries, accessibility, state, compatibility, and framework support policy. Research OWASP API Top 10:2023, OWASP Top 10:2025, RFC 9110/9457, WCAG 2.2, and official framework docs. | End-to-end API resource route with object-level authorization, schema validation, bounded pagination, RFC 9457 error response, and contract test; frontend keyboard-accessible form/state example. | Run framework-native type/lint/test and API contract/accessibility checks; test unauthorized, invalid, duplicate/retry, rate-limit, and failure cases. | Depends on B for code/error patterns and E for security policy. Complete one framework/version combination at a time; record supported edition and upgrade triggers. |
+| **D. Database engineering** | `05-databases/*`, five database guides and SQL guide | Validate data modeling, transactions/isolation, migrations/locking, access control, encryption, pooling, replication, backups, restore, failover, and engine/service version claims against official docs. | Safe schema migration plus rollback/forward strategy; parameterized query/transaction and a tested backup/restore procedure for each chosen engine family. | Run migration and query checks against the pinned engine; inspect plans on a declared fixture; exercise restore/recovery and privileges; document environment limitations. | Security baseline and test strategy are prerequisites. Review relational and embedded/NoSQL stores in separate small batches. Complete only with a demonstrated restore and verified migration compatibility. |
+| **E. Security and privacy** | `06-security/*`, security-review protocol/checklist, threat-model template, security portions of API/backend and delivery guides | Map claims to current NIST SP 800-218 v1.1 final (label v1.2 draft if discussed), OWASP editions, NIST 800-63-4, RFCs, and primary product docs. Define control applicability, evidence, exception ownership, vuln response, data classification/retention, identity/key/session lifecycle, and abuse-case coverage. | A fictional, bounded threat model with data flow, one broken object-level authorization issue, mitigation owner, negative test, residual risk, and expiry-bound exception. | Security reviewer validates source editions; execute representative negative/security tests and secret scanning; no compliance claim without an applicable control mapping and evidence. | Highest priority; align instruction precedence first. Completes before security-related production standards can become approved. |
+| **F. DevOps and infrastructure** | `07-devops/*`, `08-infrastructure/*`, Docker, GitHub Actions, Terraform, Kubernetes, Linux, Nginx, cloud-platform guide | Verify least privilege, artifact provenance, runner/action pins, state security/recovery, identity federation, image/runtime hardening, cluster upgrade/policy, OS lifecycle, proxy/TLS, provider region/SLA/quota, and cloud-service differences. Use CNCF and official vendor docs, not generalized provider equivalence. | A minimal build-and-promote workflow and a small IaC/deployment example with permissions, provenance, non-root runtime, secrets by reference, rollback, and an explicitly fictional environment. | Workflow/IaC validators; policy/security checks; ephemeral deployment exercise; plan review; confirm no credentials. Reviewer records versions and provider-specific caveats. | Depends on E for security controls and D for migration/restore. Split CI/artifacts, infrastructure as code, and runtime/cloud into separate sub-batches. |
+| **G. Network engineering** | `09-networking/*`, network-related Nginx/cloud references, network/security sections of deployment standards | Verify addressing, DNS, TLS termination, trust proxy boundaries, egress, segmentation, timeouts, retries, MTU/health assumptions, certificate renewal, and provider-specific routing with current IETF/vendor sources. | One request path/trust-boundary diagram showing client, proxy, service, DNS, identity, timeout budgets, and failure behavior; a safe forwarded-header/TLS configuration fragment. | Reviewer checks RFC 9325 and applicable RFCs; run config/lint checks and failure/timeout scenarios in a controlled environment; confirm no open proxy/trust-all behavior. | Coordinate with C/F so examples share one trust model. Complete with security review and documented deployment assumptions. |
+| **H. Testing and quality assurance** | `10-testing-and-quality/testing-strategy.md`, test-plan template, code/release checklists | Make test selection risk- and behavior-based; clarify unit/integration/contract/system/acceptance, isolation, privacy-safe fixtures, flake handling, accessibility, load, security, and test evidence. Research official testing tooling and relevant standards. | Trace one feature requirement to unit, integration, contract, accessibility/security, and rollout checks, with expected outcomes and failure injection. | Run the example suite in a clean environment; check determinism, setup/teardown, sensitive data handling, and report actual output. | Use B–G examples as test subjects. Complete when documented test layers cover a real risk path and each test has observable acceptance behavior. |
+| **I. Performance and scalability** | `11-performance-and-scaling/performance-baseline.md`, technology performance sections, test-plan/perf checklist portions | Verify measurement methods, workload definitions, latency percentiles, resource saturation, cache/queue trade-offs, cost and scaling bounds, and client-side performance with official vendor/project guidance. Replace generic tunables with measurement-based decisions. | A reproducible workload definition, baseline/result table, bottleneck hypothesis, and one bounded optimization/rollback decision. | Run a representative load/profiling exercise with tool/version, hardware/workload assumptions, warm-up and data caveats; avoid presenting a local benchmark as universal. | Depends on H and relevant technology batches. Complete when every numeric recommendation has local evidence or is clearly labeled as an example parameter, not a universal target. |
+| **J. Reliability and SRE** | `12-reliability-and-sre/*`, incident checklist/template, release readiness, relevant cloud/network/db guidance | Verify SLO/service-level indicator definitions, alert quality, error budget policy, overload, retries/timeouts, dependency failure, DR, on-call ownership, incident command, evidence preservation, and learning actions. Research Google SRE/OpenTelemetry and official platform recovery behavior. | Worked fictional service with user-centered SLI/SLO, alert/runbook, dependency degradation, recovery objectives, incident timeline, and verified restore/failover action. | Tabletop or fault exercise; alert/noise and runbook review; show restore evidence; ensure target values are service-specific and approved by the owner. | D/G/H/I feed examples. Complete with operational owner sign-off and linked evidence, not a prose-only checklist. |
+
+Governance work runs through every batch: synchronize `INDEX.md`, `PROGRESS.md`, `QUALITY_ASSESSMENT.md`, `REVIEW_TRACKER.md`, and `CHANGELOG.md`; validate links/metadata; stage only the batch; inspect staged diff and secrets; and commit only with authorization. Reassess the validator itself in the final governance pass, add tests/CI only after agreeing on a maintainable implementation, and verify all agent instruction files in the clients actually supported.
+
+## Acceptance criteria
+
+Promote an individual standard only when all applicable items are evidenced in its tracker row and the owner/reviewer approves:
+
+1. Scope, audience, applicability, assumptions, and decision criteria are explicit.
+2. Mandatory, recommended, and context-dependent guidance are distinguishable; exceptions have an owner and expiry/review trigger.
+3. Material technical/security claims cite authoritative sources with edition/version and a recorded check date; live links alone are insufficient.
+4. At least one practical example demonstrates normal and relevant failure/security behavior; executable examples have recorded successful validation with tool/version.
+5. Security, privacy, performance, testing, operations, migration, and recovery sections address applicable risks or explain why they do not apply.
+6. Requirements have observable verification evidence and do not overclaim legal or standards-body compliance.
+7. A competent reviewer independent of the substantive change checks correctness, usability, source currency, contradictions, and unsafe implications.
+8. Related links, index routing, progress, review status, and changelog are updated; repository validation passes and warnings are accounted for.
+9. `VALIDATED` records reviewer role/name as permitted, review date, source editions, example commands/results, and unresolved risk. `current` front matter is not used as a substitute for this record.
+10. A stable SemVer release is withheld until all critical/high findings are closed or explicitly accepted by an authorized owner, all release-scope pages are validated, and the release notes/version are reviewed.
+
+## Outstanding risks
+
+- Most domain and all technology-specific guidance remains draft; none received full technical validation in this pass.
+- The audit is a documentation review, not a penetration test, compliance assessment, production-readiness sign-off, or independent review by a named subject-matter expert.
+- Examples were not available to compile/run; future examples may expose implementation flaws and require revision.
+- Live source pages and vendor support policies can change after the audit date. Recheck on review trigger and before implementation/release.
+- One CISA URL was not remotely verified due host refusal; all other 125 probed URLs returned without an identified broken-link error, but semantic relevance was not established.
+- The repository currently has no remote and no prior commit history. The first authorized commit must be reviewed as an initial complete baseline, not treated as a published release.
+- Markdown/YAML validation is regex/subset-based, can miss syntax and semantic errors, has no test suite, and is not run by an inspected CI workflow.
+- No actual Claude Code, Codex, or Copilot client/session was configured for an instruction-loading integration test during this review.

@@ -1,0 +1,41 @@
+---
+id: technology.backend.fastapi
+status: draft
+owner: Backend Standards Maintainer
+last_reviewed: 2026-12-05
+next_review: 2027-06-05
+---
+# FastAPI
+
+## Version context
+
+Pin FastAPI, Starlette, Pydantic, Python, and ASGI server versions as compatible dependencies. Review breaking changes and Python support before upgrades.
+
+## Architecture and structure
+
+Use routers by feature/domain, dependencies for explicit request-scoped concerns, and services for business orchestration. Keep Pydantic request/response schemas separate from persistence models when contracts differ.
+
+## Conventions and dependencies
+
+Use type hints and Pydantic for runtime boundary validation. Make sync versus async behavior explicit; blocking calls must not run on the event loop. Keep dependency scopes and lifespan-managed resources clear. Lock the Python environment.
+
+## Security and testing
+
+Enforce OAuth scopes or application authorization at endpoints and objects; generated OpenAPI docs are not access control. Configure CORS explicitly, protect secrets, bound payloads, and parameterize SQL. Test ASGI routes, validation failures, auth, lifespan, and dependency outages.
+
+## Performance and deployment
+
+Use an ASGI server with bounded worker and connection counts; scale from measured CPU, memory, and I/O. Set timeouts, readiness, graceful shutdown, and proxy headers narrowly. Avoid multiple workers each exceeding DB pool capacity.
+
+## Anti-patterns and production readiness
+
+Avoid blocking async endpoints, leaking internal exception detail, conflating ORM and public schemas, and treating docs generation as validation. Verify dependencies, authorization, pool math, OpenAPI contract, and production worker lifecycle.
+
+## References
+
+- FastAPI documentation: https://fastapi.tiangolo.com/
+- Pydantic documentation: https://docs.pydantic.dev/latest/
+
+## Last reviewed
+
+2026-12-05
