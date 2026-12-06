@@ -27,6 +27,14 @@ Record impact, detection, response timeline, contributing conditions, what worke
 
 Security and privacy incidents must follow applicable legal, contractual, and organizational notification procedures. An agent must not independently notify external parties.
 
+## Security incident handling
+
+For suspected credential exposure, unauthorized access, malware, data disclosure, destructive activity, or exploitable vulnerability, involve the security incident lead and system owner. Use the approved incident severity and communications policy; this generic standard does not replace jurisdiction-specific notification timelines.
+
+Preserve relevant logs, identity and access events, artifact digests, configuration, and timestamps with chain-of-custody appropriate to the investigation. Restrict access and redact personal or secret data in working copies. Contain with reversible, scoped measures where possible; credential revocation, account lockout, firewall changes, tenant isolation, production patching, and evidence deletion can interrupt service or destroy evidence and require an authorized incident commander/owner. Emergency authority must be defined in the organization's incident plan, not assumed by an AI agent.
+
+Assess the need to revoke sessions, rotate keys, block egress, disable a vulnerable path, preserve backups, and notify affected parties. Verify containment and recovery through independent evidence, then monitor for recurrence. Record confirmed facts separately from hypotheses and feed root causes into vulnerability management and threat models.
+
 ## AI agent instructions
 
 Treat active service harm as urgent. Do not execute production changes without authorization. Preserve evidence, avoid exposing sensitive logs, and state uncertainty.

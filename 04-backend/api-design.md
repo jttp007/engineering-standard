@@ -33,6 +33,8 @@ Use idempotency keys for operations whose clients may safely retry but that crea
 
 Inspect existing clients and contracts before editing. Treat API changes as compatibility work and include migration, tests, documentation, and security checks.
 
+Use the [API security standard](../06-security/api-security.md) for threat controls such as request bounds, object/function authorization, SSRF, uploads, webhooks, and rate limiting. This page defines the contract and compatibility choices; the security page does not replace protocol-specific design review.
+
 ## References
 
 - RFC 9110 HTTP Semantics: https://www.rfc-editor.org/rfc/rfc9110

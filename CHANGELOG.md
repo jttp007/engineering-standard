@@ -8,9 +8,12 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 
 - Independent quality assessment and document-by-document review tracker.
 - Permanent repository stewardship and Git maintenance guidance.
+- Security standards for authentication, authorization, API security, secrets, vulnerability management, and security testing.
 
 ### Changed
 
 - Clarified instruction precedence and tool-safety boundaries for repository guidance.
 - Extended structural validation to require and check the audit and changelog documents.
 - Updated the link checker to retry range GET after a HEAD 404; direct GET verified the NIST SSDF publications page was reachable.
+- Expanded the security architecture baseline, threat-modeling method, secure-coding guidance, and database, infrastructure, and security-incident controls with dated primary references.
+- Added six focused security standards and linked them through the index and relevant API/FastAPI guidance; security review states and inventory now reflect 93 pages and remain explicitly unvalidated.
