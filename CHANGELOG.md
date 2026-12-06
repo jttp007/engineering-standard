@@ -12,6 +12,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Architecture principles with over-application guidance and a style catalog covering 16 architectural approaches.
 - Domain-Driven Design and distributed-systems standards covering domain boundaries, invariants, consistency, delivery semantics, and failure handling.
 - Repeatable system-design methodology, API/integration decision guidance, and technology-neutral modular-monolith and asynchronous-service reference architectures.
+- An architecture design protocol with 12 required steps, explicit ADR requirements, and a severity-rated architecture review checklist.
 
 ### Changed
 
@@ -24,4 +25,5 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Refocused `architecture-patterns.md` on reusable implementation patterns to reduce overlap with the architecture-style catalog.
 - Clarified the division between API protocol selection in architecture guidance and API implementation requirements in the backend API standard; updated the verified OpenAPI specification edition.
 - Updated the index, review tracker, progress and quality records, README inventory, and required-document validation for the expanded architecture library.
+- Expanded ADR guidance and its template; downgraded the materially revised architecture checklist and ADR template to draft until independent review. The validator now requires all ADR decision-impact sections.
 - Expanded the AI security-review protocol to require ten explicit checks and updated the security checklist with authorization, tenant, privacy, verification, residual-risk, and human-approval gates.
