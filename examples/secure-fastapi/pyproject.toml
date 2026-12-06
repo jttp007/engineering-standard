@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=84.1,<100"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engineering-standard-secure-fastapi"
+version = "0.1.0"
+description = "Local-only secure engineering reference API for The Engineering Standard"
+requires-python = ">=3.11"
+dependencies = [
+  "argon2-cffi>=23.1,<26",
+  "fastapi>=0.115,<1",
+  "uvicorn>=0.34,<1",
+]
+
+[project.optional-dependencies]
+dev = [
+  "bandit>=1.8,<2",
+  "httpx2>=2.18,<3",
+  "pip-audit>=2.9,<3",
+  "pytest>=8,<10",
+  "ruff>=0.12,<1",
+  "setuptools>=84.1,<100",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+# FastAPI expresses dependencies as Depends() defaults; this framework idiom triggers B008.
+ignore = ["B008"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]

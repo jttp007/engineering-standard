@@ -38,6 +38,19 @@ REQUIRED_DOCS = [
     "18-reference/documentation-standard.md",
     "18-reference/validation-and-self-assessment.md",
 ]
+REQUIRED_EXAMPLE_FILES = [
+    "examples/secure-fastapi/README.md",
+    "examples/secure-fastapi/THREAT_MODEL.md",
+    "examples/secure-fastapi/pyproject.toml",
+    "examples/secure-fastapi/requirements.lock",
+    "examples/secure-fastapi/src/secure_fastapi_demo/__init__.py",
+    "examples/secure-fastapi/src/secure_fastapi_demo/app.py",
+    "examples/secure-fastapi/src/secure_fastapi_demo/database.py",
+    "examples/secure-fastapi/src/secure_fastapi_demo/security.py",
+    "examples/secure-fastapi/src/secure_fastapi_demo/seed.py",
+    "examples/secure-fastapi/tests/test_security.py",
+    "examples/secure-fastapi/scripts/check.ps1",
+]
 REQUIRED_TECH = [
     "languages/typescript.md", "languages/javascript.md", "languages/python.md",
     "languages/go.md", "languages/java.md", "languages/csharp.md",
@@ -144,6 +157,9 @@ def check_structure() -> list[str]:
     for name in REQUIRED_DOCS:
         if not (ROOT / name).is_file():
             errors.append(f"missing required standard: {name}")
+    for relative in REQUIRED_EXAMPLE_FILES:
+        if not (ROOT / relative).is_file():
+            errors.append(f"missing required reference example asset: {relative}")
     tech_root = ROOT / "14-technology-standards"
     for name in ("languages", "frontend", "backend", "databases", "infrastructure"):
         if not (tech_root / name).is_dir():
