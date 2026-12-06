@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+"""Validate repository structure and Markdown metadata/links using only stdlib."""
+
+from __future__ import annotations
+
+import datetime as dt
+import re
+import sys
+from collections import defaultdict
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+DOC_DIRS = [f"{number:02d}-{name}" for number, name in [
+    (0, "foundations"), (1, "architecture"), (2, "development"),
+    (3, "frontend"), (4, "backend"), (5, "databases"),
+    (6, "security"), (7, "devops"), (8, "infrastructure"),
+    (9, "networking"), (10, "testing-and-quality"),
+    (11, "performance-and-scaling"), (12, "reliability-and-sre"),
+    (13, "git-and-workflows"), (14, "technology-standards"),
+    (15, "ai-agent-protocols"), (16, "checklists"), (17, "templates"),
+    (18, "reference"),
+]]
+REQUIRED_ROOT_FILES = [
+    "README.md", "AGENTS.md", "CLAUDE.md", "CODEX.md",
+    "CONTRIBUTING.md", "INDEX.md", "PROGRESS.md", "QUALITY_ASSESSMENT.md",
+    "REVIEW_TRACKER.md", "CHANGELOG.md", "LICENSE",
+]
+REQUIRED_DOCS = [
+    "00-foundations/engineering-principles.md",
+    "15-ai-agent-protocols/universal-agent-protocol.md",
+    "18-reference/documentation-standard.md",
+    "18-reference/validation-and-self-assessment.md",
+]
+REQUIRED_TECH = [
+    "languages/typescript.md", "languages/javascript.md", "languages/python.md",
+    "languages/go.md", "languages/java.md", "languages/csharp.md",
+    "languages/php.md", "languages/rust.md", "languages/sql.md", "languages/bash.md",
+    "frontend/react.md", "frontend/nextjs.md", "frontend/vue.md",
+    "frontend/angular.md", "frontend/svelte.md",
+    "backend/nodejs.md", "backend/nestjs.md", "backend/express.md",
+    "backend/fastapi.md", "backend/django.md", "backend/laravel.md",
+    "backend/spring-boot.md", "backend/aspnet-core.md", "backend/go-services.md",
+    "databases/postgresql.md", "databases/mysql.md", "databases/sqlite.md",
+    "databases/mongodb.md", "databases/redis.md",
+    "infrastructure/docker.md", "infrastructure/kubernetes.md",
+    "infrastructure/terraform.md", "infrastructure/github-actions.md",
+    "infrastructure/linux.md", "infrastructure/nginx.md",
+    "infrastructure/cloud-platforms.md",
+]
+META_KEYS = ("id", "status", "owner", "last_reviewed", "next_review")
+VALID_STATUS = {"current", "draft", "deprecated", "retired"}
+LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
+URL_RE = re.compile(r"https?://[^\s)>]+")
+HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
+TERMINOLOGY_VARIANTS = {
+    r"\bJavascript\b": "JavaScript",
+    r"\bTypescript\b": "TypeScript",
+    r"\bPostgresql\b": "PostgreSQL",
+    r"\bMysql\b": "MySQL",
+    r"\bMongodb\b": "MongoDB",
+    r"\bGithub\b": "GitHub",
+    r"\bNodeJS\b": "Node.js",
+    r"\bNextJS\b": "Next.js",
+    r"\bNest JS\b": "NestJS",
+    r"\bmicro[- ]services?\b": "microservices",
+}
+TEMPLATE_SECTIONS = {
+    "template.adr": ("Context and problem", "Decision", "Consequences"),
+    "template.technical-specification": ("Objective", "Proposed design", "Testing and verification"),
+    "template.pull-request": ("Summary", "Verification evidence"),
+    "template.incident-postmortem": ("Summary and severity", "Follow-up actions"),
+    "template.threat-model": ("System scope and owner", "Threats and abuse cases", "Mitigations and verification"),
+    "template.test-plan": ("Objective and scope", "Test cases"),
+}
+TECH_REQUIRED_HEADING_GROUPS = {
+    "version context": ("version context",),
+    "architecture": ("architecture",),
+    "conventions": ("convention",),
+    "dependencies": ("dependenc",),
+    "security": ("security",),
+    "testing": ("test",),
+    "performance": ("performance",),
+    "deployment": ("deploy",),
+    "anti-patterns": ("anti-pattern", "antipattern"),
+    "production readiness": ("production readiness",),
+    "references": ("references",),
+    "last reviewed": ("last reviewed",),
+}
+DOMAIN_DIRECTORIES = DOC_DIRS[1:14]
+
+
+def metadata_for(path: Path):
+    text = path.read_text(encoding="utf-8")
+    if not text.startswith("---\n"):
+        return {}, text
+    end = text.find("\n---\n", 4)
+    if end < 0:
+        return {}, text
+    values = {}
+    for line in text[4:end].splitlines():
+        if not line.strip() or line.lstrip().startswith("#") or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        values[key.strip()] = value.strip().strip("'\"")
+    return values, text[end + 5:]
+
+
+def anchors_for(path: Path) -> set[str]:
+    text = path.read_text(encoding="utf-8")
+    counts = defaultdict(int)
+    anchors = set()
+    for line in text.splitlines():
+        match = HEADING_RE.match(line)
+        if not match:
+            continue
+        title = re.sub(r"\x60([^\x60]*)\x60", r"\1", match.group(1))
+        title = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", title)
+        slug = title.lower().strip()
+        slug = re.sub(r"[^\w -]", "", slug, flags=re.UNICODE)
+        slug = re.sub(r"\s", "-", slug)
+        occurrence = counts[slug]
+        counts[slug] += 1
+        anchors.add(slug if occurrence == 0 else f"{slug}-{occurrence}")
+    return anchors
+
+
+def check_structure() -> list[str]:
+    errors = []
+    for name in REQUIRED_ROOT_FILES:
+        if not (ROOT / name).is_file():
+            errors.append(f"missing required root file: {name}")
+    if not (ROOT / ".github" / "copilot-instructions.md").is_file():
+        errors.append("missing GitHub Copilot adapter: .github/copilot-instructions.md")
+    for name in DOC_DIRS:
+        if not (ROOT / name).is_dir():
+            errors.append(f"missing required directory: {name}")
+    for name in REQUIRED_DOCS:
+        if not (ROOT / name).is_file():
+            errors.append(f"missing required standard: {name}")
+    tech_root = ROOT / "14-technology-standards"
+    for name in ("languages", "frontend", "backend", "databases", "infrastructure"):
+        if not (tech_root / name).is_dir():
+            errors.append(f"missing technology category: 14-technology-standards/{name}")
+    for relative in REQUIRED_TECH:
+        if not (tech_root / relative).is_file():
+            errors.append(f"missing requested technology page: 14-technology-standards/{relative}")
+    for script in ("validate_repository.py", "check_links.py", "validate_structure.py"):
+        if not (ROOT / "scripts" / script).is_file():
+            errors.append(f"missing validation script: scripts/{script}")
+    return errors
+
+
+def standard_markdown_files() -> list[Path]:
+    result = []
+    for directory in DOC_DIRS:
+        base = ROOT / directory
+        if base.is_dir():
+            result.extend(sorted(base.rglob("*.md")))
+    return result
+
+
+def check_metadata(paths: list[Path]) -> list[str]:
+    errors = []
+    seen = {}
+    today = dt.date.today()
+    for path in paths:
+        relative = path.relative_to(ROOT).as_posix()
+        meta, body = metadata_for(path)
+        if not meta:
+            errors.append(f"{relative}: missing YAML front matter")
+            continue
+        for key in META_KEYS:
+            if not meta.get(key):
+                errors.append(f"{relative}: missing metadata field '{key}'")
+        doc_id = meta.get("id", "")
+        if doc_id:
+            if not re.fullmatch(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", doc_id):
+                errors.append(f"{relative}: invalid document id '{doc_id}'")
+            elif doc_id in seen:
+                other = seen[doc_id].relative_to(ROOT).as_posix()
+                errors.append(f"{relative}: duplicate id '{doc_id}' also used by {other}")
+            else:
+                seen[doc_id] = path
+        if meta.get("status") and meta["status"] not in VALID_STATUS:
+            errors.append(f"{relative}: status must be one of {', '.join(sorted(VALID_STATUS))}")
+        if not re.search(r"^#\s+\S", body, flags=re.MULTILINE):
+            errors.append(f"{relative}: missing level-one title")
+        dates = {}
+        for key in ("last_reviewed", "next_review"):
+            try:
+                dates[key] = dt.date.fromisoformat(meta.get(key, ""))
+            except ValueError:
+                errors.append(f"{relative}: {key} must be an ISO date (YYYY-MM-DD)")
+        if "last_reviewed" in dates and "next_review" in dates:
+            if dates["next_review"] < dates["last_reviewed"]:
+                errors.append(f"{relative}: next_review precedes last_reviewed")
+            if dates["last_reviewed"] > today:
+                errors.append(f"{relative}: last_reviewed is in the future")
+        if meta.get("owner", "").lower() in {"tbd", "todo", "unknown"}:
+            errors.append(f"{relative}: owner must be an accountable role, not a placeholder")
+        if meta.get("id") in TEMPLATE_SECTIONS:
+            headings = {
+                match.group(1).strip().lower()
+                for match in map(HEADING_RE.match, body.splitlines()) if match
+            }
+            for section in TEMPLATE_SECTIONS[meta["id"]]:
+                if section.lower() not in headings:
+                    errors.append(f"{relative}: required template section missing: {section}")
+    return errors
+
+
+def check_required_sections() -> list[str]:
+    errors = []
+    for directory in DOMAIN_DIRECTORIES:
+        for path in sorted((ROOT / directory).rglob("*.md")):
+            _, body = metadata_for(path)
+            headings = {
+                match.group(1).strip().lower()
+                for match in map(HEADING_RE.match, body.splitlines()) if match
+            }
+            for section in ("objective", "references", "last reviewed"):
+                if section not in headings:
+                    errors.append(f"{path.relative_to(ROOT).as_posix()}: required section missing: {section}")
+
+    tech_root = ROOT / "14-technology-standards"
+    for relative in REQUIRED_TECH:
+        path = tech_root / relative
+        if not path.is_file():
+            continue
+        _, body = metadata_for(path)
+        headings = {
+            match.group(1).strip().lower()
+            for match in map(HEADING_RE.match, body.splitlines()) if match
+        }
+        for label, alternatives in TECH_REQUIRED_HEADING_GROUPS.items():
+            if not any(any(term in heading for term in alternatives) for heading in headings):
+                errors.append(f"{path.relative_to(ROOT).as_posix()}: technology section missing: {label}")
+    return errors
+
+
+def check_links(paths: list[Path]) -> list[str]:
+    errors = []
+    anchor_cache = {}
+    for source in paths:
+        text = source.read_text(encoding="utf-8")
+        for match in LINK_RE.finditer(text):
+            target = match.group(1).strip().split(maxsplit=1)[0].strip("<>")
+            if not target or target.startswith("#"):
+                target_path = source
+                fragment = target[1:] if target.startswith("#") else ""
+            else:
+                if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target) or target.startswith("//"):
+                    continue
+                target_path_text, _, fragment = target.partition("#")
+                target_path = (source.parent / target_path_text).resolve() if target_path_text else source
+            if target_path.is_dir():
+                candidates = [target_path / "README.md", target_path / "index.md", target_path / "INDEX.md"]
+                resolved = next((item for item in candidates if item.is_file()), None)
+                if resolved is None:
+                    errors.append(f"{source.relative_to(ROOT).as_posix()}: link target directory has no index: {target}")
+                    continue
+                target_path = resolved
+            if not target_path.is_file():
+                errors.append(f"{source.relative_to(ROOT).as_posix()}: broken internal link: {target}")
+                continue
+            if fragment:
+                target_path = target_path.resolve()
+                if target_path not in anchor_cache:
+                    anchor_cache[target_path] = anchors_for(target_path)
+                if fragment.lower() not in anchor_cache[target_path]:
+                    errors.append(f"{source.relative_to(ROOT).as_posix()}: missing anchor '{fragment}' in {target_path.relative_to(ROOT).as_posix()}")
+    return errors
+
+
+def check_references_and_terminology(paths: list[Path]) -> list[str]:
+    errors = []
+    compiled_terms = [(re.compile(pattern), canonical) for pattern, canonical in TERMINOLOGY_VARIANTS.items()]
+    for source in paths:
+        text = source.read_text(encoding="utf-8")
+        relative = source.relative_to(ROOT).as_posix()
+        for url in URL_RE.findall(text):
+            try:
+                parsed = urlsplit(url)
+                valid = parsed.scheme in {"http", "https"} and bool(parsed.netloc) and " " not in parsed.netloc
+            except ValueError:
+                valid = False
+            if not valid:
+                errors.append(f"{relative}: malformed external reference: {url}")
+        for pattern, canonical in compiled_terms:
+            if pattern.search(text):
+                errors.append(f"{relative}: use canonical technology term '{canonical}'")
+    return errors
+
+
+def report(title: str, errors: list[str]) -> int:
+    print(title)
+    if errors:
+        for error in errors:
+            print(f"ERROR: {error}")
+        print(f"Result: FAIL ({len(errors)} issue(s))")
+        return 1
+    print("Result: PASS")
+    return 0
+
+
+def main() -> int:
+    paths = standard_markdown_files()
+    errors = check_structure()
+    errors.extend(check_metadata(paths))
+    errors.extend(check_required_sections())
+    roots = [ROOT / name for name in (
+        "README.md", "AGENTS.md", "CLAUDE.md", "CODEX.md", "CONTRIBUTING.md", "INDEX.md",
+        "PROGRESS.md", "QUALITY_ASSESSMENT.md", "REVIEW_TRACKER.md", "CHANGELOG.md",
+        ".github/copilot-instructions.md"
+    )]
+    errors.extend(check_links(paths + roots))
+    errors.extend(check_references_and_terminology(paths + roots))
+    result = report("Engineering Standards repository validation", errors)
+    print(f"Standards pages checked: {len(paths)}")
+    print("Remote URL availability and technical correctness are not checked.")
+    return result
+
+
+if __name__ == "__main__":
+    sys.exit(main())
