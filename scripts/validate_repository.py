@@ -41,6 +41,7 @@ REQUIRED_DOCS = [
     "01-architecture/reference-architectures.md",
     "01-architecture/domain-driven-design.md",
     "01-architecture/distributed-systems.md",
+    "15-ai-agent-protocols/architecture-design-protocol.md",
     "15-ai-agent-protocols/universal-agent-protocol.md",
     "18-reference/documentation-standard.md",
     "18-reference/validation-and-self-assessment.md",
@@ -92,7 +93,12 @@ TERMINOLOGY_VARIANTS = {
     r"\bmicro[- ]services?\b": "microservices",
 }
 TEMPLATE_SECTIONS = {
-    "template.adr": ("Context and problem", "Decision", "Consequences"),
+    "template.adr": (
+        "Context", "Problem", "Constraints and decision drivers",
+        "Alternatives considered", "Decision", "Advantages", "Disadvantages",
+        "Security implications", "Operational implications",
+        "Performance implications", "Cost implications", "Consequences", "Status",
+    ),
     "template.technical-specification": ("Objective", "Proposed design", "Testing and verification"),
     "template.pull-request": ("Summary", "Verification evidence"),
     "template.incident-postmortem": ("Summary and severity", "Follow-up actions"),

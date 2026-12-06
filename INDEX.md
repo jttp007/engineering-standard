@@ -9,7 +9,8 @@ Check document status in its front matter. Current pages are approved guidance. 
 | Task | Start with | Then consult |
 | --- | --- | --- |
 | Any code or documentation change | 15-ai-agent-protocols/universal-agent-protocol.md | 00-foundations/engineering-principles.md; 00-foundations/definition-of-done.md |
-| New product, feature, or system | 15-ai-agent-protocols/planning-protocol.md | 16-checklists/project-startup.md; 01-architecture/architecture-decision-records.md |
+| New product, feature, or system | 15-ai-agent-protocols/planning-protocol.md | 15-ai-agent-protocols/architecture-design-protocol.md for significant design; 16-checklists/project-startup.md; 01-architecture/architecture-decision-records.md |
+| Significant system or architecture change | 15-ai-agent-protocols/architecture-design-protocol.md | 01-architecture/system-design.md; 16-checklists/architecture-review.md; 01-architecture/architecture-decision-records.md |
 | Implementing a change | 15-ai-agent-protocols/implementation-protocol.md | 02-development/documentation-standard.md; relevant topic standards |
 | Reviewing a change | 15-ai-agent-protocols/code-review-protocol.md | 16-checklists/code-review.md |
 | Security-sensitive work | 15-ai-agent-protocols/security-review-protocol.md | 16-checklists/security-review.md; 06-security/security-baseline.md; threat modeling, authentication, authorization, API, secrets, vulnerability, and testing standards as applicable |
@@ -24,7 +25,7 @@ Check document status in its front matter. Current pages are approved guidance. 
 | Area | Documents |
 | --- | --- |
 | Foundations | [Principles](00-foundations/engineering-principles.md), [philosophy](00-foundations/engineering-philosophy.md), [definition of done](00-foundations/definition-of-done.md), [decision making](00-foundations/decision-making.md), [maturity](00-foundations/engineering-maturity.md) |
-| Architecture | [System design](01-architecture/system-design.md), [architecture principles](01-architecture/architecture-principles.md), [architecture styles](01-architecture/architecture-styles.md), [DDD](01-architecture/domain-driven-design.md), [distributed systems](01-architecture/distributed-systems.md), [API and integration architecture](01-architecture/api-integration-architecture.md), [reference architectures](01-architecture/reference-architectures.md), [patterns](01-architecture/architecture-patterns.md), [ADRs](01-architecture/architecture-decision-records.md) |
+| Architecture | [System design](01-architecture/system-design.md), [architecture principles](01-architecture/architecture-principles.md), [architecture styles](01-architecture/architecture-styles.md), [DDD](01-architecture/domain-driven-design.md), [distributed systems](01-architecture/distributed-systems.md), [API and integration architecture](01-architecture/api-integration-architecture.md), [reference architectures](01-architecture/reference-architectures.md), [patterns](01-architecture/architecture-patterns.md), [ADRs](01-architecture/architecture-decision-records.md), [architecture design protocol](15-ai-agent-protocols/architecture-design-protocol.md) |
 | Development | [Coding standard](02-development/coding-standard.md), [error handling](02-development/error-handling.md), [type safety](02-development/type-safety.md), [documentation](02-development/documentation-standard.md), [refactoring](02-development/refactoring.md) |
 | Frontend | [Frontend baseline](03-frontend/frontend-baseline.md) |
 | Backend and APIs | [Backend baseline](04-backend/backend-baseline.md), [API design](04-backend/api-design.md), [API and integration architecture](01-architecture/api-integration-architecture.md) |

@@ -101,7 +101,7 @@ Use an ADR for the decision and alternatives; the [ADR standard](architecture-de
 
 ## AI agent instructions
 
-Before a significant implementation, use the [universal agent protocol](../15-ai-agent-protocols/universal-agent-protocol.md) and inspect existing instructions, code, deployment, data owners, and ADRs. State assumptions and unknowns. Do not add a service, database, queue, framework, or pattern without tying it to a requirement and comparing simpler options. The architecture-specific protocol will add a focused design sequence for this workflow.
+Before a significant implementation, use the [architecture design protocol](../15-ai-agent-protocols/architecture-design-protocol.md). Inspect existing instructions, code, deployment, data owners, and ADRs. State assumptions and unknowns. Do not add a service, database, queue, framework, or pattern without tying it to a requirement and comparing simpler options.
 
 ## References
 
