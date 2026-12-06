@@ -2,13 +2,13 @@
 
 **Audit date:** 2026-12-05
 
-**Scope:** the complete 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts.
+**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. The follow-on security batch adds six standards, bringing the current standards inventory to 93.
 
 **Purpose:** establish evidence-based review state and a small-batch technical improvement plan. This is an audit, not an approval of draft standards.
 
 ## Executive summary
 
-The repository is a coherent and navigable standards library. It contains all 87 inventoried standards pages, 36 requested technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
+At the initial audit baseline, the repository was a coherent and navigable standards library with 87 inventoried pages, 36 technology guides, root-level guidance for Claude Code, Codex, and GitHub Copilot, six checklists, six templates, governance references, and three Python validation scripts. The follow-on security batch adds six scoped security standards; the current inventory is 93 pages. Its structure and task routing are useful, and the project deliberately distinguishes draft material from approved guidance.
 
 The mechanical baseline is healthy: `python scripts/validate_repository.py`, `python scripts/validate_structure.py`, and `python scripts/check_links.py` all passed before the audit edits. A live remote-link probe checked 126 URLs; it reported zero broken URLs and one unverified CISA URL because that host denied automated verification. These results establish repository shape and link reachability only. They do not validate technical claims, source currency, security controls, or examples.
 
@@ -18,7 +18,7 @@ The principal governance finding is **HIGH** priority: the former repository pri
 
 The main documentation gap is the lack of implementation examples: none of the 36 technology guides contains a fenced code or configuration example, and the scanned domain and technology directories contain no fenced examples. Most recommendations are brief prose. No specific unsafe technical statement was confirmed during this audit, but no draft guide should be treated as technically validated. The source links are generally credible and often primary, yet they are mostly live documentation URLs without a claim-to-edition map or tested examples.
 
-The repository records 29 pages as `current` and 58 as `draft`. The audit status in [REVIEW_TRACKER.md](REVIEW_TRACKER.md) is independent of this front-matter status. Across the 87 standards rows, the audit assigns 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION`; none is `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED` by this audit.** Domain and technology pages generally need research or practical improvement first. No CRITICAL finding was confirmed from the reviewed content. The HIGH findings are listed below; the absence of a confirmed critical issue is not evidence that the unverified guidance is safe.
+At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. After the security follow-on, 29 remain `current` and 64 are `draft`; the tracker has 93 rows with 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 26 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security standards remain draft pending independent qualified review and implementation evidence. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
 
 The initial Git inspection found branch `main`, no commits, no configured remote, and the repository baseline consisting of untracked project files. No pre-existing staged or modified files were found. A later inspection showed `origin` configured; the user confirmed it as the intended remote. No fetch or push was performed because remote synchronization was not requested. The authorized local baseline commit is separate from any publication or release.
 
@@ -49,14 +49,16 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | `03-frontend` | 1 | One broad frontend baseline; accessibility and framework-specific behavior need research. |
 | `04-backend` | 2 | Backend baseline and API design; security, compatibility, and operational details need deeper evidence. |
 | `05-databases` | 1 | Broad database baseline; engine-specific documents add breadth but not runnable migrations or queries. |
-| `06-security` | 2 | Security baseline and threat modeling; high-risk draft guidance pending source and scenario review. |
+| `06-security` | 2 at initial audit | Security baseline and threat modeling; the audit identified missing implementation profiles and scenario review. |
 | `07-devops`–`13-git-and-workflows` | 7 | Delivery, infrastructure, networking, testing, performance, reliability/incident response, and change management. |
 | `14-technology-standards` | 37 | 36 technology guides plus catalog; all 36 guides are drafts. |
 | `15-ai-agent-protocols` | 7 | Short task-oriented protocols, mostly current; hierarchy correction was applied during this audit. |
 | `16-checklists` | 6 | Concise review aids; useful prompts, not evidence that controls work. |
 | `17-templates` | 6 | Practical blank structures; by design they require project-specific evidence. |
 | `18-reference` | 4 | Source, writing, glossary, and self-assessment guidance. |
-| **Total standards pages** | **87** | **29 front-matter `current`; 58 `draft`.** |
+| **Initial audit total** | **87** | **29 front-matter `current`; 58 `draft` at baseline.** |
+
+Current follow-on inventory: **93 pages** (29 `current`, 64 `draft`); `06-security` now contains eight pages (the original baseline and threat-modeling pages plus authentication, authorization, API security, secrets management, vulnerability management, and security testing). The extra inventory is not approval evidence.
 
 Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory.
 
@@ -76,7 +78,11 @@ The general database standard and five engine guides mention migrations, least p
 
 ### Security and privacy
 
-The security baseline and threat-model page identify relevant threat areas, and the security/release checklists ask for verification and ownership. They are drafts, however, and do not yet provide a sufficiently concrete control profile for implementation. First review authentication and session boundaries, authorization at object/property/function level, secrets and key lifecycle, input/output handling, SSRF, browser protections, logging/retention, vulnerability response, exception authority, and supply-chain integrity. Add secure and negative examples, including what evidence demonstrates a control. Confirm each claim against the applicable OWASP/NIST edition and product documentation; do not convert an awareness list into a compliance claim.
+The follow-on security batch expanded the baseline, threat-modeling method, secure coding, authentication, authorization, API, secrets, vulnerability, testing, database, infrastructure, and incident guidance, with dated OWASP/NIST/IETF/CISA references. The material remains draft and has not received an independent qualified approval. A complete fictional threat model is present; a local implementation and negative tests are needed to verify selected controls. OAuth/OIDC provider integration, MFA/recovery, cloud IAM, production network, secrets-manager configuration, and operational vulnerability SLAs remain outside the sample and require separate product-specific review. Do not convert an awareness list into a compliance claim.
+
+### Security follow-on implementation status — 2026-12-05
+
+Six new standards were added and existing security-adjacent pages were expanded. The current review tracker assigns four new pages `READY_FOR_VALIDATION` and two `NEEDS_RESEARCH`; the baseline and threat-modeling standard are also ready for competent validation. The secure-coding page still needs runnable example evidence. No security page is validated. Repository validation passed on all 93 standards pages; an external reference probe found no confirmed broken URLs but could not verify five hosts/requests. The local-only FastAPI implementation, negative tests, and actual tool results are the next independently reviewable batch; they must be recorded before judging the controls demonstrated.
 
 ### Delivery, infrastructure, and networking
 

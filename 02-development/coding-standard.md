@@ -29,6 +29,17 @@ All implementation languages; language-specific guides may refine syntax and too
 - Maintain backward compatibility for public or persisted contracts unless an approved migration plans otherwise.
 - Justify dependencies by capability, provenance, maintenance, license, and security posture; remove unused dependencies.
 
+## Secure coding requirements
+
+- Treat network, file, environment, database, message, and user input as untrusted. Parse once with a strict schema, allowlist expected fields and values, bound size/depth/count, and validate domain invariants at the server boundary. Static types do not validate runtime data.
+- Preserve data as data. Use parameterized SQL and safe ORM/query APIs; avoid shell interpolation, dynamic evaluation, unsafe deserialization, and string-built LDAP/NoSQL/HTML queries. If a language boundary requires interpolation, use its context-specific encoder or structured API. Validate output for its final sink: HTML text, attribute, URL, JavaScript, CSS, SQL, and shell contexts are different.
+- Keep security checks close to the operation they protect. Enforce authentication, object/property/function authorization, tenant isolation, and business invariants server-side on every path, including background jobs, exports, alternate HTTP methods, and bulk operations.
+- Handle exceptions at trust boundaries with stable user-safe errors and correlation IDs. Do not return stack traces, raw exception text, SQL details, filesystem paths, credentials, or full invalid inputs. Preserve useful diagnostic context in access-controlled logs with explicit redaction and log-injection-safe encoding.
+- For network fetches from user-influenced URLs, apply the SSRF policy in [API security](../06-security/api-security.md): scheme and destination constraints, DNS rebinding-safe address validation, redirect revalidation, time/size limits, and egress controls. Do not assume a URL parser alone is a security check.
+- For uploads, treat filename, extension, MIME type, and contents as untrusted. Enforce size/count limits, inspect expected signatures, generate storage names, store outside executable/public paths with restrictive permissions, and handle archive expansion limits. Use quarantine/malware analysis when the threat and content lifecycle warrant it.
+- Protect business invariants under retries and concurrency with transactions, unique constraints, idempotency, version checks, and explicit authorization. Test abuse cases such as coupon/invitation reuse, resource exhaustion, races, replay, and quantity/ownership manipulation.
+- Use secure platform defaults and narrow capabilities. Apply browser protections (CSP, `nosniff`, framing controls, secure cookies, CSRF controls) only where the application serves or is consumed by browsers; document proxy/TLS termination assumptions. Do not add HSTS to a local HTTP-only example or a host before HTTPS rollout is correct.
+
 ## Recommended practices
 
 Prefer readable control flow, small interfaces, cohesive modules, immutable values where useful, explicit dependency injection at integration boundaries, and comments that explain why. Refactor in behavior-preserving steps with focused tests.
@@ -50,6 +61,10 @@ Discover local conventions before changing them. Keep diffs focused. Do not refo
 - [Type safety](type-safety.md)
 - [Error handling](error-handling.md)
 - [Refactoring](refactoring.md)
+- [OWASP Top 10:2025](https://top10.owasp.org/2025/) (awareness taxonomy, not a complete coding standard).
+- [OWASP Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html), [XSS Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html), and [Injection Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Injection_Prevention_Cheat_Sheet.html) Cheat Sheets; reviewed 2026-12-05.
+- [OWASP File Upload](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html) and [SSRF Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html) Cheat Sheets; applicability depends on whether the code accepts files or fetches destinations.
+- [Security baseline](../06-security/security-baseline.md) and [API security](../06-security/api-security.md).
 
 ## Last reviewed
 

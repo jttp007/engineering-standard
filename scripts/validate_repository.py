@@ -28,6 +28,12 @@ REQUIRED_ROOT_FILES = [
 ]
 REQUIRED_DOCS = [
     "00-foundations/engineering-principles.md",
+    "06-security/authentication.md",
+    "06-security/authorization.md",
+    "06-security/api-security.md",
+    "06-security/secrets-management.md",
+    "06-security/vulnerability-management.md",
+    "06-security/security-testing.md",
     "15-ai-agent-protocols/universal-agent-protocol.md",
     "18-reference/documentation-standard.md",
     "18-reference/validation-and-self-assessment.md",

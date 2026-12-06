@@ -13,34 +13,23 @@ Make security a lifecycle property, from requirements and design through operati
 
 ## Requirements
 
-- Classify sensitive data and identify owners, trust boundaries, entry points, and threats before high-impact design decisions.
-- Use secure defaults, least privilege, defense in depth, and deny-by-default authorization for protected actions.
-- Authenticate identities with established, maintained protocols and libraries. Authorize every operation and target object server-side.
-- Validate inputs using allowlists and context-specific parsers; encode output for its destination. Use parameterized database operations.
-- Protect secrets with managed secret storage, narrow access, audit, rotation, and revocation. Keep secrets out of source, images, logs, and client bundles.
-- Use supported cryptography and key management. Do not design custom cryptographic protocols. Enforce authenticated transport with current platform guidance.
-- Protect session cookies with Secure, HttpOnly, and appropriate SameSite attributes. Prevent CSRF for cookie-authenticated state changes. Use secure session rotation and expiration.
-- Review dependency and build provenance, pin and update dependencies, scan relevant artifacts, and provide a process to remediate vulnerabilities.
-- Record security-relevant events without logging credentials, tokens, full sensitive payloads, or unnecessary personal data.
-- Maintain a vulnerability response path, incident contacts, evidence handling, customer impact assessment, and recovery plan.
+- Integrate security into requirements, design, implementation, verification, release, operations, and retirement. Assign an accountable risk owner and security contact; define data classification, abuse cases, security requirements, and verification evidence for the product's exposure and impact.
+- Make the secure path the default: minimize exposed functionality and privileges, fail closed for protected operations, isolate tenants and environments, and provide safe configuration without shifting avoidable security burden to users.
+- Use established authentication protocols and maintained libraries. Authorize every operation, function, object, and sensitive property server-side. See [authentication](authentication.md) and [authorization](authorization.md).
+- Validate input against explicit schemas and domain rules; encode output for its final context; parameterize database operations; bound resource use; and use egress controls for server-side network fetches. See [secure coding](../02-development/coding-standard.md) and [API security](api-security.md).
+- Classify data and minimize collection, retention, replication, telemetry, and access. Protect data in transit and at rest according to threat, contractual obligations, and recovery needs. Define key ownership and backup/deletion behavior.
+- Protect secrets and workload identities through least privilege, approved storage, access audit, rotation/revocation, and exposure response. Keep credentials out of source, images, client bundles, logs, and support artifacts; see [secrets management](secrets-management.md).
+- Build and release traceable artifacts from reviewed source and controlled dependencies. Review dependency provenance and advisories; scan code, secrets, infrastructure, and images where those artifacts exist. Assign and verify remediation through [vulnerability management](vulnerability-management.md).
+- Log security-relevant decisions and operational signals with privacy, integrity, retention, access, alert, and incident requirements. Never log credentials, raw tokens, or unnecessary sensitive payloads.
+- Maintain tested response, continuity, backup/restore, key compromise, identity recovery, and secure deletion processes. Security does not end at deployment.
 
-## Authentication and tokens
+## Frameworks and applicability
 
-Use OAuth 2.0 and OpenID Connect profiles appropriate to the client. Public clients should use Authorization Code with PKCE where applicable; never embed client secrets in native or browser clients. Validate JWT algorithm against a fixed allowlist, signature, issuer, audience, time claims, key lifecycle, and token purpose. Prefer opaque reference tokens when centralized revocation and simplicity fit. Do not accept a token merely because its signature parses.
+Use [OWASP Top 10:2025](https://top10.owasp.org/2025/) as a web application awareness taxonomy, not a complete control set, risk ranking for this product, or compliance certification. Its 2025 categories are Broken Access Control; Security Misconfiguration; Software Supply Chain Failures; Cryptographic Failures; Injection; Insecure Design; Authentication Failures; Software or Data Integrity Failures; Security Logging and Alerting Failures; and Mishandling of Exceptional Conditions. Map relevant risks to concrete requirements and tests.
 
-Authentication establishes an identity; authorization evaluates an identity against an action, resource, and context. Enforce tenant/object boundaries on every read and write. Use MFA and phishing-resistant methods for privileged access where supported by threat and policy.
+Use [OWASP API Security Top 10:2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) for API abuse prompts. Use [OWASP ASVS 5.0.0](https://asvs.owasp.org/) to select explicit, scoped verification requirements; do not claim ASVS compliance without a defined scope, version, level, evidence, and review. Integrate [NIST SSDF SP 800-218 v1.1 (Final, February 2022)](https://csrc.nist.gov/pubs/sp/800/218/final) into the delivery lifecycle. NIST SP 800-218 Rev. 1 / SSDF v1.2 was an [Initial Public Draft published 2025-12-17](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd) at this review date; do not represent the draft as final. CISA's Secure by Design and Default principles reinforce product-owner responsibility and safer defaults; adapt them to the product context.
 
-Select role-based access control (RBAC) when permissions align to stable job roles; use attribute-based access control (ABAC) when resource, subject, action, or environmental attributes materially affect policy. Both need least privilege, policy ownership, audit, and tests for denied access. A Zero Trust design evaluates identity and context; network location alone does not grant trust.
-
-## Web and API risk coverage
-
-Use the OWASP Top 10:2025 as an awareness checklist, not as an exhaustive control catalog. It highlights application risks including broken access control, misconfiguration, supply-chain failures, cryptographic failures, injection, insecure design, authentication failures, integrity failures, security logging failures, and mishandling exceptional conditions. Use the OWASP API Security Top 10 for API-specific abuse cases such as object-level authorization, resource consumption, and unsafe trust in API responses.
-
-Apply context-aware protections for XSS, CSRF, SSRF, injection, unsafe redirects, file upload, deserialization, and request smuggling as relevant. For SSRF, restrict destination schemes/addresses, resolve and validate safely, block metadata endpoints, and enforce network egress policy.
-
-## Security testing and remediation
-
-Combine code review, static analysis, dependency and secret scanning, dynamic testing, authorization tests, and threat-driven penetration testing according to risk. Scanner output is evidence, not proof of absence. Triage vulnerabilities by exploitability, exposure, impact, and available mitigations; assign an owner and deadline under the organization's policy.
+OWASP Top 10 and ASVS focus on application controls; SSDF addresses development practices; NIST identity guidance is scoped to digital identity programs; OAuth/OIDC security is protocol/profile-specific. These references complement risk analysis and applicable laws/contracts; they do not automatically make recommendations mandatory for every system.
 
 ## Anti-patterns
 
@@ -57,6 +46,16 @@ Follow [threat modeling](threat-modeling.md) and the [security review protocol](
 - [ ] Input, output, session, network, and data protections checked
 - [ ] Dependencies, builds, secrets, logging, and privacy reviewed
 - [ ] Findings have evidence, owner, disposition, and timeline
+
+## References (editions verified 2026-12-05)
+
+- [OWASP Top 10:2025](https://top10.owasp.org/2025/).
+- [OWASP API Security Top 10:2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/).
+- [OWASP ASVS 5.0.0 stable release](https://asvs.owasp.org/downloads/), published 2025-05-30.
+- [NIST SP 800-218 v1.1 Final](https://csrc.nist.gov/pubs/sp/800/218/final), published 2022-02-03; [SP 800-218 Rev. 1 / v1.2 Initial Public Draft](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd), published 2025-12-17 (draft).
+- [NIST SP 800-63-4 / 63B-4 Final](https://csrc.nist.gov/pubs/sp/800/63/4/final), published 2025-07-31; scope is digital identity for US federal systems.
+- [IETF RFC 9700 / BCP 240](https://www.rfc-editor.org/rfc/rfc9700.html), OAuth 2.0 Security Best Current Practice, 2025-01.
+- [CISA Secure by Design](https://www.cisa.gov/securebydesign).
 
 ## References
 

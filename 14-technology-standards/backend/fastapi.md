@@ -21,7 +21,7 @@ Use type hints and Pydantic for runtime boundary validation. Make sync versus as
 
 ## Security and testing
 
-Enforce OAuth scopes or application authorization at endpoints and objects; generated OpenAPI docs are not access control. Configure CORS explicitly, protect secrets, bound payloads, and parameterize SQL. Test ASGI routes, validation failures, auth, lifespan, and dependency outages.
+Enforce application authorization for the function, object, properties, and tenant; generated OpenAPI docs and OAuth scopes are not sufficient object authorization. Use strict request models for security-sensitive writes, configure CORS explicitly, protect secrets, bound payloads, and parameterize SQL. Test ASGI routes, validation failures, negative authorization, safe error responses, auth/session revocation, lifespan, and dependency outages.
 
 ## Performance and deployment
 

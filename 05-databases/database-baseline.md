@@ -40,7 +40,15 @@ Define retention, archival, deletion, and legal hold behavior. Evolve schemas ad
 
 ## Security
 
-Use separate least-privilege application and migration identities. Encrypt transport and storage according to threat and compliance needs. Protect backups and replicas, restrict admin access, audit privileged operations, and set retention/deletion policies.
+Use separate least-privilege application, migration, read-only/reporting, and administrative identities where the engine supports them. Do not let the application use a database superuser. Parameterize all values; allowlist identifiers that cannot be bound. Restrict network access and require authenticated, encrypted transport for remote databases under the approved TLS profile.
+
+Treat database, journal/WAL, replicas, exports, snapshots, backups, and query/slow-query logs as data copies with classification, access, encryption, retention, recovery, and deletion controls. Encrypt at rest where threat, provider/shared-responsibility model, or policy requires it; protect and rotate keys separately. Encryption does not prevent a privileged live application or database identity from reading plaintext.
+
+Enforce tenant ownership in application queries and consider engine row-level security as defense in depth. Set and clear tenant/session variables safely on pooled connections; test connection reuse and background access. Never rely on an untrusted request-supplied tenant selector. Check authorization before materializing, joining, counting, exporting, or caching tenant data. Include tenant identity in cache keys and partitioning decisions.
+
+Use constraints and transactions to protect security invariants; log privileged schema, permission, export, and access-policy changes to an access-controlled audit destination. Avoid logging full rows, credentials, or sensitive bind parameters. Define retention, legal hold, and secure deletion per data class. Logical delete is not erasure: replicas, backups, WAL, snapshots, and external copies expire according to an explicit lifecycle. Verify deletion at each copy and document the residual retention window.
+
+Backups must be encrypted and access-controlled, isolated from ordinary application credentials, protected against deletion/tampering, and tested for restore into a clean environment. Define RPO/RTO, key recovery dependency, and post-restore patch/access validation. Do not claim secure deletion from SSD, managed cloud, or immutable backup without the storage provider's documented mechanism and evidence.
 
 ## AI agent instructions
 
@@ -53,6 +61,8 @@ Inspect existing engine, schema, data volume, migrations, constraints, and resto
 - SQLite documentation: https://www.sqlite.org/docs.html
 - MongoDB data modeling: https://www.mongodb.com/docs/manual/data-modeling/
 - Redis documentation: https://redis.io/docs/latest/
+- [OWASP Database Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html) and [NIST SP 800-57 Part 1 Rev. 5](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final); reviewed 2026-12-05.
+- [Security baseline](../06-security/security-baseline.md) and [secrets management](../06-security/secrets-management.md).
 
 ## Last reviewed
 

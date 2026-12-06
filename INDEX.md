@@ -12,7 +12,7 @@ Check document status in its front matter. Current pages are approved guidance. 
 | New product, feature, or system | 15-ai-agent-protocols/planning-protocol.md | 16-checklists/project-startup.md; 01-architecture/architecture-decision-records.md |
 | Implementing a change | 15-ai-agent-protocols/implementation-protocol.md | 02-development/documentation-standard.md; relevant topic standards |
 | Reviewing a change | 15-ai-agent-protocols/code-review-protocol.md | 16-checklists/code-review.md |
-| Security-sensitive work | 15-ai-agent-protocols/security-review-protocol.md | 16-checklists/security-review.md; 06-security/security-baseline.md |
+| Security-sensitive work | 15-ai-agent-protocols/security-review-protocol.md | 16-checklists/security-review.md; 06-security/security-baseline.md; threat modeling, authentication, authorization, API, secrets, vulnerability, and testing standards as applicable |
 | Debugging an incident or defect | 15-ai-agent-protocols/debugging-protocol.md | 12-reliability-and-sre/incident-management.md; 16-checklists/incident-response.md |
 | Autonomous task execution | 15-ai-agent-protocols/autonomous-execution.md | README.md precedence; relevant task protocol |
 | Proposing or updating a standard | CONTRIBUTING.md | 18-reference/documentation-standard.md; 18-reference/validation-and-self-assessment.md |
@@ -29,7 +29,7 @@ Check document status in its front matter. Current pages are approved guidance. 
 | Frontend | [Frontend baseline](03-frontend/frontend-baseline.md) |
 | Backend and APIs | [Backend baseline](04-backend/backend-baseline.md), [API design](04-backend/api-design.md) |
 | Data | [Database baseline](05-databases/database-baseline.md) |
-| Security | [Security baseline](06-security/security-baseline.md), [threat modeling](06-security/threat-modeling.md) |
+| Security | [Security architecture baseline](06-security/security-baseline.md), [threat modeling](06-security/threat-modeling.md), [authentication](06-security/authentication.md), [authorization](06-security/authorization.md), [API security](06-security/api-security.md), [secrets management](06-security/secrets-management.md), [vulnerability management](06-security/vulnerability-management.md), [security testing](06-security/security-testing.md) |
 | Delivery and infrastructure | [Delivery baseline](07-devops/delivery-baseline.md), [infrastructure baseline](08-infrastructure/infrastructure-baseline.md) |
 | Networking | [Network baseline](09-networking/network-baseline.md) |
 | Testing and quality | [Testing strategy](10-testing-and-quality/testing-strategy.md) |
