@@ -9,7 +9,7 @@ next_review: 2027-12-06
 
 ## Objective
 
-This page covers reusable implementation patterns and the reasons to choose them. It does not make any style mandatory. Use the [architecture principles](architecture-principles.md) to assess abstraction and [architecture styles](architecture-styles.md) for full style trade-offs. Use [system design](system-design.md) for network, consistency, delivery, and failure-analysis methods.
+This page covers reusable implementation patterns and the reasons to choose them. It does not make any style mandatory. Use the [architecture principles](architecture-principles.md) to assess abstraction and [architecture styles](architecture-styles.md) for full style trade-offs. Use [system design](system-design.md) for workload/design trade-offs and [distributed systems](distributed-systems.md) for consistency, delivery, and failure behavior.
 
 ## Pattern selection
 

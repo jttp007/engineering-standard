@@ -24,7 +24,7 @@ Check document status in its front matter. Current pages are approved guidance. 
 | Area | Documents |
 | --- | --- |
 | Foundations | [Principles](00-foundations/engineering-principles.md), [philosophy](00-foundations/engineering-philosophy.md), [definition of done](00-foundations/definition-of-done.md), [decision making](00-foundations/decision-making.md), [maturity](00-foundations/engineering-maturity.md) |
-| Architecture | [System design](01-architecture/system-design.md), [architecture principles](01-architecture/architecture-principles.md), [architecture styles](01-architecture/architecture-styles.md), [patterns](01-architecture/architecture-patterns.md), [ADRs](01-architecture/architecture-decision-records.md) |
+| Architecture | [System design](01-architecture/system-design.md), [architecture principles](01-architecture/architecture-principles.md), [architecture styles](01-architecture/architecture-styles.md), [DDD](01-architecture/domain-driven-design.md), [distributed systems](01-architecture/distributed-systems.md), [patterns](01-architecture/architecture-patterns.md), [ADRs](01-architecture/architecture-decision-records.md) |
 | Development | [Coding standard](02-development/coding-standard.md), [error handling](02-development/error-handling.md), [type safety](02-development/type-safety.md), [documentation](02-development/documentation-standard.md), [refactoring](02-development/refactoring.md) |
 | Frontend | [Frontend baseline](03-frontend/frontend-baseline.md) |
 | Backend and APIs | [Backend baseline](04-backend/backend-baseline.md), [API design](04-backend/api-design.md) |

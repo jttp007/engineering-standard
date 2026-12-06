@@ -9,7 +9,7 @@ next_review: 2027-12-06
 
 ## Objective
 
-Choose an architecture style from workload, domain, ownership, quality attributes, and operating capacity. A style is a set of structural constraints, not a product or deployment recipe. Styles can be combined where their boundaries are explicit; combining them also combines their costs. Use the [architecture principles](architecture-principles.md), [system-design method](system-design.md), and [pattern guide](architecture-patterns.md) with this catalog.
+Choose an architecture style from workload, domain, ownership, quality attributes, and operating capacity. A style is a set of structural constraints, not a product or deployment recipe. Styles can be combined where their boundaries are explicit; combining them also combines their costs. Use the [architecture principles](architecture-principles.md), [system-design method](system-design.md), [DDD standard](domain-driven-design.md), [distributed-systems standard](distributed-systems.md), and [pattern guide](architecture-patterns.md) with this catalog.
 
 Microservices are never the default. A modular monolith is a reasonable starting point when a single deployment meets ownership, scaling, security, and recovery needs. Any style must have an owner, a test strategy, and a migration path.
 
@@ -71,7 +71,7 @@ Each profile answers the same ten questions: definition, problem, when to use, w
 
 ### Domain-Driven Design (DDD)
 
-1. **What:** A modeling and collaboration approach that uses strategic boundaries and tactical domain models; it is not a deployment style.
+1. **What:** A modeling and collaboration approach that uses strategic boundaries and tactical domain models; it is not a deployment style. See the [DDD standard](domain-driven-design.md).
 2. **Problem solved:** Aligns software language, ownership, and invariants with a complex business domain.
 3. **Use when:** Rules are complex, terms vary by business context, and domain experts can collaborate with the team.
 4. **Avoid when:** CRUD and data transformation dominate, domain access is absent, or a team invents aggregates for ordinary records.
@@ -214,7 +214,7 @@ Each profile answers the same ten questions: definition, problem, when to use, w
 
 ### Distributed systems
 
-1. **What:** Components on separate processes/nodes coordinate over networks where delay, loss, duplication, reordering, and partial failure are normal possibilities.
+1. **What:** Components on separate processes/nodes coordinate over networks where delay, loss, duplication, reordering, and partial failure are normal possibilities. See the [distributed-systems standard](distributed-systems.md).
 2. **Problem solved:** Allows independent fault/scale/ownership domains or geographic distribution when requirements need them.
 3. **Use when:** Explicit scale, availability, latency, isolation, or organizational constraints require process/network distribution.
 4. **Avoid when:** A local transaction and one deployment meet the need; distribution is not a synonym for modern architecture.

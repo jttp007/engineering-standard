@@ -10,6 +10,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Permanent repository stewardship and Git maintenance guidance.
 - Security standards for authentication, authorization, API security, secrets, vulnerability management, and security testing.
 - Architecture principles with over-application guidance and a style catalog covering 16 architectural approaches.
+- Domain-Driven Design and distributed-systems standards covering domain boundaries, invariants, consistency, delivery semantics, and failure handling.
 
 ### Changed
 
