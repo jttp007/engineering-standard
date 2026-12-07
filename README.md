@@ -28,9 +28,9 @@ See [INDEX.md](INDEX.md) for task-to-standard routing, lifecycle coverage, and c
 
 ## Current status
 
-The repository contains Phase 1 foundations, domain and technology drafts for Phases 2–5, plus Phase 6 navigation, governance, and validation. Phase 2D has a focused backend/API standards set and a local reference implementation. Phase 2E adds seven focused database standards, expanded engine guides, and [executable database examples](examples/database-engines/README.md). Both remain pending independent review. The [progress tracker](PROGRESS.md) records what is implemented and what remains. Consult each page's status: draft guidance is not an approved normative standard.
+The repository contains Phase 1 foundations, domain and technology drafts for Phases 2–5, plus Phase 6 navigation, governance, and validation. Phase 2D has a focused backend/API standards set and a local reference implementation. Phase 2E adds seven focused database standards, expanded engine guides, and [executable database examples](examples/database-engines/README.md). Phase 2F adds seven focused frontend standards, rewritten React, Next.js, Vue, Angular, and Svelte guides, and [executable frontend examples](examples/frontend-a11y/README.md). All remain pending independent review. The [progress tracker](PROGRESS.md) records what is implemented and what remains. Consult each page's status: draft guidance is not an approved normative standard.
 
-The independent quality review and per-document review state are recorded in [QUALITY_ASSESSMENT.md](QUALITY_ASSESSMENT.md) and [REVIEW_TRACKER.md](REVIEW_TRACKER.md). The current inventory has 110 standards pages; content status and review evidence remain distinct. [CHANGELOG.md](CHANGELOG.md) records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+The independent quality review and per-document review state are recorded in [QUALITY_ASSESSMENT.md](QUALITY_ASSESSMENT.md) and [REVIEW_TRACKER.md](REVIEW_TRACKER.md). The current inventory has 117 standards pages; content status and review evidence remain distinct. [CHANGELOG.md](CHANGELOG.md) records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keep it current
 

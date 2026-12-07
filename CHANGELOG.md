@@ -18,6 +18,9 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - A `Validate` GitHub Actions workflow that runs the repository validators and the FastAPI example's tests, lint, Bandit, and dependency audit on pushes to `main` and pull requests, with SHA-pinned actions and read-only permissions.
 - Seven focused database standards: data modeling and integrity, transactions and concurrency, indexing and query performance, migrations and schema evolution, replication/partitioning/sharding, backup/recovery/retention, and caching and Redis.
 - `examples/database-engines`: 38 tests against throwaway PostgreSQL 19, MySQL 9.7 LTS, MongoDB 9.0, and Redis 8.12 containers and bundled SQLite, including a test that runs the SQL published in the database pages; added to the CI workflow.
+- Seven focused frontend standards: accessibility and semantic HTML, forms and UI states, component architecture and design systems, state management and data fetching, rendering and performance, frontend security, and responsive design and browser compatibility.
+- `examples/frontend-a11y`: 40 tests (3 unit, 33 in real Chrome with axe-core, 4 React with Vitest and Testing Library) covering WCAG 2.2 checks, keyboard and focus, reflow, progressively enhanced forms, CSP, output encoding, and an open-redirect guard.
+- A `frontend-examples` job in the `Validate` workflow (Node.js 22, SHA-pinned actions).
 
 ### Changed
 
@@ -34,4 +37,5 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Expanded the AI security-review protocol to require ten explicit checks and updated the security checklist with authorization, tenant, privacy, verification, residual-risk, and human-approval gates.
 - Added focused backend data-integration, background-processing, and observability standards; expanded backend/API standards and routed requested Node.js, TypeScript, NestJS, Express, Python, FastAPI, Django, PHP, Laravel, Go, Java, Spring Boot, C#, and ASP.NET Core guides through them.
 - Reworked the database baseline into an entry page that routes to the focused data standards, and rewrote the PostgreSQL, MySQL, SQLite, MongoDB, and Redis guides with current version and lifecycle context (checked 2026-12-07), production readiness checklists, and tested examples. Updated the index, review tracker, progress, quality assessment, and README counts (110 pages).
+- Reworked the frontend baseline into an entry page that routes to the focused frontend standards, and rewrote the React, Next.js, Vue, Angular, and Svelte guides with current version and support-policy context (checked 2026-12-07), security, testing, performance, deployment, and production readiness sections.
 - Added OpenAPI and worker assets to structural validation requirements; preserved draft status and recorded Phase 2D review gaps, source dates, and sample limitations in the progress and review trackers.
