@@ -66,6 +66,7 @@ REQUIRED_DOCS = [
     "07-devops/release-and-rollback.md",
     "08-infrastructure/infrastructure-baseline.md",
     "08-infrastructure/backup-and-disaster-recovery.md",
+    "08-infrastructure/hosting-and-edge.md",
     "09-networking/network-baseline.md",
     "09-networking/tls-and-certificates.md",
     "09-networking/timeouts-retries-and-load-balancing.md",
@@ -262,6 +263,12 @@ REQUIRED_EXAMPLE_FILES = [
     "examples/infrastructure/terraform-dns/versions.tf",
     "examples/infrastructure/terraform-dns/.terraform.lock.hcl",
     "examples/infrastructure/terraform-dns/tests/domain.tftest.hcl",
+    "examples/infrastructure/terraform-site/main.tf",
+    "examples/infrastructure/terraform-site/variables.tf",
+    "examples/infrastructure/terraform-site/outputs.tf",
+    "examples/infrastructure/terraform-site/versions.tf",
+    "examples/infrastructure/terraform-site/.terraform.lock.hcl",
+    "examples/infrastructure/terraform-site/tests/site.tftest.hcl",
 ]
 REQUIRED_TECH = [
     "languages/typescript.md", "languages/javascript.md", "languages/python.md",

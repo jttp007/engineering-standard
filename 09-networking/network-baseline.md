@@ -24,7 +24,7 @@ This page is the entry point for networking. It sets the requirements for every 
 | Cloud networks, private endpoints, account boundaries | [Cloud platforms guide](../14-technology-standards/infrastructure/cloud-platforms.md) |
 | Registering and protecting domains, public DNS, DNSSEC, CAA, dangling records | [Domains and DNS](domains-and-dns.md) |
 | SPF, DKIM, DMARC, mailbox-provider sender rules, MTA-STS | [Email domain authentication](email-domain-authentication.md) |
-| CDN and edge providers, hosting | Planned for the next Phase 8 batch (see [PROGRESS.md](../PROGRESS.md#planned-scope)) |
+| CDN and edge providers, hosting on Cloudflare, AWS, or Google Cloud | [Hosting and edge](../08-infrastructure/hosting-and-edge.md) |
 
 Executable evidence for this section is in the [networking examples](../examples/networking/README.md) and, for network policy, the [infrastructure examples](../examples/infrastructure/README.md).
 

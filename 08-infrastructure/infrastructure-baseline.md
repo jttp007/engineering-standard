@@ -18,6 +18,7 @@ This page is the entry point for infrastructure. It sets the requirements every 
 | Topic | Read |
 | --- | --- |
 | Recovery objectives, immutable backups, disaster-recovery strategies, drills | [Backup and disaster recovery](backup-and-disaster-recovery.md) |
+| Where to host a site or app (Cloudflare, AWS, Google Cloud), CDN, WAF, origin protection, spending limits | [Hosting and edge](hosting-and-edge.md) |
 | Accounts, organization guardrails, cloud identity, data protection, cost | [Cloud platforms guide](../14-technology-standards/infrastructure/cloud-platforms.md) |
 | Infrastructure as code, state, provider pinning, module tests | [Terraform and OpenTofu guide](../14-technology-standards/infrastructure/terraform.md) |
 | Container images and runtime restrictions | [Docker guide](../14-technology-standards/infrastructure/docker.md) |

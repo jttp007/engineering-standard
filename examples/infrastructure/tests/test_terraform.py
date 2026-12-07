@@ -11,7 +11,7 @@ import pytest
 from conftest import ROOT
 
 # Module directory -> the number of `terraform test` runs it must pass.
-MODULES = {"terraform": 13, "terraform-dns": 11}
+MODULES = {"terraform": 13, "terraform-dns": 11, "terraform-site": 9}
 
 pytestmark = pytest.mark.skipif(
     shutil.which("terraform") is None and os.environ.get("REQUIRE_TERRAFORM") != "1",
