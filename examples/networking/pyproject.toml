@@ -1,0 +1,27 @@
+[project]
+name = "engineering-standard-networking-examples"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert, bind to loopback, and use seeded random numbers on purpose.
+"tests/*" = ["S101", "S104", "S311"]
+# Jitter needs a fast random number generator, not a cryptographic one.
+"netlab/retry.py" = ["S311"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["netlab", "tests"]

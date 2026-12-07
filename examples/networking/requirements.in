@@ -1,0 +1,4 @@
+pytest
+cryptography
+ruff
+mypy
