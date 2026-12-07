@@ -13,7 +13,7 @@ Keep every domain the organization depends on registered, under its control, and
 
 ## Scope
 
-Covers registering and protecting domains, running public authoritative DNS (records, TTLs, changes, monitoring), DNSSEC, CAA, and dangling records. Mail records (SPF, DKIM, DMARC, MTA-STS) are in [email domain authentication](email-domain-authentication.md). Certificates are in [TLS and certificates](tls-and-certificates.md). Internal resolution and DNS fundamentals are in the [network baseline](network-baseline.md). Hosting, CDN, and edge services are planned for the next Phase 8 batch (see [PROGRESS.md](../PROGRESS.md#planned-scope)). This is engineering guidance, not legal advice on domain disputes or trademarks.
+Covers registering and protecting domains, running public authoritative DNS (records, TTLs, changes, monitoring), DNSSEC, CAA, and dangling records. Mail records (SPF, DKIM, DMARC, MTA-STS) are in [email domain authentication](email-domain-authentication.md). Certificates are in [TLS and certificates](tls-and-certificates.md). Internal resolution and DNS fundamentals are in the [network baseline](network-baseline.md). Hosting, CDN, and edge services are in [hosting and edge](../08-infrastructure/hosting-and-edge.md). This is engineering guidance, not legal advice on domain disputes or trademarks.
 
 ## Current context (checked 2026-12-07)
 

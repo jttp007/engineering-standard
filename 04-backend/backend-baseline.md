@@ -13,7 +13,7 @@ Make server-side behavior secure, observable, bounded, recoverable, and compatib
 
 ## Scope
 
-Applies to request/response services, internal application components, and backend workers. Protocol selection is covered by [API and integration architecture](../01-architecture/api-integration-architecture.md); this page covers implementation. Use [API design](api-design.md), [data integration](data-integration.md), [background processing](background-processing.md), [observability](observability.md), and the relevant [security](../06-security/security-baseline.md), [database](../05-databases/database-baseline.md), and [reliability](../12-reliability-and-sre/reliability-baseline.md) standards for detailed controls.
+Applies to request/response services, internal application components, and backend workers. Protocol selection is covered by [API and integration architecture](../01-architecture/api-integration-architecture.md); this page covers implementation. Use [API design](api-design.md), [data integration](data-integration.md), [background processing](background-processing.md), [observability](observability.md), [payment integration](payment-integration.md), [money and ledgers](money-and-ledgers.md), and the relevant [security](../06-security/security-baseline.md), [database](../05-databases/database-baseline.md), and [reliability](../12-reliability-and-sre/reliability-baseline.md) standards for detailed controls.
 
 ## Requirements
 

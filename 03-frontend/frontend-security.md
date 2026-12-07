@@ -72,7 +72,7 @@ Where the browser support policy allows (Chromium-based browsers today), enable 
 
 - Keep a register of every third-party script, style, font, and iframe: owner, purpose, data shared, review date, and removal criteria.
 - Prefer self-hosting pinned files. For third-party static files that must load from a CDN, use Subresource Integrity (`integrity` with `crossorigin="anonymous"`).
-- Do not load tag managers, session replay, or A/B tools on pages with sensitive data (payments, credentials, health data) without a privacy and security review.
+- Do not load tag managers, session replay, or A/B tools on pages with sensitive data (payments, credentials, health data) without a privacy and security review. Payment pages also need the script inventory, integrity, and change detection in [payment card security](../06-security/payment-card-security.md).
 - Sandbox embedded content with `<iframe sandbox>` and the minimum permissions; restrict capabilities with `Permissions-Policy`.
 
 ### Secrets and configuration in bundles
