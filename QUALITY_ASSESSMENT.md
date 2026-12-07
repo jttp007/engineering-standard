@@ -2,9 +2,9 @@
 
 **Audit date:** 2026-12-05
 
-**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security, architecture, and Phase 2D backend batches bring the current standards inventory to 103.
+**Initial audit scope:** the 87-page standards library, eight repository instruction/navigation files, the LICENSE, and all three validation scripts. Follow-on security, architecture, Phase 2D backend, and Phase 2E database batches bring the current standards inventory to 110.
 
-**Latest implementation checkpoint:** Phase 2D backend/API standards and shared FastAPI examples were added on 2026-12-06. They remain drafts pending independent technical review.
+**Latest implementation checkpoint:** Phase 2E database standards, rewritten engine guides, and executable database examples were added on 2026-12-07, after Phase 2D backend/API work on 2026-12-06. They remain drafts pending independent technical review.
 
 **Purpose:** establish evidence-based review state and a small-batch technical improvement plan. This is an audit, not an approval of draft standards.
 
@@ -18,9 +18,9 @@ After the audit edits, the expanded `python scripts/validate_repository.py`, `py
 
 The principal governance finding is **HIGH** priority: the former repository priority list put user/project constraints before legal and security obligations and did not state that repository guidance is subordinate to platform/system/developer instructions and tool-permission boundaries. The README and agent adapters now state those boundaries and the ordered project-level hierarchy. Security and threat-model guidance remains draft and needs source-by-source review before it can support production decisions.
 
-The main documentation gap remains limited implementation examples: none of the 36 technology guides contains a fenced runnable code or configuration example on its own page. The Phase 2D local FastAPI sample now demonstrates a REST/OpenAPI contract, multi-tenant resource authorization, transactional idempotency, a durable job workflow, trace-context correlation, structured logs, and webhook signature/replay handling. It is one SQLite/FastAPI implementation, not broad language/framework coverage or production proof. No draft guide should be treated as technically validated.
+The main documentation gap remains limited implementation examples. At the initial audit none of the 36 technology guides contained a fenced runnable example; since Phase 2E the five database guides and the database domain pages contain examples backed by `examples/database-engines`, while the other 31 guides still have none. The Phase 2D local FastAPI sample now demonstrates a REST/OpenAPI contract, multi-tenant resource authorization, transactional idempotency, a durable job workflow, trace-context correlation, structured logs, and webhook signature/replay handling. It is one SQLite/FastAPI implementation, not broad language/framework coverage or production proof. No draft guide should be treated as technically validated.
 
-At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 103 pages: 27 `current`, 76 `draft`; the tracker has 32 `NEEDS_RESEARCH`, 34 `NEEDS_IMPROVEMENT`, and 37 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security, architecture, and backend standards remain drafts pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
+At the initial audit baseline, 29 pages were `current` and 58 were `draft`; the audit assigned 52 `NEEDS_RESEARCH`, 15 `NEEDS_IMPROVEMENT`, and 20 `READY_FOR_VALIDATION` across 87 rows. The current inventory is 110 pages: 27 `current`, 83 `draft`; the tracker has 26 `NEEDS_RESEARCH`, 35 `NEEDS_IMPROVEMENT`, and 49 `READY_FOR_VALIDATION`, with none `NOT_REVIEWED`, `VALIDATED`, or `DEPRECATED`. **No document is marked `VALIDATED`.** Security, architecture, and backend standards remain drafts pending independent qualified review. No CRITICAL finding was confirmed from the initial audit; this is not evidence that unverified guidance is safe.
 
 The initial Git inspection found branch `main`, no commits, no configured remote, and the repository baseline consisting of untracked project files. No pre-existing staged or modified files were found. A later inspection showed `origin` configured; the user confirmed it as the intended remote. No fetch or push was performed because remote synchronization was not requested. The authorized local baseline commit is separate from any publication or release.
 
@@ -60,9 +60,9 @@ Priority uses the definitions in the task: CRITICAL means plausible severe breac
 | `18-reference` | 4 | Source, writing, glossary, and self-assessment guidance. |
 | **Initial audit total** | **87** | **29 front-matter `current`; 58 `draft` at baseline.** |
 
-Current follow-on inventory: **103 pages** (27 `current`, 76 `draft`); `01-architecture` now contains nine pages, `04-backend` has five pages, `06-security` contains eight pages, and `15-ai-agent-protocols` contains eight pages. Added pages and expanded coverage are not approval evidence.
+Current follow-on inventory: **110 pages** (27 `current`, 83 `draft`); `05-databases` now contains eight pages; `01-architecture` now contains nine pages, `04-backend` has five pages, `06-security` contains eight pages, and `15-ai-agent-protocols` contains eight pages. Added pages and expanded coverage are not approval evidence.
 
-Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory.
+Other inspected assets: `README.md`, `INDEX.md`, `PROGRESS.md`, `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, `CONTRIBUTING.md`, `.github/copilot-instructions.md`, `LICENSE` (MIT), and `scripts/{validate_repository,validate_structure,check_links}.py`. `CHANGELOG.md` and this assessment/tracker were added as audit outputs. No CI workflow or validator test suite was found in the inspected inventory at the initial audit; a `Validate` workflow was added on 2026-12-07.
 
 ## Domain-by-domain assessment
 
@@ -153,11 +153,11 @@ No specific exploitable vulnerability or clearly dangerous instruction was estab
 
 ## Documentation and validation weaknesses
 
-- The 36 technology pages contain no fenced, executable examples. One separate local security app now demonstrates selected controls, but domain and technology guidance is still concise and generally lacks end-to-end patterns, realistic failure paths, and verification outputs.
+- 31 of the 36 technology pages contain no fenced, executable examples; the five database guides gained tested examples in Phase 2E. One separate local security app now demonstrates selected controls, but domain and technology guidance is still concise and generally lacks end-to-end patterns, realistic failure paths, and verification outputs.
 - Sources are usually official links, but technology pages do not record which product/runtime version, release date, or specific claim those links support. Dynamic pages can change without leaving an audit trail.
 - The docs require source/version detail and explicit MUST/SHOULD semantics, yet their own guidance and implementation do not consistently provide either.
 - The metadata parser is a small line-oriented YAML subset, not a YAML parser. Markdown link and heading-anchor detection are regex-based, so reference links, nested Markdown, code fences, and non-GitHub anchor rules may be missed. The link checker only probes URL reachability; access-denied/transient responses can leave links unverified while the command exits PASS. It retries a range GET for HEAD 404 responses so method-specific behavior is less likely to create a false failure.
-- The validators have no test suite and are not wired into CI in the inspected repository. A passing run is still useful evidence for the subset it checks, but not a correctness or completeness argument.
+- The validators have no test suite. Since 2026-12-07 they run in the `Validate` GitHub Actions workflow on pushes to `main` and pull requests. A passing run is still useful evidence for the subset it checks, but not a correctness or completeness argument.
 - Current pages carry owner and dates but no recorded reviewer, source-evidence list, approval note, or review change history. Keep the existing status untouched until an accountable owner reconciles it.
 
 ## Recommended review order
@@ -187,6 +187,8 @@ Each batch is a focused review, not a wholesale rewrite. An owner should finish 
 | **I. Performance and scalability** | `11-performance-and-scaling/performance-baseline.md`, technology performance sections, test-plan/perf checklist portions | Verify measurement methods, workload definitions, latency percentiles, resource saturation, cache/queue trade-offs, cost and scaling bounds, and client-side performance with official vendor/project guidance. Replace generic tunables with measurement-based decisions. | A reproducible workload definition, baseline/result table, bottleneck hypothesis, and one bounded optimization/rollback decision. | Run a representative load/profiling exercise with tool/version, hardware/workload assumptions, warm-up and data caveats; avoid presenting a local benchmark as universal. | Depends on H and relevant technology batches. Complete when every numeric recommendation has local evidence or is clearly labeled as an example parameter, not a universal target. |
 | **J. Reliability and SRE** | `12-reliability-and-sre/*`, incident checklist/template, release readiness, relevant cloud/network/db guidance | Verify SLO/service-level indicator definitions, alert quality, error budget policy, overload, retries/timeouts, dependency failure, DR, on-call ownership, incident command, evidence preservation, and learning actions. Research Google SRE/OpenTelemetry and official platform recovery behavior. | Worked fictional service with user-centered SLI/SLO, alert/runbook, dependency degradation, recovery objectives, incident timeline, and verified restore/failover action. | Tabletop or fault exercise; alert/noise and runbook review; show restore evidence; ensure target values are service-specific and approved by the owner. | D/G/H/I feed examples. Complete with operational owner sign-off and linked evidence, not a prose-only checklist. |
 
+**Batch D status (2026-12-07):** content work and executable examples are in place: migration compatibility (online DDL behavior), parameterized queries and transactions, privileges, and a backup-restore round trip are demonstrated for PostgreSQL 19.0, MySQL 9.7.4, MongoDB 9.0.8, SQLite 3.53.1, and (cache behavior) Redis 8.12.1. Not yet demonstrated: PITR, physical backups, failover, replication lag, poolers, and the SQL language guide. Independent reviewer sign-off is still required before any page is `VALIDATED`.
+
 Governance work runs through every batch: synchronize `INDEX.md`, `PROGRESS.md`, `QUALITY_ASSESSMENT.md`, `REVIEW_TRACKER.md`, and `CHANGELOG.md`; validate links/metadata; stage only the batch; inspect staged diff and secrets; and commit only with authorization. Reassess the validator itself in the final governance pass, add tests/CI only after agreeing on a maintainable implementation, and verify all agent instruction files in the clients actually supported.
 
 ## Acceptance criteria
@@ -212,5 +214,5 @@ Promote an individual standard only when all applicable items are evidenced in i
 - Live source pages and vendor support policies can change after the audit date. Recheck on review trigger and before implementation/release.
 - One CISA URL was not remotely verified due host refusal; all other 125 probed URLs returned without an identified broken-link error, but semantic relevance was not established.
 - The repository currently has no remote and no prior commit history. The first authorized commit must be reviewed as an initial complete baseline, not treated as a published release.
-- Markdown/YAML validation is regex/subset-based, can miss syntax and semantic errors, has no test suite, and is not run by an inspected CI workflow.
+- Markdown/YAML validation is regex/subset-based, can miss syntax and semantic errors, and has no test suite; the CI workflow added on 2026-12-07 runs it but does not make it more precise.
 - No actual Claude Code, Codex, or Copilot client/session was configured for an instruction-loading integration test during this review.
