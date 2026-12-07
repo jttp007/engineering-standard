@@ -37,7 +37,7 @@ Docker tests skip when no Docker daemon is reachable, the live systemd test skip
 
 On 2026-12-07 in a Linux container with Docker Engine 29.9.3 (Compose 5.7.1), systemd 255, OpenSSL 3.0.13, Python 3.13.18, Terraform 1.17.3, and kubectl 1.37.3 against a k3s 1.37.3 API server: 32 passed and 4 skipped (the live systemd test, which needs systemd as PID 1, and the three Kubernetes workload tests, because pods cannot run in that container). Images: `python:3.14-slim-trixie` (Python 3.14.10) and `nginx:1.30.8-alpine`, both pinned by digest. Tools: actionlint 1.7.12, zizmor 1.33.1, ShellCheck 0.11.0, pytest 9.2.0, Ruff 0.17.6, mypy 2.4.1 (strict). Terraform providers: hashicorp/aws 6.75.0, installed from a local filesystem mirror and checked against the committed lock file.
 
-The first CI run of the Docker, nginx, Actions, and systemd tests (commit `9b9e486`) passed all 27 on the GitHub-hosted runner, including the live systemd test.
+The first CI run of the Docker, nginx, Actions, and systemd tests (commit `9b9e486`) passed all 27 on the GitHub-hosted runner, including the live systemd test. With Kubernetes and Terraform added (commit `929af0a`), CI passed all 36 with nothing skipped: Docker 29.4.2, systemd 259, Terraform 1.17.3, kind 0.33.0 running Kubernetes 1.37.0, and kubectl 1.37.3.
 
 Mutations tried, each of which failed as intended:
 
@@ -62,6 +62,6 @@ One mutation did not fail: removing `proxy_http_version 1.1` and `proxy_set_head
 - The TLS certificate is self-signed and generated per run. Certificate issuance, renewal, and OCSP are not exercised.
 - The rate limit is per client address on one nginx instance; it does not coordinate across replicas.
 - The live systemd test runs only on hosts with systemd as PID 1, so the local run covers the static analysis only; CI covers the live run.
-- The Kubernetes workload and NetworkPolicy tests run only in CI, on a kind cluster whose default network plugin enforces NetworkPolicy. Locally only admission was exercised, against a k3s API server that could not run pods. Results on another network plugin (Calico, Cilium, a managed cloud CNI) are not verified here.
+- The Kubernetes workload and NetworkPolicy tests run only in CI, on a kind cluster whose default network plugin enforces NetworkPolicy (they passed there on kind 0.33.0). Locally only admission was exercised, against a k3s API server that could not run pods. Results on another network plugin (Calico, Cilium, a managed cloud CNI) are not verified here.
 - The Terraform module is never applied: the AWS provider is mocked, so the tests check the configuration Terraform would send, not AWS's response. IAM policy evaluation, S3 Block Public Access at the account level, and KMS key policies are not exercised. A real plan against an account, with a policy check such as IAM Access Analyzer, is the next level of evidence.
 - The cloud platforms guide has no example of its own; its OpenID Connect and storage controls are the ones this Terraform module tests on AWS only.
