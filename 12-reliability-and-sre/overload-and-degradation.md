@@ -13,7 +13,7 @@ Keep doing useful work when demand exceeds capacity or a dependency fails: answe
 
 ## Scope
 
-Covers load shedding and admission control, queue limits, server-side deadlines, client-side throttling, circuit breakers, bulkheads, degraded modes and fallbacks, health endpoints, graceful shutdown, and safe startup. Client timeouts, retries, backoff, and load-balancer settings are in [timeouts, retries, and load balancing](../09-networking/timeouts-retries-and-load-balancing.md); Kubernetes probe and rollout settings are in the [Kubernetes guide](../14-technology-standards/infrastructure/kubernetes.md); sizing and load testing are in [performance](../11-performance-and-scaling/performance-baseline.md); recovering lost data is in [backup and disaster recovery](../08-infrastructure/backup-and-disaster-recovery.md).
+Covers load shedding and admission control, queue limits, server-side deadlines, client-side throttling, circuit breakers, bulkheads, degraded modes and fallbacks, health endpoints, graceful shutdown, and safe startup. Client timeouts, retries, backoff, and load-balancer settings are in [timeouts, retries, and load balancing](../09-networking/timeouts-retries-and-load-balancing.md); Kubernetes probe and rollout settings are in the [Kubernetes guide](../14-technology-standards/infrastructure/kubernetes.md); sizing is in [capacity planning](../11-performance-and-scaling/capacity-planning.md) and load testing in [measuring performance](../11-performance-and-scaling/measuring-performance.md); recovering lost data is in [backup and disaster recovery](../08-infrastructure/backup-and-disaster-recovery.md).
 
 ## Current context (checked 2026-12-07)
 

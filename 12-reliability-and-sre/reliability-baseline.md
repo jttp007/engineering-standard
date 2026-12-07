@@ -52,7 +52,7 @@ Applies to every service, job, and pipeline that users or other systems depend o
 | Backups, restores, disaster recovery | [Backup and disaster recovery](../08-infrastructure/backup-and-disaster-recovery.md) | |
 | Incident response and postmortems | [Incident management](incident-management.md) | |
 | Probes, disruption budgets, rollouts on Kubernetes | [Kubernetes](../14-technology-standards/infrastructure/kubernetes.md) | |
-| Capacity and load testing | [Performance baseline](../11-performance-and-scaling/performance-baseline.md) | |
+| Capacity and load testing | [Capacity planning](../11-performance-and-scaling/capacity-planning.md), [measuring performance](../11-performance-and-scaling/measuring-performance.md) | [`examples/performance`](../examples/performance/README.md) |
 
 ## Recommended practices
 
