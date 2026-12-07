@@ -1,0 +1,8 @@
+fastapi
+django
+httpx2
+pytest
+pytest-django
+ruff
+mypy
+django-stubs

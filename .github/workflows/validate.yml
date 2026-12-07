@@ -729,3 +729,39 @@ jobs:
         run: ruff check .
       - name: Type check
         run: mypy
+
+  python-web-examples:
+    name: Python web framework examples (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    defaults:
+      run:
+        working-directory: examples/python-web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: examples/python-web/requirements.lock
+      - name: Install pinned FastAPI, Django, and tools
+        run: python -m pip install -r requirements.lock
+      - name: Tests (in-process clients; SQLite test database)
+        run: python -m pytest
+      - name: Django deployment checks against the production settings
+        run: |
+          DJANGO_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(60))')"
+          export DJANGO_SECRET_KEY
+          python manage.py check --deploy --settings=django_app.settings_production --fail-level WARNING
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Ruff lint
+        run: ruff check .
+      - name: Type check
+        run: mypy
