@@ -1,0 +1,29 @@
+[project]
+name = "engineering-standard-database-examples"
+version = "0.1.0"
+description = "Executable evidence for the database standards in The Engineering Standard"
+requires-python = ">=3.11"
+dependencies = [
+  "psycopg[binary]>=3.2,<4",
+  "PyMySQL>=1.1,<2",
+  "pymongo>=4.10,<5",
+  "redis>=6,<9",
+  "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+addopts = "-q -rs"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+# Long SQL string literals read better unbroken; the formatter still wraps code.
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["conftest"]

@@ -2,41 +2,53 @@
 id: data.database-baseline
 status: draft
 owner: Data Standards Maintainer
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-07
+next_review: 2027-06-07
 ---
 # Database engineering baseline
 
 ## Objective
 
-Protect data integrity, confidentiality, performance, and recoverability across storage engines.
+Protect data integrity, confidentiality, performance, and recoverability across storage engines. This page is the entry point for data work: it states the rules that apply to every database task and routes to the focused standards.
 
-## Data modeling
+## Scope
 
-Choose a data model for access patterns and invariants. Normalize relational data to make updates coherent; denormalize when measured read or distribution needs justify duplicated state and its reconciliation. Name ownership and source of truth. Encode critical constraints in the database where possible.
+Applies to relational, document, embedded, and key-value stores used by applications. Application transaction ownership and outbox patterns are in [backend data integration](../04-backend/data-integration.md). Engine specifics are in the [technology guides](../14-technology-standards/README.md).
 
-Represent money with exact decimal or integer minor units and explicit currency. Store instants with timezone-aware semantics, and distinguish instants from local calendar dates. Define null meaning and deletion/retention behavior.
+## Which standard to read
 
-## Transactions and concurrency
+| Task | Read |
+| --- | --- |
+| Designing tables, collections, keys, constraints | [Data modeling and integrity](data-modeling-and-integrity.md) |
+| Concurrent updates, isolation levels, locking, retries | [Transactions and concurrency](transactions-and-concurrency.md) |
+| Slow queries, indexes, pagination, connection pools | [Indexing and query performance](indexing-and-query-performance.md) |
+| Any schema change or backfill | [Migrations and schema evolution](migrations-and-schema-evolution.md) |
+| Replicas, failover, partitioning, sharding | [Replication, partitioning, and sharding](replication-partitioning-and-sharding.md) |
+| Backups, restore tests, retention, deletion | [Backup, recovery, and retention](backup-recovery-and-retention.md) |
+| Caches, Redis, rate limits, locks | [Caching and Redis](caching-and-redis.md) |
+| Engine choice and engine-specific rules | [PostgreSQL](../14-technology-standards/databases/postgresql.md), [MySQL](../14-technology-standards/databases/mysql.md), [SQLite](../14-technology-standards/databases/sqlite.md), [MongoDB](../14-technology-standards/databases/mongodb.md), [Redis](../14-technology-standards/databases/redis.md) |
 
-Know the selected engine's isolation semantics. Use transactions to protect related state; choose isolation and locks based on invariant and contention. Handle serialization failures and deadlocks with bounded retry of the entire safe transaction. Use unique constraints or optimistic version checks to prevent races.
+## Requirements for every database change
 
-Understand the ACID guarantees provided by the selected engine and isolation level. Choose read committed, repeatable read, snapshot, or serializable semantics according to the invariant and engine behavior; do not assume identical names imply identical semantics. Identify phantom, lost-update, and write-skew risks and test concurrency-sensitive operations.
+- Name the data owner and the invariants the change must keep. Encode invariants as database constraints where the engine supports them.
+- Use parameterized queries for every value. Build identifiers only from an allowlist.
+- Make schema changes through versioned, reviewed migrations that are compatible with the running application version.
+- Know the engine's isolation and durability behavior for the version in use; do not assume names mean the same thing across engines.
+- Bound every request-path query (limit and timeout) and every connection pool.
+- Have a tested restore path before destructive changes.
+- Run integration tests against the same engine and major version as production.
 
-## Query and operations
+## Engine selection
 
-Use parameterized queries. Inspect query plans on representative data before adding indexes or changing access patterns. Index for actual predicates and ordering, accounting for write and storage cost. Bound result size and query duration. Use connection pools sized to database capacity, not application replica count alone.
+Default to the engine the project already runs. Add a new engine only with an ADR that compares it with the existing one on access patterns, consistency, operations, backup, security, and cost.
 
-Use versioned migrations and test forward and rollback strategy. For rolling deployments, use expand-migrate-contract: add compatible schema, deploy code that handles old and new shape, migrate data, then remove obsolete schema. Backups are useful only when restore is tested. Define recovery point objective and recovery time objective from business need.
-
-Define retention, archival, deletion, and legal hold behavior. Evolve schemas additively when possible. Use replication for availability/read scale only after defining lag and consistency expectations; partition or shard only when measured data volume or write distribution requires it and ownership, routing, and recovery are designed.
-
-## Engine selection notes
-
-- PostgreSQL and MySQL: use relational constraints and transactions for related invariants; check engine-specific locking, replication, and JSON behavior.
-- SQLite: excellent for embedded, local, and modest single-writer workloads; validate locking, write concurrency, backup, and deployment constraints before using as a shared high-write service store.
-- MongoDB and other document stores: model around bounded document ownership and access patterns; avoid unbounded embedded arrays and multi-document coupling without a clear transaction strategy.
-- Redis: treat persistence and eviction as explicit design choices. Cache-aside data must tolerate misses and staleness. Do not use an evictable cache as the sole durable source for critical state.
+| Engine | Good default for | Watch out for |
+| --- | --- | --- |
+| PostgreSQL | General-purpose transactional systems, rich constraints, JSONB for flexible attributes, row-level security | Connection count (process per connection), vacuum, lock-taking DDL |
+| MySQL (InnoDB) | Transactional web workloads, existing MySQL estates, managed services | Collation and SQL mode defaults, `REPEATABLE READ` lost updates on plain reads, online DDL limits |
+| SQLite | Embedded, local-first, edge, tests, single-node services with modest write concurrency | One writer at a time, per-connection settings, no network access model |
+| MongoDB | Aggregates read and written as bounded documents, flexible schemas with validators | Operator injection, unbounded arrays, transactions requiring a replica set |
+| Redis | Caching, rate limits, ephemeral coordination, streams | Eviction and persistence trade-offs; not a primary store by default |
 
 ## Security
 
@@ -44,26 +56,35 @@ Use separate least-privilege application, migration, read-only/reporting, and ad
 
 Treat database, journal/WAL, replicas, exports, snapshots, backups, and query/slow-query logs as data copies with classification, access, encryption, retention, recovery, and deletion controls. Encrypt at rest where threat, provider/shared-responsibility model, or policy requires it; protect and rotate keys separately. Encryption does not prevent a privileged live application or database identity from reading plaintext.
 
-Enforce tenant ownership in application queries and consider engine row-level security as defense in depth. Set and clear tenant/session variables safely on pooled connections; test connection reuse and background access. Never rely on an untrusted request-supplied tenant selector. Check authorization before materializing, joining, counting, exporting, or caching tenant data. Include tenant identity in cache keys and partitioning decisions.
+Enforce tenant ownership in application queries and consider engine row-level security as defense in depth. Set and clear tenant/session variables safely on pooled connections (in PostgreSQL, `set_config(..., true)` scopes the value to the transaction); test connection reuse and background access. Never rely on an untrusted request-supplied tenant selector. Check authorization before materializing, joining, counting, exporting, or caching tenant data. Include tenant identity in cache keys and partitioning decisions.
 
 Use constraints and transactions to protect security invariants; log privileged schema, permission, export, and access-policy changes to an access-controlled audit destination. Avoid logging full rows, credentials, or sensitive bind parameters. Define retention, legal hold, and secure deletion per data class. Logical delete is not erasure: replicas, backups, WAL, snapshots, and external copies expire according to an explicit lifecycle. Verify deletion at each copy and document the residual retention window.
 
 Backups must be encrypted and access-controlled, isolated from ordinary application credentials, protected against deletion/tampering, and tested for restore into a clean environment. Define RPO/RTO, key recovery dependency, and post-restore patch/access validation. Do not claim secure deletion from SSD, managed cloud, or immutable backup without the storage provider's documented mechanism and evidence.
 
+The [executable examples](../examples/database-engines/README.md) verify several of these controls: a PostgreSQL row-level security policy that fails closed and rejects cross-tenant writes, application roles that cannot run DDL in PostgreSQL and MySQL, a MongoDB custom role without drop rights, and a Redis ACL user confined to a key prefix.
+
 ## AI agent instructions
 
-Inspect existing engine, schema, data volume, migrations, constraints, and restore process. Never run destructive or production migrations without explicit authorization and recovery planning.
+Inspect the existing engine, version, schema, data volume, migrations, constraints, and restore process before changing data code. Route to the focused standard for the task. Never run destructive or production migrations without explicit authorization and a verified backup. Report which engine and version your checks ran against.
+
+## Verification checklist
+
+- [ ] The focused standards for the task were applied.
+- [ ] Constraints, parameterization, and least-privilege identities are in place.
+- [ ] Integration tests ran on the production engine and major version.
+- [ ] Restore path verified before any destructive step.
 
 ## References
 
 - PostgreSQL documentation: https://www.postgresql.org/docs/current/
-- MySQL documentation: https://dev.mysql.com/doc/
+- MySQL 9.7 Reference Manual: https://dev.mysql.com/doc/refman/9.7/en/
 - SQLite documentation: https://www.sqlite.org/docs.html
-- MongoDB data modeling: https://www.mongodb.com/docs/manual/data-modeling/
+- MongoDB manual: https://www.mongodb.com/docs/manual/
 - Redis documentation: https://redis.io/docs/latest/
 - [OWASP Database Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html) and [NIST SP 800-57 Part 1 Rev. 5](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final); reviewed 2026-12-05.
 - [Security baseline](../06-security/security-baseline.md) and [secrets management](../06-security/secrets-management.md).
 
 ## Last reviewed
 
-2026-12-05
+2026-12-07

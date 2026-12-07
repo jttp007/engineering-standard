@@ -15,6 +15,9 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - An architecture design protocol with 12 required steps, explicit ADR requirements, and a severity-rated architecture review checklist.
 - Backend engineering and API design guidance covering application boundaries, lifecycle, concurrency, performance, API contracts, compatibility, data integration, background processing, and observability.
 - FastAPI reference scenarios and tests for a checked-in OpenAPI description, tenant-scoped REST, transactional idempotency, a durable job workflow, W3C trace-context correlation, and signed/replay-protected webhook acceptance.
+- A `Validate` GitHub Actions workflow that runs the repository validators and the FastAPI example's tests, lint, Bandit, and dependency audit on pushes to `main` and pull requests, with SHA-pinned actions and read-only permissions.
+- Seven focused database standards: data modeling and integrity, transactions and concurrency, indexing and query performance, migrations and schema evolution, replication/partitioning/sharding, backup/recovery/retention, and caching and Redis.
+- `examples/database-engines`: 38 tests against throwaway PostgreSQL 19, MySQL 9.7 LTS, MongoDB 9.0, and Redis 8.12 containers and bundled SQLite, including a test that runs the SQL published in the database pages; added to the CI workflow.
 
 ### Changed
 
@@ -30,4 +33,5 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Expanded ADR guidance and its template; downgraded the materially revised architecture checklist and ADR template to draft until independent review. The validator now requires all ADR decision-impact sections.
 - Expanded the AI security-review protocol to require ten explicit checks and updated the security checklist with authorization, tenant, privacy, verification, residual-risk, and human-approval gates.
 - Added focused backend data-integration, background-processing, and observability standards; expanded backend/API standards and routed requested Node.js, TypeScript, NestJS, Express, Python, FastAPI, Django, PHP, Laravel, Go, Java, Spring Boot, C#, and ASP.NET Core guides through them.
+- Reworked the database baseline into an entry page that routes to the focused data standards, and rewrote the PostgreSQL, MySQL, SQLite, MongoDB, and Redis guides with current version and lifecycle context (checked 2026-12-07), production readiness checklists, and tested examples. Updated the index, review tracker, progress, quality assessment, and README counts (110 pages).
 - Added OpenAPI and worker assets to structural validation requirements; preserved draft status and recorded Phase 2D review gaps, source dates, and sample limitations in the progress and review trackers.
