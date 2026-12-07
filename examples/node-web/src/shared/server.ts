@@ -111,8 +111,9 @@ export type ShutdownOutcome = "drained" | "forced";
  * after the grace period so the process can always exit.
  *
  * `server.close()` alone is not enough: it waits for keep-alive connections
- * to time out, and it stops the header-timeout checks, so a connection that
- * was opened but never used (HTTP clients open spare ones) keeps it waiting
+ * to time out, and on Node.js 22 and 24 it stops the header-timeout checks, so
+ * a connection that was opened but never used (HTTP clients open spare ones)
+ * keeps it waiting
  * forever.
  */
 export function closeGracefully(server: Server, graceMs: number): Promise<ShutdownOutcome> {

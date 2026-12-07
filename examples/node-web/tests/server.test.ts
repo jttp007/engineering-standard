@@ -189,7 +189,7 @@ describe("graceful shutdown", () => {
     await spare.closed;
   });
 
-  test("anti-pattern: server.close() alone waits on a never-used connection", async () => {
+  test("anti-pattern: before Node.js 26, server.close() alone waits on a never-used connection", async () => {
     // A 300 ms header timeout would close this connection if the server were
     // open (see "a connection that never sends anything" above).
     const { server, port } = await serve((_req, res) => res.end("ok"), LIMITS);
@@ -198,9 +198,11 @@ describe("graceful shutdown", () => {
     server.close(() => {
       closed = true;
     });
-    // close() also stops the header-timeout checks, so nothing ends it.
     await delay(700); // Well past LIMITS.headersTimeoutMs (300 ms).
-    assert.equal(closed, false);
+    // Observed: Node.js 22.23.5 and 24.22.3 stop the header-timeout checks on
+    // close(), so nothing ends the connection; Node.js 26.13.1 closes it.
+    const major = Number(process.versions.node.split(".")[0]);
+    assert.equal(closed, major >= 26, `Node.js ${process.versions.node}`);
     server.closeAllConnections();
     await spare.closed;
     if (!closed) {

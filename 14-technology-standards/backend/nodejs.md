@@ -61,7 +61,7 @@ Checked 2026-12-07:
 
 - Start `node` directly as the container command, not through `npm start`, so signals reach the process; use an init process if the image needs one.
 - On `SIGTERM`: report not ready, wait for the load balancer to stop routing (for example a Kubernetes `preStop` delay), stop accepting connections, let in-flight requests finish within a grace period shorter than the platform's kill timeout (30 seconds by default in Kubernetes), close pools, and exit.
-- Do not rely on `server.close()` alone. It waits for keep-alive connections to time out, and the example's tests show that it also stops the header-timeout checks, so a connection that was opened but never used keeps it waiting indefinitely. Close idle connections, answer in-flight requests with `Connection: close`, destroy never-used connections, and force-close what remains after the grace period.
+- Do not rely on `server.close()` alone. It waits for keep-alive connections to time out, and on Node.js 22.23.5 and 24.22.3 the example's tests show that it also stops the header-timeout checks, so a connection that was opened but never used keeps it waiting indefinitely (Node.js 26.13.1 closes such a connection). Close idle connections, answer in-flight requests with `Connection: close`, destroy never-used connections, and force-close what remains after the grace period.
 - Expose liveness and readiness separately; readiness fails during startup and shutdown.
 
 ## Backend standards mapping
@@ -118,7 +118,7 @@ const signal = AbortSignal.any([deadline, clientGoneSignal(res)]);
 const response = await fetch(url, { signal, redirect: "error" });
 ```
 
-A test shows why `server.close()` is not enough: with a 300 ms header timeout, a connection that sends nothing is closed after about 300 ms while the server is open, but after `server.close()` the same connection is still open 700 ms later and the close callback has not run. The example's `closeGracefully` finishes in under 500 ms in the same situation.
+A test shows why `server.close()` is not enough on the older LTS lines: with a 300 ms header timeout, a connection that sends nothing is closed after about 300 ms while the server is open, but on Node.js 22 and 24, after `server.close()`, the same connection is still open 700 ms later and the close callback has not run. On Node.js 26.13.1 it is closed. The example's `closeGracefully` finishes in under 500 ms on all three.
 
 ## References
 
