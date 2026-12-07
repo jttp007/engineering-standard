@@ -86,7 +86,7 @@ resource "aws_iam_role" "deploy" {
 }
 ```
 
-The module, its lock file, and six `terraform test` runs are in [`examples/infrastructure/terraform`](../../examples/infrastructure/README.md).
+The module, its lock file, and 13 `terraform test` runs (including locked, cross-region backups; see [backup and disaster recovery](../../08-infrastructure/backup-and-disaster-recovery.md)) are in [`examples/infrastructure/terraform`](../../examples/infrastructure/README.md).
 
 ## References
 

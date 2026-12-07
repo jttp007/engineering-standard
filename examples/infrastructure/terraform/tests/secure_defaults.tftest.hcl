@@ -10,12 +10,19 @@ mock_provider "aws" {
   mock_resource "aws_iam_openid_connect_provider" {
     defaults = { arn = "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com" }
   }
+  mock_resource "aws_iam_role" {
+    defaults = { arn = "arn:aws:iam::111122223333:role/es-demo-deploy" }
+  }
+  mock_resource "aws_backup_vault" {
+    defaults = { arn = "arn:aws:backup:us-east-1:111122223333:backup-vault:es-demo" }
+  }
 }
 
 variables {
   name               = "es-demo"
   github_repository  = "acme/shop"
   github_environment = "production"
+  dr_region          = "us-west-2"
   tags               = { owner = "platform", cost-center = "1234" }
 }
 

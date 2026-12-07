@@ -2,57 +2,83 @@
 id: infrastructure.baseline
 status: draft
 owner: Infrastructure Engineering
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-07
+next_review: 2027-06-07
 ---
 # Infrastructure and cloud baseline
 
 ## Objective
 
-Provision secure, observable, recoverable infrastructure with clear ownership and cost boundaries.
+Provision secure, observable, recoverable infrastructure with clear ownership and cost boundaries, defined in code and rebuildable on demand.
 
-## Requirements
+## Scope
 
-Define account/project/subscription boundaries, identity, network, data classification, environments, availability zones or equivalent failure domains, backup, recovery objectives, and resource ownership. Separate production from development access. Use short-lived workload identities and least privilege where supported.
+This page is the entry point for infrastructure. It sets the requirements every environment meets and routes to the focused standards and guides:
 
-Manage repeatable infrastructure declaratively. Review plans and policy checks before applying. Avoid unmanaged manual drift. Pin provider/module versions deliberately and update them through review. Store state remotely with encryption, access control, locking, backup, and recovery procedures.
+| Topic | Read |
+| --- | --- |
+| Recovery objectives, immutable backups, disaster-recovery strategies, drills | [Backup and disaster recovery](backup-and-disaster-recovery.md) |
+| Accounts, organization guardrails, cloud identity, data protection, cost | [Cloud platforms guide](../14-technology-standards/infrastructure/cloud-platforms.md) |
+| Infrastructure as code, state, provider pinning, module tests | [Terraform and OpenTofu guide](../14-technology-standards/infrastructure/terraform.md) |
+| Container images and runtime restrictions | [Docker guide](../14-technology-standards/infrastructure/docker.md) |
+| Clusters, admission policy, network policy, workload identity | [Kubernetes guide](../14-technology-standards/infrastructure/kubernetes.md) |
+| Hosts, services, patching, and systemd hardening | [Linux guide](../14-technology-standards/infrastructure/linux.md) |
+| Network zones, egress, TLS, timeouts | [Network baseline](../09-networking/network-baseline.md) |
+| Pipelines and releases | [Delivery baseline](../07-devops/delivery-baseline.md) |
+| Secrets and keys | [Secrets management](../06-security/secrets-management.md) |
 
-Apply infrastructure security controls at both deployment and workload boundaries:
+Executable evidence for this section is in the [infrastructure examples](../examples/infrastructure/README.md): a hardened image, a hardened systemd unit, Kubernetes admission and network policy, and a Terraform module for storage, a GitHub OpenID Connect deploy role, and locked, cross-region backups with restore testing.
 
-- **Compute and containers:** Use supported, patched operating systems and minimal trusted images; verify image provenance/digests appropriate to release risk; run non-root with dropped capabilities and read-only filesystem where feasible; set CPU, memory, PID, and storage limits; restrict host mounts and container runtime sockets. Treat these as layered controls, not a substitute for application isolation.
-- **Linux:** Minimize installed services and packages; use dedicated service identities, restrictive file permissions, controlled administrative access, security updates, audited configuration, and tested reboot/recovery. Follow a named distribution/vendor baseline; CIS benchmarks are optional hardening profiles whose applicability and operational effects must be assessed before adoption.
-- **Cloud and IAM:** Separate environment/account/project boundaries for production. Prefer federated, short-lived workload identity; scope actions and resources narrowly; remove unused roles and credentials; monitor privileged access; use MFA and monitored break-glass for human administrators. Shared-responsibility details are service/provider-specific and must be checked in current provider documentation.
-- **Network and firewall:** Document ingress/egress flows and owners. Deny unsolicited ingress and restrict egress to necessary destinations, protocols, and ports; separate admin and workload paths; use private endpoints where appropriate. Firewall rules should be narrow, reviewed, logged, owned, and time-limited when temporary. Segmentation reduces blast radius but cannot prevent abuse over an allowed path.
-- **TLS and cryptography:** Require authenticated TLS on network paths; maintain certificate validation, managed private keys, expiry monitoring, and rotation. Use current standards and platform configuration (e.g. TLS 1.3, with TLS 1.2 only where compatibility requires and with approved secure suites); do not invent a cipher suite allowlist from a generic example. Do not disable certificate validation. Separate encryption keys from data and define KMS/HSM access, recovery, rotation, and destruction.
-- **Infrastructure as Code:** Review source, plan, provider/module versions, state access, policy-as-code findings, drift, and resulting cloud permissions. Scan IaC for misconfiguration and secrets; scans cannot determine whether intended architecture is safe. Test reusable modules with negative policy cases. Never apply destructive or production plans without explicit human authorization.
-- **Supply chain:** Pin or constrain action/module/provider/base-image versions, verify publisher and provenance, limit CI workflow permissions and build secrets, isolate untrusted pull-request execution, and preserve artifact digests/SBOM/provenance where risk requires. Protect signing credentials and release identity.
-- **Storage and recovery:** Classify persistent volumes, snapshots, backups, and replicas; define encryption, access boundaries, retention, recovery and deletion. Keep backup deletion rights separated where possible and exercise restore including key recovery. “Encrypted” is not sufficient if key access and lifecycle are uncontrolled.
+## Requirements for every environment
 
-Keep secrets in a managed secret store or approved mechanism; inject them at runtime without placing them in source or images. Use configuration management with validation and safe defaults. Distinguish configuration from secret material.
+1. **Boundaries.** Production runs in its own accounts, projects, or subscriptions, separated from development and from security tooling (logs, audit, backups). Each boundary has an owner, a purpose, and organization-level guardrails (allowed regions, no public storage, no long-lived user keys, protected audit logs).
+2. **Identity.** People sign in through single sign-on with MFA and short sessions; workloads and pipelines use short-lived, federated identities scoped to their own resources. Root or global-admin credentials are locked away, monitored, and used only through a tested break-glass procedure.
+3. **Everything as code.** Networks, identities, compute, data stores, policies, and monitoring are declared in version-controlled infrastructure as code, reviewed as plans, applied from a pipeline, and checked for drift. State is remote, encrypted, locked, versioned, and access-restricted. Console changes happen only in emergencies and are reconciled afterwards.
+4. **Hardened compute.** Supported, patched operating systems and minimal images pinned by digest; non-root workloads with dropped capabilities, read-only root filesystems where feasible, and resource limits; no runtime sockets or broad host mounts in workloads. These are layered controls, not a substitute for application isolation.
+5. **Network.** Default-deny between zones, controlled egress, private endpoints for managed services, and TLS on every path, as set out in the [network baseline](../09-networking/network-baseline.md).
+6. **Data protection.** Data classified; encryption at rest with keys whose access, rotation, recovery, and destruction are defined; private by default; backups and disaster recovery as set out in [backup and disaster recovery](backup-and-disaster-recovery.md).
+7. **Observability.** Audit logs for every account delivered to a separate, write-protected log store; metrics, logs, and traces for every service; alerts routed to an owner on call.
+8. **Cost and lifecycle.** Every resource is tagged with owner, environment, and cost center; budgets alert per account; ephemeral environments are deleted automatically; decommissioning includes data retention decisions and verified deletion.
+
+## Controls by layer
+
+- **Compute and containers:** see the [Docker](../14-technology-standards/infrastructure/docker.md) and [Kubernetes](../14-technology-standards/infrastructure/kubernetes.md) guides. Verify image provenance appropriate to release risk ([CI pipelines and supply chain](../07-devops/ci-and-supply-chain.md)); set CPU, memory, PID, and storage limits; restrict host mounts and container runtime sockets.
+- **Linux hosts:** minimize installed services and packages; use dedicated service identities, restrictive file permissions, controlled administrative access (no shared accounts, no password SSH), automatic security updates with tested reboots, and audited configuration. Follow a named distribution or vendor baseline; CIS benchmarks are optional hardening profiles whose effects must be assessed before adoption.
+- **Cloud and IAM:** separate boundaries for production; federated, short-lived workload identity; narrow actions and resources; remove unused roles and credentials; monitor privileged access. Shared-responsibility details are service- and provider-specific; check current provider documentation.
+- **Firewalls:** document ingress and egress flows and owners; rules are narrow, reviewed, logged, owned, and time-limited when temporary. Segmentation reduces blast radius but cannot prevent abuse over an allowed path.
+- **TLS and keys:** authenticated TLS everywhere, certificate automation and expiry monitoring ([TLS and certificates](../09-networking/tls-and-certificates.md)); keys separated from the data they protect, in a KMS or HSM, with defined access, rotation, recovery, and destruction. "Encrypted" is not sufficient if key access and lifecycle are uncontrolled.
+- **Infrastructure as code:** review the source, the plan, provider and module versions, state access, policy findings, drift, and the resulting permissions. Scan for misconfiguration and secrets; scans cannot tell whether the intended architecture is safe. Test reusable modules, including negative cases, as the example does with `terraform test` and `expect_failures`.
+- **Secrets:** in a managed secret store, injected at runtime, never in source, images, state outputs, or logs; configuration and secrets kept apart.
 
 ## Cloud and self-hosted decisions
 
-AWS, Azure, GCP, and self-hosted platforms each provide different controls and failure modes. Map requirements to current provider architecture and security documentation before choosing services. Consider shared responsibility, regional availability, identity federation, private connectivity, egress, quotas, support, portability cost, and lock-in explicitly. Do not assume service names imply equivalent guarantees across providers.
+AWS, Azure, Google Cloud, and self-hosted platforms provide different controls and failure modes. Map requirements to current provider documentation before choosing services, and consider shared responsibility, regional availability, identity federation, private connectivity, egress costs, quotas, support, portability, and lock-in explicitly. Service names do not imply equivalent guarantees across providers.
 
-Self-hosted infrastructure requires explicit responsibility for physical access, patching, capacity, redundancy, backups, disaster recovery, monitoring, and security response. A cloud-managed service shifts some operations but does not remove application or configuration responsibilities.
-
-## Cost and lifecycle
-
-Tag or label ownership and environment. Set budgets and alerts, measure utilization, clean up ephemeral resources, right-size from representative use, and include data transfer, log retention, support, and backup costs. Define end-of-life and decommissioning with data retention and verified deletion.
+Self-hosted infrastructure needs a named owner for physical access, patching, capacity, redundancy, backups, disaster recovery, monitoring, and security response. A managed service shifts some operations to the provider but not the application's or configuration's security.
 
 ## AI agent instructions
 
-Read existing IaC and environment boundaries before proposing edits. Do not create cloud resources or apply infrastructure changes without explicit authorization.
+Read the existing infrastructure code, environment boundaries, and state configuration before proposing changes. Never create cloud resources, apply plans, change IAM, delete data, or change backup retention or locks without explicit authorization. State the blast radius and rollback path of each proposed change, and report plan output as observed.
+
+## Verification checklist
+
+- [ ] Production isolated in its own accounts or projects, with guardrails and owners.
+- [ ] SSO with MFA for people; short-lived federated identities for workloads and pipelines; break-glass tested.
+- [ ] All infrastructure in code with reviewed plans, protected state, and drift detection.
+- [ ] Compute hardened and patched; network default-deny with controlled egress; TLS everywhere.
+- [ ] Data classified and encrypted with controlled keys; immutable, cross-region backups; restores and DR drills measured.
+- [ ] Audit logs protected; alerts owned; tags, budgets, and decommissioning in place.
 
 ## References
 
-- AWS Well-Architected: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
-- Azure Well-Architected Framework: https://learn.microsoft.com/azure/well-architected/
-- Google Cloud Architecture Framework: https://cloud.google.com/architecture/framework
-- Terraform documentation: https://developer.hashicorp.com/terraform/docs
-- [CISA Secure by Design](https://www.cisa.gov/securebydesign); [NIST SP 800-207 Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final); and [RFC 9325, Recommendations for Secure Use of TLS and DTLS](https://www.rfc-editor.org/rfc/rfc9325.html), reviewed 2026-12-05.
-- [Docker security](https://docs.docker.com/engine/security/), [Kubernetes security checklist](https://kubernetes.io/docs/concepts/security/security-checklist/), and [secrets management](../06-security/secrets-management.md). Provider controls are not interchangeable; use current provider-specific source for the selected service.
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html)
+- [Azure Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/)
+- [Google Cloud Well-Architected Framework](https://cloud.google.com/architecture/framework)
+- [NIST SP 800-207: Zero Trust Architecture](https://csrc.nist.gov/pubs/sp/800/207/final)
+- [CISA Secure by Design](https://www.cisa.gov/securebydesign)
+- [Kubernetes security checklist](https://kubernetes.io/docs/concepts/security/security-checklist/) and [Docker Engine security](https://docs.docker.com/engine/security/)
+- [Terraform documentation](https://developer.hashicorp.com/terraform/docs)
 
 ## Last reviewed
 
-2026-12-05
+2026-12-07

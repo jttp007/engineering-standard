@@ -13,7 +13,7 @@ Be able to restore the right data to a known point in time within the agreed rec
 
 ## Scope
 
-Covers backup types, point-in-time recovery, restore testing, backup security, retention, and deletion. Disaster recovery for whole environments is in [reliability baseline](../12-reliability-and-sre/reliability-baseline.md). Legal retention obligations come from the organization's legal and compliance owners; this page describes the engineering controls.
+Covers backup types, point-in-time recovery, restore testing, backup security, retention, and deletion. Disaster recovery for whole environments, immutable backup vaults, and recovery drills are in [backup and disaster recovery](../08-infrastructure/backup-and-disaster-recovery.md). Legal retention obligations come from the organization's legal and compliance owners; this page describes the engineering controls.
 
 ## Engineering principles
 

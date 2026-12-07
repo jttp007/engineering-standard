@@ -45,4 +45,4 @@ def test_validate(initialized: None) -> None:
 def test_module_tests_pass(initialized: None) -> None:
     result = terraform("test", "-no-color")
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "6 passed, 0 failed" in result.stdout
+    assert "13 passed, 0 failed" in result.stdout

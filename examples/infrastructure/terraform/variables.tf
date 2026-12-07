@@ -39,3 +39,25 @@ variable "tags" {
     error_message = "tags must include owner and cost-center."
   }
 }
+
+variable "dr_region" {
+  description = "A second AWS region that holds a copy of every backup, for regional outages."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[a-z]{2}(-[a-z]+)+-[0-9]$", var.dr_region))
+    error_message = "dr_region must be an AWS region name such as us-west-2."
+  }
+}
+
+variable "backup_retention_days" {
+  description = "Days to keep each backup and its copy. Must fit the vault lock (7 to 365 days)."
+  type        = number
+  default     = 35
+
+  validation {
+    # Outside these bounds the vault lock would reject every backup job, silently, at 05:00.
+    condition     = var.backup_retention_days >= 7 && var.backup_retention_days <= 365
+    error_message = "backup_retention_days must be between 7 and 365 to fit the vault lock."
+  }
+}
