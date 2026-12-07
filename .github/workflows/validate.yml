@@ -370,12 +370,14 @@ jobs:
       - name: Tool versions
         run: |
           docker version --format 'Docker {{.Server.Version}}'
+          docker info --format 'Storage: {{.Driver}} {{json .DriverStatus}}'
+          docker buildx version
           docker compose version
           systemd-analyze --version | head -n 1
           terraform version
           kind version
           kubectl version
-      - name: Tests (Docker, nginx, workflow linters, systemd, Kubernetes, Terraform)
+      - name: Tests (Docker, supply chain, nginx, workflow linters, systemd, Kubernetes, Terraform)
         run: python -m pytest
       - name: Ruff format
         run: ruff format --check .

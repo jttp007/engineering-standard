@@ -39,7 +39,7 @@ next_review: 2027-06-07
 - Store secrets at environment scope with required reviewers for production; mask derived values with `::add-mask::`; never echo secrets or enable debug logging on workflows that hold them.
 - Self-hosted runners: never attach them to public repositories, use ephemeral (just-in-time) runners, and isolate them by trust level; a job can leave processes or files behind for the next job on a persistent runner.
 - A cache saved on the default branch can be restored by every branch, so any workflow that can write default-branch caches, including one that handles untrusted input, can poison later builds. Do not restore caches in release workflows, or key them so only trusted workflows write them.
-- Produce artifact attestations (`actions/attest-build-provenance`) for released artifacts, and verify them at deployment (see [vulnerability management](../../06-security/vulnerability-management.md)).
+- Produce artifact attestations (`actions/attest`, v4 in GitHub's current documentation; public repositories on any plan, private ones on GitHub Enterprise Cloud) for released artifacts, and verify them at deployment with `gh attestation verify` (see [vulnerability management](../../06-security/vulnerability-management.md)).
 
 ## Testing and performance
 

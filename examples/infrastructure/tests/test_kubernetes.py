@@ -210,3 +210,87 @@ def test_network_policy_admits_labelled_clients_only(workloads: str) -> None:
     assert wait_for_phase("unlabelled", workloads) == "Failed"
     # The label matches, but ingress rules without a namespaceSelector apply to this namespace only.
     assert wait_for_phase("other-namespace", OUTSIDE) == "Failed"
+
+
+def rollout_deployment(namespace: str) -> str:
+    container = {
+        "name": "app",
+        "image": IMAGE,
+        "imagePullPolicy": "IfNotPresent",
+        "ports": [{"containerPort": 8080}],
+        "readinessProbe": {
+            "httpGet": {"path": "/healthz", "port": 8080},
+            "periodSeconds": 2,
+            "failureThreshold": 1,
+        },
+        "securityContext": RESTRICTED_CONTAINER,
+    }
+    deployment = {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "metadata": {"name": "rollout", "namespace": namespace},
+        "spec": {
+            "replicas": 2,
+            # Declare the rollout failed if it makes no progress for this long.
+            "progressDeadlineSeconds": 30,
+            "strategy": {"rollingUpdate": {"maxUnavailable": 0, "maxSurge": 1}},
+            "selector": {"matchLabels": {"app": "rollout"}},
+            "template": {
+                "metadata": {"labels": {"app": "rollout"}},
+                "spec": {
+                    "automountServiceAccountToken": False,
+                    "securityContext": RESTRICTED_POD,
+                    "containers": [container],
+                },
+            },
+        },
+    }
+    return json.dumps(deployment)
+
+
+def deployment_status(namespace: str) -> dict[str, object]:
+    document = json.loads(
+        kubectl("-n", namespace, "get", "deployment", "rollout", "-o", "json").stdout
+    )
+    status: dict[str, object] = document["status"]
+    return status
+
+
+def test_a_failed_rollout_keeps_old_pods_serving_until_it_is_undone(workloads: str) -> None:
+    rollout = ("-n", workloads, "rollout")
+    kubectl("apply", "-f", "-", stdin=rollout_deployment(workloads))
+    try:
+        kubectl(*rollout, "status", "deployment/rollout", "--timeout=120s")
+
+        # A bad release: the new version never becomes ready.
+        kubectl(
+            "-n", workloads, "patch", "deployment", "rollout", "--type=json", "-p",
+            '[{"op": "replace", "value": "/missing",'
+            ' "path": "/spec/template/spec/containers/0/readinessProbe/httpGet/path"}]',
+        )  # fmt: skip
+        failed = kubectl(*rollout, "status", "deployment/rollout", "--timeout=120s", check=False)
+        assert failed.returncode != 0
+        assert "exceeded its progress deadline" in failed.stderr
+
+        # maxUnavailable: 0 kept both old pods in service; only the surge pod is unready.
+        status = deployment_status(workloads)
+        assert status["readyReplicas"] == 2
+        assert status["updatedReplicas"] == 1
+        conditions = status["conditions"]
+        assert isinstance(conditions, list)
+        progressing = next(c for c in conditions if c["type"] == "Progressing")
+        assert progressing["reason"] == "ProgressDeadlineExceeded"
+
+        # Rolling back restores the previous template, and the rollout completes.
+        kubectl(*rollout, "undo", "deployment/rollout")
+        kubectl(*rollout, "status", "deployment/rollout", "--timeout=120s")
+        probe = kubectl(
+            "-n", workloads, "get", "deployment", "rollout", "-o",
+            "jsonpath={.spec.template.spec.containers[0].readinessProbe.httpGet.path}",
+        ).stdout  # fmt: skip
+        assert probe == "/healthz"
+        status = deployment_status(workloads)
+        assert status["readyReplicas"] == 2
+        assert status["updatedReplicas"] == 2
+    finally:
+        kubectl("-n", workloads, "delete", "deployment", "rollout", "--ignore-not-found")
