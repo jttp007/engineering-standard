@@ -2,8 +2,8 @@
 id: template.incident-postmortem
 status: current
 owner: Reliability Engineering
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-07
+next_review: 2027-06-07
 ---
 # Incident postmortem template
 
@@ -15,6 +15,10 @@ next_review: 2027-06-05
 
 ## Confirmed contributing causes
 
+## Reporting and notifications
+
+Awareness time, obligations considered (regulators, customers, contracts, card brands), decisions, who decided, and when each notice was sent.
+
 ## Recovery and verification
 
 ## What helped
@@ -23,7 +27,7 @@ next_review: 2027-06-05
 
 ## Follow-up actions
 
-| Action | Owner | Due date | Verification |
-| --- | --- | --- | --- |
+| Action | Priority | Owner | Due date | Verification |
+| --- | --- | --- | --- | --- |
 
 ## Open questions and evidence retention
