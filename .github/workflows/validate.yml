@@ -98,3 +98,28 @@ jobs:
       - name: Stop engines
         if: always()
         run: bash scripts/engines.sh down
+
+  frontend-examples:
+    name: Frontend accessibility, forms, and security examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: examples/frontend-a11y
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: examples/frontend-a11y/package-lock.json
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Real-browser tests (Chrome is preinstalled on ubuntu-latest)
+        run: npm run test:e2e
+      - name: React component tests
+        run: npm run test:react
