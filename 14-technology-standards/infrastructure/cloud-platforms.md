@@ -2,53 +2,118 @@
 id: technology.infrastructure.cloud-platforms
 status: draft
 owner: Infrastructure Engineering
-last_reviewed: 2026-12-05
-next_review: 2027-06-05
+last_reviewed: 2026-12-07
+next_review: 2027-06-07
 ---
 # Cloud platforms: AWS, Azure, GCP, and self-hosted
 
 ## Version context
 
-Cloud services, names, regions, quotas, and guarantees change frequently. No provider or service version is prescribed. Confirm current provider documentation, regional availability, support plan, and service-specific SLA at design and release.
+- Cloud services have no single version: individual services, APIs, regions, quotas, and defaults change continuously. Pin what you can (Terraform provider versions, API versions, SDK versions, managed runtime and database versions), record the date you verified a behavior, and re-check before relying on it.
+- Defaults have moved towards secure-by-default, which matters for older accounts and copied templates:
+  - **AWS:** new S3 buckets have Block Public Access on and ACLs disabled (since April 2023), and objects are encrypted with SSE-S3 by default (since January 2023).
+  - **Google Cloud:** organizations created after May 2024 get secure-by-default organization policies, including public access prevention and uniform bucket-level access on storage and no service-account key creation.
+  - **Azure:** new storage accounts disallow anonymous blob access by default (since late 2023).
+  - All three now require multi-factor authentication for privileged human sign-in.
 
-## Architecture and structure
+  Older accounts and organizations keep their old settings until you change them.
+- Infrastructure-as-code providers on 2026-12-07: AWS 6.75.0, Google 8.12.0, AzureRM 5.16.0 (see the [Terraform guide](terraform.md)).
+- Tested: an AWS module (private, encrypted, versioned artifact bucket and a GitHub OIDC deploy role) with `terraform test` against a mocked provider (see [infrastructure examples](../../examples/infrastructure/README.md)). Nothing was applied to a real account; provider-side behavior is documented from provider sources, not observed.
 
-Use account/subscription/project boundaries for environment and ownership. Prefer provider-native managed identity, managed secrets, private endpoints, audit, and policy controls when they meet requirements. Design across failure domains and document provider-specific dependencies. Self-hosted deployments require an explicit owner for every platform capability.
+## Recommended architecture and structure
 
-## Conventions and dependencies
+- **Account boundaries are the strongest isolation unit.** Use AWS Organizations accounts, Google Cloud projects under folders, or Azure subscriptions under management groups, separated by environment and by workload or team. Keep production, non-production, security tooling (logs, audit), and shared networking in separate accounts or projects.
+- Apply guardrails at the organization level: AWS service control policies and resource control policies, Google Cloud organization policies, Azure Policy. Typical guardrails: allowed regions, no public storage, no long-lived user keys, required encryption and tags, and protection of the audit trail.
+- Design for failure domains: spread across availability zones by default, and decide deliberately about multi-region (cost and complexity against the recovery objectives in [reliability](../../12-reliability-and-sre/reliability-baseline.md)).
+- Prefer managed services where they meet requirements, and record each provider-specific dependency so lock-in is a known cost, not a surprise. Self-hosted platforms need a named owner for every capability the cloud would otherwise provide (patching, backups, identity, capacity, physical security).
 
-Use infrastructure as code with pinned provider plugins and reviewed modules. Keep workload roles separate by service and environment. Track quotas, region, service tier, and supported API versions. Avoid assuming similar service names imply equivalent consistency or recovery semantics.
+## Conventions
 
-## Provider-specific starting points
+- Everything through infrastructure as code with reviewed changes; console changes only in break-glass situations, recorded and reconciled afterwards.
+- Naming and tagging conventions enforced by policy (owner, cost center, environment, data classification); the example's module refuses to plan without `owner` and `cost-center` tags.
+- One identity per workload, scoped to its own resources; one deploy identity per pipeline and environment.
 
-| Provider | Identity and boundary model | Common security/operations controls to evaluate |
-| --- | --- | --- |
-| AWS | Organizations and accounts, IAM roles, VPCs | KMS, Secrets Manager or Parameter Store, CloudTrail, CloudWatch, service control policies |
-| Azure | Management groups and subscriptions, Microsoft Entra ID identities, VNets | Key Vault, Azure Monitor/Activity Log, Azure Policy, private endpoints |
-| Google Cloud | Organization/folders/projects, Cloud IAM and workload identity, VPC networks | Cloud KMS, Secret Manager, Cloud Audit Logs, Organization Policy, private connectivity |
-| Self-hosted | Explicit identity provider, network zones, clusters, and host ownership | Key/certificate lifecycle, central audit, patching, backup, capacity, physical and site recovery |
+## Dependencies and security
 
-These are discovery prompts, not equivalent service guarantees. Check each provider's current service documentation and region-specific behavior.
+- **Human access:** single sign-on from the company identity provider (AWS IAM Identity Center, Google Cloud Identity or Workspace, Microsoft Entra ID) with MFA, short sessions, and role-based access. Lock away root or global-admin credentials with hardware MFA, monitor their use, and keep a tested break-glass procedure.
+- **Workload and pipeline access:** no long-lived access keys. Use instance or workload identities (IAM roles, service accounts with workload identity, managed identities) and OpenID Connect federation for CI. Trust conditions must be exact: the example's role trusts one repository and one environment, and its tests fail if the condition becomes a wildcard or the repository input contains `*`.
+- **Least privilege:** grant named actions on named resources; the example's deploy policy allows `s3:GetObject`, `s3:PutObject`, `kms:Decrypt`, and `kms:GenerateDataKey` on its own bucket and key, and a test fails on any wildcard action. Review unused permissions with the provider's access analyzer tools.
+- **Data protection:** private by default (public access blocks or prevention policies at account and resource level), encryption with customer-managed keys where you need key control or separation of duties, key rotation, TLS-only access (the example's bucket policy denies `aws:SecureTransport = false`), versioning or backups with deletion protection, and data residency through allowed-region policies.
+- **Network:** private subnets for workloads, controlled egress (NAT with filtering or egress proxies), private endpoints for managed services, and security groups or firewall rules that reference identities or tags rather than broad address ranges.
+- **Detection:** organization-wide audit logs (AWS CloudTrail, Google Cloud Audit Logs, Azure Activity Log) delivered to a separate, write-protected logging account, plus the provider's threat detection (GuardDuty, Security Command Center, Defender for Cloud) routed to on-call.
 
-## Security and testing
+## Testing and performance
 
-Use federated/short-lived identities, least privilege, organization policy, encryption/key policy, audit logs, network segmentation, and data residency controls. Test account recovery, IAM boundaries, failover, backup restoration, and provider outage procedures.
+- Test infrastructure code without a cloud account first (mocked `terraform test`, policy scans), then in a sandbox account with real applies for behavior that depends on the provider: IAM evaluation, network reachability, encryption enforcement. Destroy sandbox resources automatically.
+- Test the procedures you will need under stress: restoring from backup, recovering a deleted account or project, rotating a compromised credential, failing over a region, and running with a provider service degraded.
+- Measure latency per region and network path, know your quotas and request increases before launches, and load-test autoscaling with realistic start-up times.
 
-## Performance, deployment, and cost
+## Deployment and cost
 
-Measure latency by region and network path. Validate autoscaling, quotas, DNS, egress cost, managed-service limits, support response, and recovery objectives. Promote immutable artifacts through environments. Set ownership tags, budgets, and alerts; include support, logs, backups, and transfer in total cost.
+- Promote the same immutable artifacts through accounts or projects; keep environment differences in configuration, not code.
+- Budgets with alerts per account, cost allocation by tags, and regular review of the largest items: data transfer (especially egress and cross-zone traffic), idle resources, over-provisioned databases, log volume, and snapshots. Commitments (savings plans, committed-use discounts, reservations) only for stable baseline usage.
+- Domains, DNS, CDN and edge providers such as Cloudflare, and payment workloads are planned as a later phase (see [PROGRESS.md](../../PROGRESS.md#planned-scope)).
 
 ## Anti-patterns and production readiness
 
-Avoid long-lived root keys, public storage by default, one shared admin identity, unreviewed console changes, single-region assumptions without explicit risk acceptance, and untested provider lock-in. Verify identity, region, network, quota, backup, DR, audit, cost, and deletion.
+Anti-patterns: one account for everything; daily use of root or global admin; long-lived access keys in CI or on laptops; wildcard IAM actions or trust conditions; public buckets or snapshots; audit logs that the audited account can delete; single-zone production without an accepted risk; console-only changes; no budgets or tags; untested restores.
+
+- [ ] Separate accounts or projects per environment and workload, under organization guardrails.
+- [ ] SSO with MFA for people; federated, short-lived credentials for workloads and CI; no long-lived keys.
+- [ ] Least-privilege policies on named resources; storage private, encrypted, versioned, and TLS-only.
+- [ ] Organization-wide audit logs in a protected account; threat detection routed to on-call.
+- [ ] Multi-zone deployment, tested restores and recovery runbooks; budgets, tags, and quota tracking in place.
+
+## Provider-specific starting points
+
+| Provider | Identity and boundary model | Common security and operations controls |
+| --- | --- | --- |
+| AWS | Organizations and accounts, IAM Identity Center, IAM roles, VPCs | SCPs and RCPs, KMS, Secrets Manager, CloudTrail organization trail, GuardDuty, Config, S3 Block Public Access |
+| Azure | Management groups and subscriptions, Microsoft Entra ID, managed identities, VNets | Azure Policy, Key Vault, Activity Log and Azure Monitor, Defender for Cloud, private endpoints |
+| Google Cloud | Organization, folders, projects, Cloud IAM, workload identity federation, VPC networks | Organization policies, Cloud KMS, Secret Manager, Cloud Audit Logs, Security Command Center, VPC Service Controls |
+| Self-hosted | Explicit identity provider, network zones, clusters, and host ownership | Key and certificate lifecycle, central audit, patching, backup, capacity, physical and site recovery |
+
+Similar service names do not mean equivalent guarantees; check each service's consistency, durability, and recovery semantics in its own documentation.
+
+## Implementation example
+
+```hcl
+resource "aws_s3_bucket_public_access_block" "artifacts" {
+  bucket                  = aws_s3_bucket.artifacts.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_policy" "artifacts" {
+  bucket = aws_s3_bucket.artifacts.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid       = "DenyInsecureTransport"
+      Effect    = "Deny"
+      Principal = "*"
+      Action    = "s3:*"
+      Resource  = [aws_s3_bucket.artifacts.arn, "${aws_s3_bucket.artifacts.arn}/*"]
+      Condition = { Bool = { "aws:SecureTransport" = "false" } }
+    }]
+  })
+}
+```
+
+The full module (KMS key, versioning, ownership controls, OIDC deploy role) and its tests are in [`examples/infrastructure/terraform`](../../examples/infrastructure/README.md).
 
 ## References
 
-- AWS Well-Architected: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
-- Azure Well-Architected: https://learn.microsoft.com/azure/well-architected/
-- Google Cloud Architecture Framework: https://cloud.google.com/architecture/framework
-- NIST cloud computing overview: https://www.nist.gov/programs-projects/nist-cloud-computing-program-nccp
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html), [Azure Well-Architected Framework](https://learn.microsoft.com/azure/well-architected/), and [Google Cloud Architecture Framework](https://cloud.google.com/architecture/framework); checked 2026-12-07.
+- [Amazon S3: default Block Public Access and disabled ACLs for new buckets](https://aws.amazon.com/about-aws/whats-new/2022/12/amazon-s3-automatically-enable-block-public-access-disable-access-control-lists-buckets-april-2023/) and [default encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-encryption-faq.html).
+- [Google Cloud: secure-by-default organization policies](https://cloud.google.com/resource-manager/docs/secure-by-default-organizations).
+- [Azure Storage: prevent anonymous read access](https://learn.microsoft.com/azure/storage/blobs/anonymous-read-access-prevent).
+- [AWS IAM security best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) and [GitHub: OpenID Connect](https://docs.github.com/en/actions/concepts/security/openid-connect).
+- [CIS Benchmarks for AWS, Azure, and Google Cloud](https://www.cisecurity.org/cis-benchmarks) and [NIST SP 800-210, General Access Control Guidance for Cloud Systems](https://csrc.nist.gov/pubs/sp/800/210/final).
+- Executable evidence: [infrastructure examples](../../examples/infrastructure/README.md).
 
 ## Last reviewed
 
-2026-12-05
+2026-12-07

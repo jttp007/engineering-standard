@@ -56,7 +56,7 @@ Backend guides add ecosystem-specific advice to the shared [backend baseline](..
 - [Redis](databases/redis.md)
 - [Docker](infrastructure/docker.md)
 - [Kubernetes](infrastructure/kubernetes.md)
-- [Terraform](infrastructure/terraform.md)
+- [Terraform and OpenTofu](infrastructure/terraform.md)
 - [GitHub Actions](infrastructure/github-actions.md)
 - [Linux](infrastructure/linux.md)
 - [Nginx](infrastructure/nginx.md)

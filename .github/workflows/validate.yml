@@ -319,9 +319,9 @@ jobs:
           if grep -q "has the following vulnerable packages" vulnerable.txt; then exit 1; fi
 
   infrastructure-examples:
-    name: Infrastructure examples (Docker, Nginx, GitHub Actions, systemd)
+    name: Infrastructure examples (Docker, Nginx, Actions, systemd, Kubernetes, Terraform)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: examples/infrastructure
@@ -329,6 +329,12 @@ jobs:
       # Fail instead of skipping: the hosted runner has Docker, and systemd as PID 1 with passwordless sudo.
       REQUIRE_DOCKER: "1"
       REQUIRE_SYSTEMD: "1"
+      REQUIRE_KUBERNETES: "1"
+      REQUIRE_TERRAFORM: "1"
+      RUN_K8S_WORKLOADS: "1"
+      TERRAFORM_VERSION: "1.17.3"
+      KIND_VERSION: "v0.33.0"
+      KUBECTL_VERSION: "v1.37.3"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -340,12 +346,36 @@ jobs:
           cache-dependency-path: examples/infrastructure/requirements.lock
       - name: Install pinned tools
         run: python -m pip install -r requirements.lock
+      - name: Install Terraform, kind, and kubectl (pinned versions, checksums verified)
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip"
+          curl -fsSLO "https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_SHA256SUMS"
+          grep "_linux_amd64.zip" "terraform_${TERRAFORM_VERSION}_SHA256SUMS" | sha256sum --check --strict
+          unzip -q -o "terraform_${TERRAFORM_VERSION}_linux_amd64.zip" terraform -d "$bin"
+          curl -fsSLo "$bin/kind" "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64"
+          echo "$(curl -fsSL "https://github.com/kubernetes-sigs/kind/releases/download/${KIND_VERSION}/kind-linux-amd64.sha256sum" | cut -d' ' -f1)  $bin/kind" | sha256sum --check --strict
+          curl -fsSLo "$bin/kubectl" "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl"
+          echo "$(curl -fsSL "https://dl.k8s.io/release/${KUBECTL_VERSION}/bin/linux/amd64/kubectl.sha256")  $bin/kubectl" | sha256sum --check --strict
+          chmod +x "$bin/kind" "$bin/kubectl"
+          echo "$bin" >> "$GITHUB_PATH"
+      - name: Create a kind cluster and load the demo image
+        run: |
+          kind create cluster --name es-infra --wait 180s
+          # No provenance attestation: kind imports a plain single-platform image.
+          docker build --quiet --provenance=false --tag es-infra-demo:test docker
+          kind load docker-image es-infra-demo:test --name es-infra
       - name: Tool versions
         run: |
           docker version --format 'Docker {{.Server.Version}}'
           docker compose version
           systemd-analyze --version | head -n 1
-      - name: Tests (Docker builds, nginx stack, workflow linters, systemd)
+          terraform version
+          kind version
+          kubectl version
+      - name: Tests (Docker, nginx, workflow linters, systemd, Kubernetes, Terraform)
         run: python -m pytest
       - name: Ruff format
         run: ruff format --check .

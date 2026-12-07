@@ -1,6 +1,6 @@
 # Infrastructure examples
 
-Executable evidence for the [Docker](../../14-technology-standards/infrastructure/docker.md), [Nginx](../../14-technology-standards/infrastructure/nginx.md), [GitHub Actions](../../14-technology-standards/infrastructure/github-actions.md), and [Linux](../../14-technology-standards/infrastructure/linux.md) guides. One small standard-library HTTP service (`docker/app/server.py`) is packaged as a container image, put behind nginx, and run as a hardened systemd unit, and the tests check each layer's controls by observing behavior rather than reading configuration.
+Executable evidence for the [Docker](../../14-technology-standards/infrastructure/docker.md), [Nginx](../../14-technology-standards/infrastructure/nginx.md), [GitHub Actions](../../14-technology-standards/infrastructure/github-actions.md), [Linux](../../14-technology-standards/infrastructure/linux.md), [Kubernetes](../../14-technology-standards/infrastructure/kubernetes.md), and [Terraform](../../14-technology-standards/infrastructure/terraform.md) guides. One small standard-library HTTP service (`docker/app/server.py`) is packaged as a container image, put behind nginx, run as a hardened systemd unit, and deployed to Kubernetes, and the tests check each layer's controls by observing behavior rather than reading configuration. A Terraform module for artifact storage and a GitHub OpenID Connect deploy role is tested against a mocked AWS provider.
 
 ## What each folder shows
 
@@ -10,23 +10,34 @@ Executable evidence for the [Docker](../../14-technology-standards/infrastructur
 | `nginx` | A reverse-proxy `nginx.conf` with shared snippets, and a `compose.yaml` that runs nginx 1.30 and the demo service as non-root users with read-only filesystems, no capabilities, and memory and process limits. | `nginx -t`; no version in the `Server` header; `X-Powered-By` stripped; client-supplied `X-Forwarded-For` ignored; HTTP/1.1 upstream; security headers on 200, 404, and 413 responses and in a location that adds its own header; 413 for a 2 MiB body; 400 for a 9 KB header; status page forbidden; HTTP redirects to HTTPS; unknown `Host` gets no response (444); unknown SNI refused in the handshake; TLS 1.3 accepted and TLS 1.1 refused; rate limit returns 429. |
 | `github-actions` | `good.yml`, a pull-request workflow written to pass the linters, and `bad.yml`, with planted problems. Neither is in `.github/workflows`, so neither runs. | actionlint and zizmor (offline) report nothing for `good.yml` or for this repository's own [`validate.yml`](../../.github/workflows/validate.yml). For `bad.yml`, actionlint reports script injection, and zizmor reports `template-injection`, `dangerous-triggers`, `unpinned-uses`, `artipacked`, and (pedantic persona) `excessive-permissions`. |
 | `linux` | `demo.service`, a hardened systemd unit (dynamic user, read-only system, no capabilities, system-call filter, address and IP restrictions, resource limits), and `demo-baseline.service` without hardening. | `systemd-analyze verify` passes for both. `systemd-analyze security` rates the hardened unit 0.9 (SAFE) and the baseline 9.4 (UNSAFE). On a host with systemd as PID 1 and passwordless `sudo` (the CI runner), the hardened unit starts, serves requests as a non-root user, and stops with result `success`. |
+| `kubernetes` | `namespace.yaml` (Pod Security Admission `restricted` pinned to `v1.37` for enforce, warn, and audit), `app.yaml` (a ServiceAccount without a mounted token, a two-replica Deployment that runs as UID 10001 on a read-only root filesystem with all capabilities dropped, `RuntimeDefault` seccomp, resource requests and a memory limit, startup, readiness, and liveness probes, a Service, and a PodDisruptionBudget), and `network-policy.yaml` (default-deny for ingress and egress, then one allow rule each way). | Against any API server: the manifests pass server-side dry-run with no warnings; a privileged pod is rejected with each restricted-profile violation named; a Deployment without a security context is accepted with a warning, but its ReplicaSet creates no pods (Pod Security checks Pods, not their controllers). On a cluster that can run the image (`RUN_K8S_WORKLOADS=1`, kind in CI): both replicas are ready, run as UID 10001, and cannot write to the root filesystem; the disruption budget allows one disruption; a labelled client in the namespace reaches the Service, while an unlabelled client (no egress rule, so not even DNS) and a labelled client in another namespace are both blocked. |
+| `terraform` | A module with a KMS key (rotation on), an S3 bucket (public access blocked, ACLs disabled, versioning, SSE-KMS, `force_destroy = false`, a policy that denies plain HTTP), and an IAM role that GitHub Actions can assume through OpenID Connect from exactly one repository and environment. Input validation rejects wildcard repositories and missing ownership tags. A committed `.terraform.lock.hcl` with `zh:` hashes for every platform. | `terraform fmt -check`, `terraform validate`, and six `terraform test` runs against `mock_provider "aws"` (no account or credentials): the bucket is private, encrypted, and versioned; the policy denies non-TLS requests; the trust policy uses `StringEquals` on both `sub` and `aud`; the deploy policy has no wildcard actions or resources; a wildcard repository and missing tags are rejected by `expect_failures`. `init` runs with `-lockfile=readonly`, so an unlocked provider change fails. |
 
 ## Run it
 
-Python 3.12 or newer, Docker Engine with BuildKit and the Compose plugin, OpenSSL, and `systemd-analyze`. Ports 18081 and 18443 on 127.0.0.1 must be free.
+Python 3.12 or newer, Docker Engine with BuildKit and the Compose plugin, OpenSSL, and `systemd-analyze`. Ports 18081 and 18443 on 127.0.0.1 must be free. For the Kubernetes tests, `kubectl` and a cluster in `KUBECONFIG` (Kubernetes 1.37 or newer, because the namespace pins the `v1.37` policy). For the Terraform tests, Terraform 1.17 or newer (OpenTofu 1.13 also runs `test` with mocked providers, but CI uses Terraform).
 
 ```bash
 cd examples/infrastructure
 python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.lock
 pytest && ruff format --check . && ruff check . && mypy
+
+# Optional: run the Kubernetes workload tests on a local kind cluster (what CI does).
+kind create cluster --name es-infra --wait 180s
+docker build --tag es-infra-demo:test docker
+kind load docker-image es-infra-demo:test --name es-infra
+RUN_K8S_WORKLOADS=1 pytest tests/test_kubernetes.py
+kind delete cluster --name es-infra
 ```
 
-Docker tests skip when no Docker daemon is reachable, and the live systemd test skips unless systemd is PID 1 and `sudo -n` works. CI sets `REQUIRE_DOCKER=1` and `REQUIRE_SYSTEMD=1`, which turn those skips into failures.
+Docker tests skip when no Docker daemon is reachable, the live systemd test skips unless systemd is PID 1 and `sudo -n` works, the Kubernetes tests skip when no API server is reachable, the Kubernetes workload tests skip unless `RUN_K8S_WORKLOADS=1`, and the Terraform tests skip when `terraform` is not installed. CI sets `REQUIRE_DOCKER`, `REQUIRE_SYSTEMD`, `REQUIRE_KUBERNETES`, `REQUIRE_TERRAFORM`, and `RUN_K8S_WORKLOADS` to `1`, which turn those skips into failures. The tests create and delete the namespaces `es-demo` and `es-demo-outside`; do not point `KUBECONFIG` at a cluster where those names are in use.
 
 ## Recorded result
 
-On 2026-12-07 in a Linux container with Docker Engine 29.9.3 (Compose 5.7.1), systemd 255, OpenSSL 3.0.13, and Python 3.13.18: 26 passed and 1 skipped (the live systemd test, which needs systemd as PID 1). Images: `python:3.14-slim-trixie` (Python 3.14.10) and `nginx:1.30.8-alpine`, both pinned by digest. Tools: actionlint 1.7.12, zizmor 1.33.1, ShellCheck 0.11.0, pytest 9.2.0, Ruff 0.17.6, mypy 2.4.1 (strict).
+On 2026-12-07 in a Linux container with Docker Engine 29.9.3 (Compose 5.7.1), systemd 255, OpenSSL 3.0.13, Python 3.13.18, Terraform 1.17.3, and kubectl 1.37.3 against a k3s 1.37.3 API server: 32 passed and 4 skipped (the live systemd test, which needs systemd as PID 1, and the three Kubernetes workload tests, because pods cannot run in that container). Images: `python:3.14-slim-trixie` (Python 3.14.10) and `nginx:1.30.8-alpine`, both pinned by digest. Tools: actionlint 1.7.12, zizmor 1.33.1, ShellCheck 0.11.0, pytest 9.2.0, Ruff 0.17.6, mypy 2.4.1 (strict). Terraform providers: hashicorp/aws 6.75.0, installed from a local filesystem mirror and checked against the committed lock file.
+
+The first CI run of the Docker, nginx, Actions, and systemd tests (commit `9b9e486`) passed all 27 on the GitHub-hosted runner, including the live systemd test.
 
 Mutations tried, each of which failed as intended:
 
@@ -37,6 +48,11 @@ Mutations tried, each of which failed as intended:
 - Removing `USER 10001:10001` from the Dockerfile (the non-root test failed).
 - Unpinning `actions/checkout` in `good.yml` (zizmor reported `unpinned-uses`).
 - Removing `SystemCallFilter`, `ProtectSystem`, and `CapabilityBoundingSet` from the unit (exposure rose to 4.3 and the threshold test failed).
+- Removing `allowPrivilegeEscalation: false` from the Deployment (the server dry-run returned a PodSecurity warning and the no-warnings test failed).
+- `StringLike` instead of `StringEquals` in the deploy role's trust policy (the trust-policy run failed).
+- `restrict_public_buckets = false` (the private-bucket run failed).
+- `s3:*` in the deploy role's policy (the no-wildcard run failed).
+- A repository validation pattern that accepts `*` (the `expect_failures` run failed, because the wildcard was accepted).
 
 One mutation did not fail: removing `proxy_http_version 1.1` and `proxy_set_header Connection ""`. nginx 1.30 already defaults to HTTP/1.1 with keepalive towards upstreams; earlier releases used HTTP/1.0 and closed each upstream connection. The example keeps both lines so the intent survives a downgrade.
 
@@ -46,3 +62,6 @@ One mutation did not fail: removing `proxy_http_version 1.1` and `proxy_set_head
 - The TLS certificate is self-signed and generated per run. Certificate issuance, renewal, and OCSP are not exercised.
 - The rate limit is per client address on one nginx instance; it does not coordinate across replicas.
 - The live systemd test runs only on hosts with systemd as PID 1, so the local run covers the static analysis only; CI covers the live run.
+- The Kubernetes workload and NetworkPolicy tests run only in CI, on a kind cluster whose default network plugin enforces NetworkPolicy. Locally only admission was exercised, against a k3s API server that could not run pods. Results on another network plugin (Calico, Cilium, a managed cloud CNI) are not verified here.
+- The Terraform module is never applied: the AWS provider is mocked, so the tests check the configuration Terraform would send, not AWS's response. IAM policy evaluation, S3 Block Public Access at the account level, and KMS key policies are not exercised. A real plan against an account, with a policy check such as IAM Access Analyzer, is the next level of evidence.
+- The cloud platforms guide has no example of its own; its OpenID Connect and storage controls are the ones this Terraform module tests on AWS only.
