@@ -1,0 +1,100 @@
+# Runs the repository's own checks on every push and pull request.
+# Actions are pinned to full commit SHAs per
+# 14-technology-standards/infrastructure/github-actions.md; the tag is in the comment.
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  standards:
+    name: Standards structure and links
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          # Oldest version the README supports, so the validators stay stdlib-only and 3.10-compatible.
+          python-version: "3.10"
+      - name: Validate repository metadata, sections, and structure
+        run: python scripts/validate_repository.py
+      - name: Validate required structure
+        run: python scripts/validate_structure.py
+      - name: Check internal links
+        run: python scripts/check_links.py
+
+  secure-fastapi:
+    name: FastAPI reference example
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/secure-fastapi
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: examples/secure-fastapi/requirements.lock
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install -r requirements.lock
+          python -m pip install --no-deps -e .
+      - name: Tests
+        run: python -m pytest
+      - name: Ruff format
+        run: ruff format --check src tests scripts
+      - name: Ruff lint
+        run: ruff check src tests scripts
+      - name: Bandit
+        run: bandit -q -r src
+      - name: Dependency audit
+        run: pip-audit -r requirements.lock
+      - name: Dependency consistency
+        run: python -m pip check
+
+  database-engines:
+    name: Database engine examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: examples/database-engines
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: examples/database-engines/requirements.lock
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.lock
+      - name: Start throwaway engines
+        run: bash scripts/engines.sh up
+      - name: Tests
+        run: python -m pytest
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Ruff lint
+        run: ruff check .
+      - name: Stop engines
+        if: always()
+        run: bash scripts/engines.sh down
