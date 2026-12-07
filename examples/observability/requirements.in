@@ -1,0 +1,4 @@
+opentelemetry-sdk
+pytest
+ruff
+mypy
