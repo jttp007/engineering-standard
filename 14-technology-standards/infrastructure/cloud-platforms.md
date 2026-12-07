@@ -52,7 +52,7 @@ next_review: 2027-06-07
 
 - Promote the same immutable artifacts through accounts or projects; keep environment differences in configuration, not code.
 - Budgets with alerts per account, cost allocation by tags, and regular review of the largest items: data transfer (especially egress and cross-zone traffic), idle resources, over-provisioned databases, log volume, and snapshots. Commitments (savings plans, committed-use discounts, reservations) only for stable baseline usage.
-- Domains, DNS, CDN and edge providers such as Cloudflare, and payment workloads are planned as a later phase (see [PROGRESS.md](../../PROGRESS.md#planned-scope)).
+- Domains and public DNS (registrar lock, DNSSEC, CAA, dangling records) are in [domains and DNS](../../09-networking/domains-and-dns.md), with a tested Route 53 module in [`examples/infrastructure/terraform-dns`](../../examples/infrastructure/terraform-dns/main.tf); mail records are in [email domain authentication](../../09-networking/email-domain-authentication.md). CDN and edge providers such as Cloudflare, hosting, and payment workloads are planned for later Phase 8 batches (see [PROGRESS.md](../../PROGRESS.md#planned-scope)).
 
 ## Anti-patterns and production readiness
 

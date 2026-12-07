@@ -1,0 +1,17 @@
+ast_serialize==0.13.1
+cffi==2.1.1
+cryptography==51.0.1
+dkimpy==1.1.8
+dnspython==2.9.2
+iniconfig==2.3.1
+librt==0.17.0
+mypy==2.4.1
+mypy_extensions==1.2.0
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+pycparser==3.12
+Pygments==2.21.0
+pytest==9.2.0
+ruff==0.17.6
+typing_extensions==4.16.0

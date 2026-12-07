@@ -13,7 +13,7 @@ Encrypt and authenticate every network path with TLS that clients actually verif
 
 ## Scope
 
-Covers TLS versions and configuration, certificate verification by clients, private certificate authorities and mutual TLS, certificate lifetimes and renewal, monitoring, and the move to post-quantum key exchange. Proxy-specific settings are in the [Nginx guide](../14-technology-standards/infrastructure/nginx.md). Storing private keys is covered by [secrets management](../06-security/secrets-management.md). Public DNS, registrars, CAA records, and edge providers are planned for a later phase (see [PROGRESS.md](../PROGRESS.md#planned-scope)).
+Covers TLS versions and configuration, certificate verification by clients, private certificate authorities and mutual TLS, certificate lifetimes and renewal, monitoring, and the move to post-quantum key exchange. Proxy-specific settings are in the [Nginx guide](../14-technology-standards/infrastructure/nginx.md). Storing private keys is covered by [secrets management](../06-security/secrets-management.md). CAA records, DNSSEC, and registrar protection are in [domains and DNS](domains-and-dns.md); edge providers are planned for a later batch (see [PROGRESS.md](../PROGRESS.md#planned-scope)).
 
 ## Current context (checked 2026-12-07)
 

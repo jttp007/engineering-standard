@@ -1,0 +1,6 @@
+pytest
+dnspython
+cryptography
+dkimpy
+ruff
+mypy

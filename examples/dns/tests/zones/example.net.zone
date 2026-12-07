@@ -1,0 +1,10 @@
+; A third party: an email service provider and a CDN, each with its own records.
+$TTL 3600
+@                 SOA   ns1.example.net. hostmaster.example.net. 2026120701 7200 900 1209600 300
+@                 NS    ns1.example.net.
+ns1               A     192.0.2.53
+_spf.esp          TXT   "v=spf1 ip4:203.0.113.128/25 include:_spf6.esp.example.net -all"
+_spf6.esp         TXT   "v=spf1 ip6:2001:db8:5::/48 -all"
+_dmarc.esp        TXT   "v=DMARC1; p=reject"
+edge.cdn          A     198.51.100.80
+edge.cdn          CAA   0 issue "pki.goog"

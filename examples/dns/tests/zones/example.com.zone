@@ -1,0 +1,34 @@
+; The organization's main domain. Addresses come from the documentation ranges
+; (RFC 5737); 203.0.113.0/24 stands in for a cloud provider's public range.
+$TTL 3600
+@                 SOA   ns1.example.net. hostmaster.example.com. 2026120701 7200 900 1209600 300
+@                 NS    ns1.example.net.
+@                 NS    ns2.example.org.
+@                 A     192.0.2.10
+www               CNAME example.com.
+
+; Mail: own servers, an office range, and an email service provider.
+@                 MX    10 mx1.example.com.
+mx1               A     192.0.2.25
+@                 TXT   "v=spf1 mx ip4:198.51.100.0/24 include:_spf.esp.example.net -all"
+_dmarc            TXT   "v=DMARC1; p=reject; sp=quarantine; np=reject; rua=mailto:dmarc-reports@example.com"
+bounces           TXT   "v=spf1 include:_spf.esp.example.net -all"
+
+; Certificates: only Let's Encrypt, only this ACME account, only DNS validation; no wildcards.
+@                 CAA   0 issue "letsencrypt.org; accounturi=https://acme-v02.api.letsencrypt.org/acme/acct/123456; validationmethods=dns-01"
+@                 CAA   0 issuewild ";"
+@                 CAA   0 iodef "mailto:security@example.com"
+internal          CAA   0 issue "pki.example.net"
+internal          A     192.0.2.40
+cdn               CNAME edge.cdn.example.net.
+
+; Services, current and forgotten.
+shop              A     192.0.2.20
+status            CNAME example-status.github.io.
+docs              CNAME docs.example.com.s3-website-us-east-1.amazonaws.com.
+old-promo         CNAME promo-2024.netlify.app.
+api               A     203.0.113.50
+legacy            A     203.0.113.77
+broken            CNAME gone.example.com.
+lab               NS    ns-123.awsdns-15.com.
+a.b.deep          TXT   "only to create empty non-terminals"

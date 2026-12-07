@@ -1,0 +1,33 @@
+[project]
+name = "engineering-standard-dns-examples"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers --strict-config"
+filterwarnings = [
+    # dnspython imports its DSA support at start-up; DSA is never used here.
+    "ignore:DSA is deprecated:cryptography.utils.CryptographyDeprecationWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "PT", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["dnslab", "tests"]
+
+[[tool.mypy.overrides]]
+# dkimpy ships no type information.
+module = ["dkim"]
+ignore_missing_imports = true

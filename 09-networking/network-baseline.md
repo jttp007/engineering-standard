@@ -22,7 +22,9 @@ This page is the entry point for networking. It sets the requirements for every 
 | Reverse proxy configuration, forwarded headers, request limits | [Nginx guide](../14-technology-standards/infrastructure/nginx.md) |
 | Kubernetes network policy and ingress | [Kubernetes guide](../14-technology-standards/infrastructure/kubernetes.md) |
 | Cloud networks, private endpoints, account boundaries | [Cloud platforms guide](../14-technology-standards/infrastructure/cloud-platforms.md) |
-| Public domains, DNS records, DNSSEC, CAA, email authentication, CDN and edge providers | Planned for a later phase (see [PROGRESS.md](../PROGRESS.md#planned-scope)) |
+| Registering and protecting domains, public DNS, DNSSEC, CAA, dangling records | [Domains and DNS](domains-and-dns.md) |
+| SPF, DKIM, DMARC, mailbox-provider sender rules, MTA-STS | [Email domain authentication](email-domain-authentication.md) |
+| CDN and edge providers, hosting | Planned for the next Phase 8 batch (see [PROGRESS.md](../PROGRESS.md#planned-scope)) |
 
 Executable evidence for this section is in the [networking examples](../examples/networking/README.md) and, for network policy, the [infrastructure examples](../examples/infrastructure/README.md).
 
@@ -42,7 +44,7 @@ Executable evidence for this section is in the [networking examples](../examples
 - DNS is a dependency of almost every request. Run at least two resolvers per site or use the platform resolver, monitor resolution latency and failures (including `SERVFAIL` and `NXDOMAIN` rates), and know what happens to your service when DNS is slow.
 - Choose TTLs deliberately: long enough to absorb resolver outages, short enough for planned failovers. Lower a record's TTL well before a planned change, because resolvers keep the old TTL until it expires. Negative answers are cached too.
 - Clients must handle names that return several addresses, and both IPv4 and IPv6 (Happy Eyeballs, RFC 8305), and must re-resolve rather than cache an address for the life of the process.
-- Keep internal and external zones separate, and remove records for deleted resources promptly: a dangling record pointing at a released cloud address or a deleted bucket can be taken over by someone else.
+- Keep internal and external zones separate, and remove records for deleted resources promptly: a dangling record pointing at a released cloud address or a deleted bucket can be taken over by someone else ([domains and DNS](domains-and-dns.md) shows how to find them).
 
 ## Addressing, routing, and VPNs
 
