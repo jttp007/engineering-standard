@@ -26,7 +26,7 @@ next_review: 2027-06-07
 ## Conventions
 
 - Every container sets resource requests (for scheduling) and a memory limit (CPU limits are optional and can cause throttling). Use `startupProbe` for slow starts, `readinessProbe` to gate traffic, and a `livenessProbe` only for states the process cannot recover from; a liveness probe that checks a downstream dependency restarts healthy pods during that dependency's outage.
-- Set `terminationGracePeriodSeconds` above the time the app needs to drain, and handle `SIGTERM` (see the [Docker guide](docker.md)). Use `maxUnavailable: 0` rolling updates for services that must stay up, a PodDisruptionBudget for voluntary disruptions (node drains), and topology spread constraints across nodes and zones.
+- Set `terminationGracePeriodSeconds` above the time the app needs to drain, and handle `SIGTERM` (see the [Docker guide](docker.md)); the full sequence (fail readiness, keep serving through a `preStop` delay, then drain) is in [overload and graceful degradation](../../12-reliability-and-sre/overload-and-degradation.md). Use `maxUnavailable: 0` rolling updates for services that must stay up, a PodDisruptionBudget for voluntary disruptions (node drains), and topology spread constraints across nodes and zones.
 - Reference images by digest in production, with `imagePullPolicy: IfNotPresent`. Label everything with the recommended `app.kubernetes.io/*` labels.
 - Configuration comes from ConfigMaps and Secrets mounted as files or environment variables; roll pods when configuration changes (checksum annotations or a GitOps controller).
 

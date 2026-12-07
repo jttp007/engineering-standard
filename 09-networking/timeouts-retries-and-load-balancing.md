@@ -13,7 +13,7 @@ Keep a slow or failing dependency from taking down its callers: bound every netw
 
 ## Scope
 
-Covers connect, read, idle, and overall timeouts; deadlines passed between services; retries, backoff, jitter, and retry budgets; idempotency at the network layer; and load-balancer health checks, draining, and idle-timeout alignment. Idempotency keys inside an API are designed in [API design](../04-backend/api-design.md); queue redelivery is in [background processing](../04-backend/background-processing.md); overload and capacity are in [performance](../11-performance-and-scaling/performance-baseline.md) and [reliability](../12-reliability-and-sre/reliability-baseline.md).
+Covers connect, read, idle, and overall timeouts; deadlines passed between services; retries, backoff, jitter, and retry budgets; idempotency at the network layer; and load-balancer health checks, draining, and idle-timeout alignment. Idempotency keys inside an API are designed in [API design](../04-backend/api-design.md); queue redelivery is in [background processing](../04-backend/background-processing.md); capacity is in [performance](../11-performance-and-scaling/performance-baseline.md); server-side overload protection, circuit breakers, health endpoints, and the shutdown sequence are in [overload and graceful degradation](../12-reliability-and-sre/overload-and-degradation.md).
 
 ## Engineering principles
 

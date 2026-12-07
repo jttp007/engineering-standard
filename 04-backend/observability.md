@@ -35,7 +35,7 @@ Applies to request handlers, RPCs, dependencies, and background work. This page 
 ### Metrics and health
 
 - Use metrics for aggregate behavior: request/job count, error class, latency distributions, saturation, queue age, pool wait, and dependency outcomes. Use bounded dimensions such as route template, method, result class, and dependency name; never use raw IDs or arbitrary user values as labels.
-- Define user-centered service-level indicators and alert thresholds for the service's actual objectives. A health endpoint MUST have a clear readiness or liveness meaning and MUST NOT disclose secrets, topology, or detailed dependency state to unauthenticated callers.
+- Define user-centered service-level indicators and alert thresholds for the service's actual objectives; SLIs, SLOs, latency histograms, and burn-rate alerts are specified in [SLOs and alerting](../12-reliability-and-sre/slos-and-alerting.md). A health endpoint MUST have a clear readiness or liveness meaning and MUST NOT disclose secrets, topology, or detailed dependency state to unauthenticated callers.
 - Monitor resource exhaustion indicators including thread/event-loop utilization, memory/CPU, open connections, pool wait, active work, queue depth/age, and rejected work. A healthy process response is not evidence that user transactions are succeeding.
 
 ## Recommended practices
