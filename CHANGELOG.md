@@ -45,6 +45,8 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 ### Changed
 
 - Clarified instruction precedence and tool-safety boundaries for repository guidance.
+- Rewrote the threat model template around the four threat-modeling questions, with likelihood and impact rationale, a data-flow sketch, responses with enforcement points and runnable verification, time-bounded residual-risk approval, unknowns, a self-check, and a worked excerpt whose verification entries name existing tests.
+- Rewrote the security review protocol with current reference editions, a mapping from its ten steps to the security review checklist, a report format, a worked fictional review, and stop-and-escalate conditions.
 - Restructured the backend baseline as the backend section's entry page with current context, principles, a routing table to standards and tested examples, bounded pool waits, lifecycle and shutdown rules, anti-patterns, and security, performance, and testing sections.
 - Rewrote the release readiness checklist as 16 checks, each with the evidence to attach and the standard and tested example behind it, plus an approval-by-risk table and a release record template.
 - Rewrote the backend observability standard for OpenTelemetry Specification 1.63.0 and semantic conventions 1.45.0: structured logs that cannot overwrite reserved fields, request ids validated before they are echoed, trust-boundary rules for inbound trace context, links from consumer to producer spans, audit events outside sampling, bounded span attributes, metric allow-lists and cardinality limits, minimal health checks, and fail-safe export.
