@@ -56,6 +56,7 @@ REQUIRED_DOCS = [
     "04-backend/observability.md",
     "04-backend/payment-integration.md",
     "04-backend/money-and-ledgers.md",
+    "04-backend/regional-payments.md",
     "05-databases/database-baseline.md",
     "05-databases/data-modeling-and-integrity.md",
     "05-databases/transactions-and-concurrency.md",
@@ -284,6 +285,8 @@ REQUIRED_EXAMPLE_FILES = [
     "examples/payments/paylab/webhooks.py",
     "examples/payments/paylab/reconcile.py",
     "examples/payments/paylab/cards.py",
+    "examples/payments/paylab/identifiers.py",
+    "examples/payments/paylab/emv_qr.py",
     "examples/payments/tests/__init__.py",
     "examples/payments/tests/test_money.py",
     "examples/payments/tests/test_ledger.py",
@@ -292,6 +295,8 @@ REQUIRED_EXAMPLE_FILES = [
     "examples/payments/tests/test_webhooks.py",
     "examples/payments/tests/test_reconcile.py",
     "examples/payments/tests/test_cards.py",
+    "examples/payments/tests/test_identifiers.py",
+    "examples/payments/tests/test_emv_qr.py",
 ]
 REQUIRED_TECH = [
     "languages/typescript.md", "languages/javascript.md", "languages/python.md",

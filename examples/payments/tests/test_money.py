@@ -90,6 +90,8 @@ def test_tax_is_computed_once_and_rounded_once() -> None:
     # A 7 % tax on 10.05 is 0.7035; rounding the result once gives 0.70.
     tax = Money.parse("10.05", "PAB").multiply(Decimal("0.07"))
     assert tax == Money.parse("0.70", "PAB")
+    # A 5 % fee on 0.50 is 0.025; the default half-even rounding gives 0.02.
+    assert Money.parse("0.50", "USD").multiply(Decimal("0.05")) == Money.parse("0.02", "USD")
 
 
 def test_conversion_lands_in_the_target_currency_scale() -> None:
@@ -122,3 +124,14 @@ def test_allocation_rejects_bad_weights() -> None:
     for weights in ([], [0, 0], [1, -1]):
         with pytest.raises(MoneyError):
             Money(100, "USD").allocate(weights)
+
+
+def test_rounding_per_line_and_per_invoice_can_differ() -> None:
+    # Three lines of 0.05 at 7 %: each line's tax (0.0035) rounds to 0.00, the
+    # invoice's tax (0.0105) rounds to 0.01. The tax rule decides which is right.
+    rate = Decimal("0.07")
+    lines = [Money.parse("0.05", "PAB")] * 3
+    per_line = sum((line.multiply(rate) for line in lines), Money.zero("PAB"))
+    per_invoice = sum(lines, Money.zero("PAB")).multiply(rate)
+    assert per_line == Money.parse("0.00", "PAB")
+    assert per_invoice == Money.parse("0.01", "PAB")

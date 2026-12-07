@@ -19,6 +19,7 @@ Covers money types, currencies and minor units, rounding, splitting amounts, cur
 
 - **ISO 4217 changes several times a year.** SIX maintains the list for ISO and publishes numbered amendments. Recent changes that break hard-coded tables: the Caribbean guilder (XCG, two decimals) replaced the Netherlands Antillean guilder (ANG) from 2025-03-31, and ANG stopped being legal tender on 2025-07-01; Bulgaria replaced BGN with EUR on 2026-01-01; Zimbabwe Gold (ZWG) replaced ZWL in 2024.
 - **Not every currency has two decimals.** In the current list, 17 codes have none (for example JPY, KRW, CLP, ISK, VND, XAF, XOF), seven have three (BHD, IQD, JOD, KWD, LYD, OMR, TND), and two units of account have four (CLF, UYW). Provider APIs usually take integers in the currency's minor unit, but some differ for specific currencies; check each provider's currency table.
+- **Some currencies circulate together.** Panama uses the US dollar alongside the balboa (`PAB`) at par; book in the currency the provider settles (see [regional payments](regional-payments.md)).
 - **Floating point still causes money bugs.** `0.1 + 0.2 != 0.3` in binary floating point in every mainstream language; use integer minor units or a decimal type.
 
 ## Engineering principles
