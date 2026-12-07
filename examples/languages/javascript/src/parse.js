@@ -20,7 +20,7 @@ function parseEmail(raw) {
   const email = raw.trim();
   const at = email.indexOf("@");
   const valid =
-    email.length >= 3 && email.length <= 254 &&
+    [...email].length >= 3 && [...email].length <= 254 &&
     at > 0 && at === email.lastIndexOf("@") && at < email.length - 1 &&
     !/\s/u.test(email) && !CONTROL.test(email) &&
     email.slice(at + 1).includes(".") && !email.endsWith(".");

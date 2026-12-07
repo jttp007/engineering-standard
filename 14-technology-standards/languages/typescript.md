@@ -59,7 +59,7 @@ Recommended compiler options for new code (the example uses them):
 ## Testing and performance
 
 - Use the built-in `node:test` runner or Vitest; test pure functions directly, boundaries with realistic payloads, and a small end-to-end suite. Run type check, lint, tests, and the production build in CI.
-- Use **shared test vectors** (JSON) when the same rules exist in several languages or services, so implementations cannot drift. The example runs the same 23 vectors in TypeScript, JavaScript, and Python.
+- Use **shared test vectors** (JSON) when the same rules exist in several languages or services, so implementations cannot drift. The example runs the same 28 vectors in TypeScript, JavaScript, Python, Go, Rust, Java, C#, and PHP; when they were added, the null and no-break-space vectors found real bugs in the Python and Java parsers.
 - Include type-level checks where a type is part of the contract (for example `// @ts-expect-error` lines that must fail to compile).
 - Measure before optimizing. Type-check time is mostly a project-structure issue (large include sets, deep conditional types); the native compiler reduces but does not remove it.
 - Count text length in the unit the requirement defines: `string.length` counts UTF-16 code units, `[...s].length` counts code points, and neither counts grapheme clusters.
@@ -94,7 +94,7 @@ export function parseCreateUser(input: unknown): Result<CreateUser> {
 }
 ```
 
-The full parser, a bounded `fetchJson`, and their tests are in [`examples/languages/typescript`](../../examples/languages/README.md): 28 passing tests plus a clean `tsc --noEmit`. A deliberate change that allowed an `admin` role was rejected by the compiler, and a change that counted UTF-16 units failed a shared vector.
+The full parser, a bounded `fetchJson`, and their tests are in [`examples/languages/typescript`](../../examples/languages/README.md): 33 passing tests plus a clean `tsc --noEmit`. A deliberate change that allowed an `admin` role was rejected by the compiler, and a change that counted UTF-16 units failed a shared vector.
 
 ## References
 

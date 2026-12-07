@@ -43,7 +43,7 @@ Apply the shared [backend baseline](../../04-backend/backend-baseline.md), [API 
 
 ## Testing and performance
 
-- Use pytest; parametrize with shared vectors (the example reads the same JSON file as the TypeScript and JavaScript tests); isolate the filesystem (`tmp_path`), clock, randomness, and network. Run on every supported Python version in CI.
+- Use pytest; parametrize with shared vectors (the example reads the same JSON file as the other eight language examples; two vectors added later showed this parser treating `null` as a missing field, fixed with a sentinel); isolate the filesystem (`tmp_path`), clock, randomness, and network. Run on every supported Python version in CI.
 - Write tests that can fail: the example removes the `bool` guard and shell-free execution to confirm tests catch it.
 - Profile first (`cProfile`, `py-spy`, `tracemalloc`). Pick threads for blocking I/O, processes for CPU-bound work, and asyncio for many concurrent I/O waits; do not mix them without a plan. Avoid import-time side effects and unbounded caches.
 
@@ -75,7 +75,7 @@ def run(args: Sequence[str], *, timeout: float = 5.0) -> str:
     return completed.stdout
 ```
 
-The shared-vector parser, `Decimal` money, and the subprocess wrapper are in [`examples/languages/python`](../../examples/languages/README.md): 40 passing tests, clean Ruff format and lint, and `mypy --strict` clean. Removing the `bool` check, and switching to `shell=True`, each failed a test (the latter was also flagged by Ruff rule S602).
+The shared-vector parser, `Decimal` money, and the subprocess wrapper are in [`examples/languages/python`](../../examples/languages/README.md): 45 passing tests, clean Ruff format and lint, and `mypy --strict` clean. Removing the `bool` check, and switching to `shell=True`, each failed a test (the latter was also flagged by Ruff rule S602).
 
 ## References
 

@@ -23,6 +23,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - A `frontend-examples` job in the `Validate` workflow (Node.js 22, SHA-pinned actions).
 - A Vite technology guide (Vite 8.4.1, Rolldown-based) covering version and support policy, environment-variable exposure, dev-server hardening, CSP-friendly output, testing, and deployment; `examples/frontend-vite` with 9 build-output tests; and a `vite-example` CI job. The frontend baseline, React, Vue, Svelte, Next.js, rendering, and frontend security pages now link to it.
 - `examples/languages`: 101 tests for TypeScript 7.0.2, JavaScript, Python, and Bash with 23 shared test vectors, strict type checks, ESLint, Ruff, mypy, and ShellCheck, plus a `language-examples` CI job.
+- Go, Rust, Java, PHP, C#, and SQL examples in `examples/languages` (Go 1.26 and 1.27, Rust 1.100 and 1.90, JDK 25 with JUnit 6, PHP 8.3 with PHPUnit 12 and PHPStan max, .NET 10 with xUnit v3, SQLite), bringing the folder to 242 tests; five shared vectors (28 in total) for `null` versus missing fields and no-break spaces; and `go-example`, `rust-example`, `java-example`, `php-example`, and `dotnet-example` CI jobs plus an SQL step.
 
 ### Changed
 
@@ -42,3 +43,8 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Reworked the frontend baseline into an entry page that routes to the focused frontend standards, and rewrote the React, Next.js, Vue, Angular, and Svelte guides with current version and support-policy context (checked 2026-12-07), security, testing, performance, deployment, and production readiness sections.
 - Rewrote the TypeScript, JavaScript, Python, and Bash guides with current version and support context (TypeScript 7.0.2, Node.js 26/24/22 lifecycle, Python 3.15 to 3.12 support status, Bash 5.3), security, testing, deployment, and production readiness sections.
 - Added OpenAPI and worker assets to structural validation requirements; preserved draft status and recorded Phase 2D review gaps, source dates, and sample limitations in the progress and review trackers.
+- Rewrote the Go, Rust, Java, PHP, C#, and SQL guides with current version and support context (Go 1.27, Rust 1.100, Java 25 LTS, PHP 8.6, .NET 10 LTS and 11 STS, SQL:2023 and named engines), security, testing, deployment, and production readiness sections, each backed by the new examples.
+
+### Fixed
+
+- The Python example parser treated a JSON `null` email or display name as a missing field; the Java parser did not trim or reject U+00A0; the Go and C# bounded readers overflowed at the largest allowed limit. Each was found by a new shared vector or test.

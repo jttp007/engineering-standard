@@ -1,0 +1,17 @@
+{
+  "name": "engineering-standard/langdemo",
+  "description": "Executable evidence for the PHP guide in The Engineering Standard",
+  "type": "project",
+  "license": "MIT",
+  "require": { "php": ">=8.3", "ext-mbstring": "*", "ext-json": "*" },
+  "require-dev": {
+    "phpunit/phpunit": "^12.0",
+    "phpstan/phpstan": "^2.0"
+  },
+  "autoload": { "psr-4": { "LangDemo\\": "src/" } },
+  "autoload-dev": { "psr-4": { "LangDemo\\Tests\\": "tests/" } },
+  "config": { "sort-packages": true, "optimize-autoloader": true, "allow-plugins": {} },
+  "scripts": {
+    "check": ["phpstan analyse --no-progress", "phpunit"]
+  }
+}

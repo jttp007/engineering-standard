@@ -44,7 +44,7 @@ Apply the shared [backend baseline](../../04-backend/backend-baseline.md), [API 
 ## Testing and performance
 
 - Use `node:test` (built in) or Vitest. Test domain logic without browser globals; test critical flows in the real runtimes you support. Cover rejected promises, cancellation, and timeouts.
-- Use shared vectors when rules are implemented in more than one language (the example runs 23 vectors in JavaScript, TypeScript, and Python).
+- Use shared vectors when rules are implemented in more than one language (the example runs the same 28 vectors in JavaScript, TypeScript, Python, Go, Rust, Java, C#, and PHP).
 - Measure event-loop delay and memory under realistic load; avoid CPU-heavy work on the main thread (use worker threads) and unbounded listeners, queues, and caches.
 - Stream large bodies rather than buffering; set timeouts on every outbound request.
 
@@ -80,7 +80,7 @@ export function safeMerge(defaults, overrides) {
 }
 ```
 
-The parser, the safe and unsafe merge, and their tests are in [`examples/languages/javascript`](../../examples/languages/README.md): 25 passing tests, clean ESLint, and a clean type check. Removing the key guard failed a test; a `var`/`==` file failed lint.
+The parser, the safe and unsafe merge, and their tests are in [`examples/languages/javascript`](../../examples/languages/README.md): 30 passing tests, clean ESLint, and a clean type check. Removing the key guard failed a test; a `var`/`==` file failed lint.
 
 ## References
 

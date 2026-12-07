@@ -304,5 +304,87 @@
    }
   ]
  },
- {"name":"__proto__ as a key is an unknown field","input":{"email":"a@b.co","__proto__":{"role":"member"}},"ok":false,"errors":[{"field":"__proto__","code":"unknown_field"}]}
+ {
+  "name": "email null is invalid, not missing",
+  "input": {
+   "email": null
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "role null is invalid",
+  "input": {
+   "email": "a@b.co",
+   "role": null
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "role",
+    "code": "invalid_role"
+   }
+  ]
+ },
+ {
+  "name": "display name null is invalid, not absent",
+  "input": {
+   "email": "a@b.co",
+   "displayName": null
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "displayName",
+    "code": "invalid_type"
+   }
+  ]
+ },
+ {
+  "name": "non-breaking spaces count as whitespace when trimming",
+  "input": {
+   "email": "\u00a0ada@example.com\u00a0",
+   "displayName": "\u00a0Ada\u00a0"
+  },
+  "ok": true,
+  "value": {
+   "email": "ada@example.com",
+   "role": "member",
+   "displayName": "Ada"
+  }
+ },
+ {
+  "name": "email with an inner non-breaking space",
+  "input": {
+   "email": "ada\u00a0lovelace@example.com"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "__proto__ as a key is an unknown field",
+  "input": {
+   "email": "a@b.co",
+   "__proto__": {
+    "role": "member"
+   }
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "__proto__",
+    "code": "unknown_field"
+   }
+  ]
+ }
 ]
