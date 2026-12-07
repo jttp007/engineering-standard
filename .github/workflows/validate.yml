@@ -605,3 +605,34 @@ jobs:
         run: ruff check .
       - name: Type check
         run: mypy
+
+  vulnerability-triage-examples:
+    name: Vulnerability triage examples (Python ${{ matrix.python }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    defaults:
+      run:
+        working-directory: examples/vulnerability-triage
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: examples/vulnerability-triage/requirements.lock
+      - name: Install pinned tools
+        run: python -m pip install -r requirements.lock
+      - name: Tests (standard library only; no feed is fetched)
+        run: python -m pytest
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Ruff lint
+        run: ruff check .
+      - name: Type check
+        run: mypy
