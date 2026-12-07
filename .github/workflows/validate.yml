@@ -123,3 +123,24 @@ jobs:
         run: npm run test:e2e
       - name: React component tests
         run: npm run test:react
+
+  vite-example:
+    name: Vite build example
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: examples/frontend-vite
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: examples/frontend-vite/package-lock.json
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Build and test the output
+        run: npm test
