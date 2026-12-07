@@ -22,6 +22,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - `examples/frontend-a11y`: 40 tests (3 unit, 33 in real Chrome with axe-core, 4 React with Vitest and Testing Library) covering WCAG 2.2 checks, keyboard and focus, reflow, progressively enhanced forms, CSP, output encoding, and an open-redirect guard.
 - A `frontend-examples` job in the `Validate` workflow (Node.js 22, SHA-pinned actions).
 - A Vite technology guide (Vite 8.4.1, Rolldown-based) covering version and support policy, environment-variable exposure, dev-server hardening, CSP-friendly output, testing, and deployment; `examples/frontend-vite` with 9 build-output tests; and a `vite-example` CI job. The frontend baseline, React, Vue, Svelte, Next.js, rendering, and frontend security pages now link to it.
+- `examples/languages`: 101 tests for TypeScript 7.0.2, JavaScript, Python, and Bash with 23 shared test vectors, strict type checks, ESLint, Ruff, mypy, and ShellCheck, plus a `language-examples` CI job.
 
 ### Changed
 
@@ -39,4 +40,5 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Added focused backend data-integration, background-processing, and observability standards; expanded backend/API standards and routed requested Node.js, TypeScript, NestJS, Express, Python, FastAPI, Django, PHP, Laravel, Go, Java, Spring Boot, C#, and ASP.NET Core guides through them.
 - Reworked the database baseline into an entry page that routes to the focused data standards, and rewrote the PostgreSQL, MySQL, SQLite, MongoDB, and Redis guides with current version and lifecycle context (checked 2026-12-07), production readiness checklists, and tested examples. Updated the index, review tracker, progress, quality assessment, and README counts (110 pages).
 - Reworked the frontend baseline into an entry page that routes to the focused frontend standards, and rewrote the React, Next.js, Vue, Angular, and Svelte guides with current version and support-policy context (checked 2026-12-07), security, testing, performance, deployment, and production readiness sections.
+- Rewrote the TypeScript, JavaScript, Python, and Bash guides with current version and support context (TypeScript 7.0.2, Node.js 26/24/22 lifecycle, Python 3.15 to 3.12 support status, Bash 5.3), security, testing, deployment, and production readiness sections.
 - Added OpenAPI and worker assets to structural validation requirements; preserved draft status and recorded Phase 2D review gaps, source dates, and sample limitations in the progress and review trackers.

@@ -1,0 +1,308 @@
+[
+ {
+  "name": "minimal valid, default role",
+  "input": {
+   "email": "ada@example.com"
+  },
+  "ok": true,
+  "value": {
+   "email": "ada@example.com",
+   "role": "member",
+   "displayName": null
+  }
+ },
+ {
+  "name": "trims email and display name",
+  "input": {
+   "email": "  ada@example.com ",
+   "role": "viewer",
+   "displayName": " Ada "
+  },
+  "ok": true,
+  "value": {
+   "email": "ada@example.com",
+   "role": "viewer",
+   "displayName": "Ada"
+  }
+ },
+ {
+  "name": "display name counts code points, not UTF-16 units",
+  "input": {
+   "email": "a@b.co",
+   "displayName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  },
+  "ok": true,
+  "value": {
+   "email": "a@b.co",
+   "role": "member",
+   "displayName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  }
+ },
+ {
+  "name": "display name over 80 code points",
+  "input": {
+   "email": "a@b.co",
+   "displayName": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "displayName",
+    "code": "too_long"
+   }
+  ]
+ },
+ {
+  "name": "null is not an object",
+  "input": null,
+  "ok": false,
+  "errors": [
+   {
+    "field": "$",
+    "code": "not_object"
+   }
+  ]
+ },
+ {
+  "name": "array is not an object",
+  "input": [],
+  "ok": false,
+  "errors": [
+   {
+    "field": "$",
+    "code": "not_object"
+   }
+  ]
+ },
+ {
+  "name": "string is not an object",
+  "input": "x",
+  "ok": false,
+  "errors": [
+   {
+    "field": "$",
+    "code": "not_object"
+   }
+  ]
+ },
+ {
+  "name": "missing email",
+  "input": {},
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "required"
+   }
+  ]
+ },
+ {
+  "name": "email wrong type",
+  "input": {
+   "email": 5
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "email without at sign",
+  "input": {
+   "email": "ada.example.com"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "email with two at signs",
+  "input": {
+   "email": "a@b@c.com"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "email with inner whitespace",
+  "input": {
+   "email": "a b@example.com"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "email domain without dot",
+  "input": {
+   "email": "a@localhost"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "email too long",
+  "input": {
+   "email": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@b.co"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "email with control character",
+  "input": {
+   "email": "a\u0000@b.co"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   }
+  ]
+ },
+ {
+  "name": "admin role cannot be requested",
+  "input": {
+   "email": "a@b.co",
+   "role": "admin"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "role",
+    "code": "invalid_role"
+   }
+  ]
+ },
+ {
+  "name": "role wrong type",
+  "input": {
+   "email": "a@b.co",
+   "role": 1
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "role",
+    "code": "invalid_role"
+   }
+  ]
+ },
+ {
+  "name": "display name wrong type",
+  "input": {
+   "email": "a@b.co",
+   "displayName": 7
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "displayName",
+    "code": "invalid_type"
+   }
+  ]
+ },
+ {
+  "name": "display name blank after trim",
+  "input": {
+   "email": "a@b.co",
+   "displayName": "   "
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "displayName",
+    "code": "required"
+   }
+  ]
+ },
+ {
+  "name": "display name control character",
+  "input": {
+   "email": "a@b.co",
+   "displayName": "Ada\u0007"
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "displayName",
+    "code": "invalid_characters"
+   }
+  ]
+ },
+ {
+  "name": "unknown field is rejected, not ignored",
+  "input": {
+   "email": "a@b.co",
+   "isAdmin": true
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "isAdmin",
+    "code": "unknown_field"
+   }
+  ]
+ },
+ {
+  "name": "several errors come in a fixed order",
+  "input": {
+   "zeta": 1,
+   "alpha": 2,
+   "email": "x",
+   "role": "root",
+   "displayName": 3
+  },
+  "ok": false,
+  "errors": [
+   {
+    "field": "email",
+    "code": "invalid_email"
+   },
+   {
+    "field": "role",
+    "code": "invalid_role"
+   },
+   {
+    "field": "displayName",
+    "code": "invalid_type"
+   },
+   {
+    "field": "alpha",
+    "code": "unknown_field"
+   },
+   {
+    "field": "zeta",
+    "code": "unknown_field"
+   }
+  ]
+ },
+ {"name":"__proto__ as a key is an unknown field","input":{"email":"a@b.co","__proto__":{"role":"member"}},"ok":false,"errors":[{"field":"__proto__","code":"unknown_field"}]}
+]
