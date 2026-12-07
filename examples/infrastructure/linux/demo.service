@@ -1,0 +1,71 @@
+# Hardened unit for the demo HTTP service (examples/infrastructure/docker/app/server.py).
+# Install the script as /usr/local/lib/es-demo/server.py (root-owned, mode 0644).
+# Check with: systemd-analyze verify demo.service && systemd-analyze security --offline=true demo.service
+[Unit]
+Description=Demo HTTP service (hardened)
+Documentation=https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html
+After=network.target
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 /usr/local/lib/es-demo/server.py
+Environment=PORT=18090 PYTHONDONTWRITEBYTECODE=1
+# The service stops on SIGTERM; give it a bounded time before SIGKILL.
+KillSignal=SIGTERM
+TimeoutStopSec=10s
+Restart=on-failure
+RestartSec=2s
+
+# Identity: a transient user that exists only while the service runs.
+DynamicUser=yes
+
+# Filesystem: everything read-only except what the service owns.
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+UMask=0077
+ProtectProc=invisible
+ProcSubset=pid
+
+# Privileges: none, and no way to gain any.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+SecureBits=noroot-locked
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+RemoveIPC=yes
+
+# Kernel and host interfaces the service has no reason to touch.
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+PrivateUsers=yes
+KeyringMode=private
+
+# Network: IPv4 and IPv6 sockets only; Unix sockets for logging.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+# System calls: the native architecture only, and the common service set.
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+DevicePolicy=closed
+
+# Resource limits, so a bug cannot take the host down with it.
+MemoryMax=128M
+TasksMax=32
+LimitNOFILE=1024
+
+[Install]
+WantedBy=multi-user.target

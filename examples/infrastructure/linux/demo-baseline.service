@@ -1,0 +1,10 @@
+# The same service with no hardening, for comparison. `systemd-analyze security` rates it UNSAFE.
+[Unit]
+Description=Demo HTTP service (no hardening)
+
+[Service]
+ExecStart=/usr/bin/python3 /usr/local/lib/es-demo/server.py
+Environment=PORT=18090
+
+[Install]
+WantedBy=multi-user.target

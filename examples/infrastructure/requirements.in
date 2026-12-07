@@ -1,0 +1,6 @@
+pytest
+ruff
+mypy
+actionlint-py
+zizmor
+shellcheck-py  # actionlint runs ShellCheck on run: scripts when it is on PATH

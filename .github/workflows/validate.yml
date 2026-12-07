@@ -317,3 +317,39 @@ jobs:
         run: |
           dotnet list LangDemo.slnx package --vulnerable --include-transitive | tee vulnerable.txt
           if grep -q "has the following vulnerable packages" vulnerable.txt; then exit 1; fi
+
+  infrastructure-examples:
+    name: Infrastructure examples (Docker, Nginx, GitHub Actions, systemd)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: examples/infrastructure
+    env:
+      # Fail instead of skipping: the hosted runner has Docker, and systemd as PID 1 with passwordless sudo.
+      REQUIRE_DOCKER: "1"
+      REQUIRE_SYSTEMD: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: examples/infrastructure/requirements.lock
+      - name: Install pinned tools
+        run: python -m pip install -r requirements.lock
+      - name: Tool versions
+        run: |
+          docker version --format 'Docker {{.Server.Version}}'
+          docker compose version
+          systemd-analyze --version | head -n 1
+      - name: Tests (Docker builds, nginx stack, workflow linters, systemd)
+        run: python -m pytest
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Ruff lint
+        run: ruff check .
+      - name: Type check
+        run: mypy

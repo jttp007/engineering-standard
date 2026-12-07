@@ -24,6 +24,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - A Vite technology guide (Vite 8.4.1, Rolldown-based) covering version and support policy, environment-variable exposure, dev-server hardening, CSP-friendly output, testing, and deployment; `examples/frontend-vite` with 9 build-output tests; and a `vite-example` CI job. The frontend baseline, React, Vue, Svelte, Next.js, rendering, and frontend security pages now link to it.
 - `examples/languages`: 101 tests for TypeScript 7.0.2, JavaScript, Python, and Bash with 23 shared test vectors, strict type checks, ESLint, Ruff, mypy, and ShellCheck, plus a `language-examples` CI job.
 - Go, Rust, Java, PHP, C#, and SQL examples in `examples/languages` (Go 1.26 and 1.27, Rust 1.100 and 1.90, JDK 25 with JUnit 6, PHP 8.3 with PHPUnit 12 and PHPStan max, .NET 10 with xUnit v3, SQLite), bringing the folder to 242 tests; five shared vectors (28 in total) for `null` versus missing fields and no-break spaces; and `go-example`, `rust-example`, `java-example`, `php-example`, and `dotnet-example` CI jobs plus an SQL step.
+- `examples/infrastructure`: 27 tests for a hardened container image (build checks, non-root read-only run, graceful `SIGTERM`, shell-form and build-argument secret pitfalls), an nginx 1.30 reverse proxy in Docker Compose (TLS, default servers, header inheritance, limits, forwarded-header trust), actionlint and zizmor on safe and unsafe workflows and on this repository's workflow, and a hardened systemd unit (exposure score and a live run in CI); plus an `infrastructure-examples` CI job.
 
 ### Changed
 
@@ -44,6 +45,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Rewrote the TypeScript, JavaScript, Python, and Bash guides with current version and support context (TypeScript 7.0.2, Node.js 26/24/22 lifecycle, Python 3.15 to 3.12 support status, Bash 5.3), security, testing, deployment, and production readiness sections.
 - Added OpenAPI and worker assets to structural validation requirements; preserved draft status and recorded Phase 2D review gaps, source dates, and sample limitations in the progress and review trackers.
 - Rewrote the Go, Rust, Java, PHP, C#, and SQL guides with current version and support context (Go 1.27, Rust 1.100, Java 25 LTS, PHP 8.6, .NET 10 LTS and 11 STS, SQL:2023 and named engines), security, testing, deployment, and production readiness sections, each backed by the new examples.
+- Rewrote the Docker, Nginx, GitHub Actions, and Linux guides with current version and support context (Docker Engine 29, nginx 1.30 stable and its new upstream keepalive default, Ubuntu 26.04 runners, Actions lockfiles and execution protections, `pull_request_target` blocked by default in public repositories, Ubuntu and Debian support dates), security, testing, deployment, and production readiness sections.
 
 ### Fixed
 

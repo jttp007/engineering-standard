@@ -1,0 +1,4 @@
+# Send only what the build needs. Everything else stays out of the context, the cache, and the image.
+**
+!app/
+**/__pycache__

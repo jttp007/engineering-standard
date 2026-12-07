@@ -1,0 +1,30 @@
+# A pull-request check written to pass actionlint and zizmor. Compare with bad.yml.
+name: pr-check
+
+on:
+  pull_request:
+
+# No permissions by default; each job asks for what it needs.
+permissions: {}
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # Full commit SHA, with the release tag in a comment for humans and update tools.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Print the title safely
+        # Untrusted text goes through an environment variable, never into the script text itself.
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf 'Checking: %s\n' "$PR_TITLE"
