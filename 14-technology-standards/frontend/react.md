@@ -10,7 +10,7 @@ next_review: 2027-06-07
 ## Version context
 
 - On 2026-12-07 the latest stable `react` and `react-dom` is **19.3.1** (npm `latest`, published 2026-10-14). React 19 added Actions, `useActionState`, `useOptimistic`, `use`, `ref` as a prop, and document metadata support; check the official upgrade guide before moving from 18.
-- React is a UI library, not a framework. Routing, data loading, and server rendering come from a framework (Next.js, React Router, TanStack Start, Expo for native) or from your own setup. Choose one and record it in an ADR.
+- React is a UI library, not a framework. Routing, data loading, and server rendering come from a framework (Next.js, React Router, TanStack Start, Expo for native) or from your own setup; for a client-only single-page app, use [Vite](vite.md) as the build tool. Choose one and record it in an ADR.
 - Pin `react`, `react-dom`, the renderer, the build tool, and test libraries together with exact versions and a lockfile. Frameworks constrain the React version; follow their compatibility notes.
 - The examples referenced on this page were run with React 19.3.1, Vitest 5.1.2, jsdom 31.0.1, and Testing Library React 16.3.3 (see [frontend examples](../../examples/frontend-a11y/README.md)).
 
@@ -72,7 +72,7 @@ src/
 
 ## Deployment standards
 
-- Build with the framework or Vite in production mode; serve fingerprinted assets with immutable caching and HTML with revalidation.
+- Build with the framework, or with [Vite](vite.md) for single-page apps (`@vitejs/plugin-react` 6.3.1 requires Vite 8), in production mode; serve fingerprinted assets with immutable caching and HTML with revalidation.
 - Set CSP and security headers at the server or CDN; upload source maps to the error tracker rather than serving them publicly unless intended.
 - Gate deploys on type checks, lint (including hooks and accessibility rules such as `eslint-plugin-jsx-a11y`), unit and end-to-end tests, bundle budgets, and dependency audit.
 - Support rollback by keeping previous immutable builds available.

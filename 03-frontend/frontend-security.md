@@ -78,7 +78,7 @@ Where the browser support policy allows (Chromium-based browsers today), enable 
 ### Secrets and configuration in bundles
 
 - Anything bundled for the browser is public. Never include API secrets, private keys, or service credentials. Public client identifiers (such as a publishable key or an OAuth client ID) are acceptable when the provider documents them as public.
-- Only expose environment variables to the client through the framework's explicit public prefix (for example `NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`), and review that list. Scan bundles and source maps in CI for secrets, and do not publish source maps with sensitive comments publicly unless intended.
+- Only expose environment variables to the client through the framework's explicit public prefix (for example `NEXT_PUBLIC_`, `VITE_`, `PUBLIC_`), and review that list; the [Vite guide](../14-technology-standards/frontend/vite.md) and its [tested example](../examples/frontend-vite/README.md) show a secret staying out of the bundle and a `VITE_`-prefixed value being published. Scan bundles and source maps in CI for secrets, and do not publish source maps with sensitive comments publicly unless intended.
 
 ### Cross-origin communication
 

@@ -12,7 +12,7 @@ next_review: 2027-06-07
 - On 2026-12-07 the latest stable `vue` is **3.5.47** (npm `latest`, published 2026-12-03). A 3.6 line is in release-candidate status (`rc`, 3.6.0-rc.18) and adds the opt-in Vapor rendering mode; do not adopt release candidates in production without a recorded decision.
 - Vue 2 reached end of life on 2023-12-31; migrate remaining Vue 2 applications.
 - Use the Composition API with `<script setup>` and TypeScript for new code. The Options API remains supported for existing code.
-- Typical stack: Vite for builds, Vue Router, Pinia for shared state, Vitest and Vue Test Utils for tests, Nuxt when server rendering or file-based routing is wanted. Check each tool's support for your Vue version and Node.js version.
+- Typical stack: [Vite](vite.md) for builds (Vue's official tooling), Vue Router, Pinia for shared state, Vitest and Vue Test Utils for tests, Nuxt when server rendering or file-based routing is wanted. Check each tool's support for your Vue version and Node.js version.
 - This repository does not yet include a Vue application. The cross-framework patterns (forms, security headers, CSP, redirect guard, accessibility checks) are proven in [frontend examples](../../examples/frontend-a11y/README.md) with React and plain HTML.
 
 ## Recommended architecture

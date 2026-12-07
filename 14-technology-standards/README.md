@@ -31,6 +31,7 @@ Individual technology pages are drafts pending competent review. A checked relea
 - [Vue](frontend/vue.md)
 - [Angular](frontend/angular.md)
 - [Svelte](frontend/svelte.md)
+- [Vite](frontend/vite.md)
 
 ## Backend
 

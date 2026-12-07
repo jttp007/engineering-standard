@@ -21,6 +21,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - Seven focused frontend standards: accessibility and semantic HTML, forms and UI states, component architecture and design systems, state management and data fetching, rendering and performance, frontend security, and responsive design and browser compatibility.
 - `examples/frontend-a11y`: 40 tests (3 unit, 33 in real Chrome with axe-core, 4 React with Vitest and Testing Library) covering WCAG 2.2 checks, keyboard and focus, reflow, progressively enhanced forms, CSP, output encoding, and an open-redirect guard.
 - A `frontend-examples` job in the `Validate` workflow (Node.js 22, SHA-pinned actions).
+- A Vite technology guide (Vite 8.4.1, Rolldown-based) covering version and support policy, environment-variable exposure, dev-server hardening, CSP-friendly output, testing, and deployment; `examples/frontend-vite` with 9 build-output tests; and a `vite-example` CI job. The frontend baseline, React, Vue, Svelte, Next.js, rendering, and frontend security pages now link to it.
 
 ### Changed
 

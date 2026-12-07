@@ -31,7 +31,7 @@ Covers rendering strategies, hydration, Core Web Vitals, JavaScript and CSS budg
 | Static generation (SSG) | Content changes rarely and is the same for everyone. | Rebuild time; stale content between deploys. |
 | Incremental or on-demand revalidation | Mostly static with periodic or event-driven updates. | Cache invalidation correctness; never cache personalized data in shared caches. |
 | Server rendering (SSR, including streaming) | Per-request or personalized content that needs fast first paint and SEO. | Server cost and latency; slow data blocking the shell; stream the shell and suspend slow parts. |
-| Client rendering (CSR) | Authenticated, highly interactive tools where first-load SEO does not matter. | Blank page until JS runs; large bundles; must ship a useful loading state. |
+| Client rendering (CSR) | Authenticated, highly interactive tools where first-load SEO does not matter; commonly built with [Vite](../14-technology-standards/frontend/vite.md). | Blank page until JS runs; large bundles; must ship a useful loading state. |
 | Islands or partial hydration | Mostly content with a few interactive widgets. | Cross-island state; hydrating only what needs it. |
 
 - Default to the least client JavaScript that delivers the experience. Document the choice and the reason per route type in an ADR or the app README.

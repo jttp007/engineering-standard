@@ -16,7 +16,7 @@ next_review: 2027-06-07
 
 ## Recommended architecture
 
-- Use SvelteKit for applications: file-based routing, server `load` functions, form actions, hooks, and adapters for deployment targets. Use plain Svelte with Vite only for embedded widgets.
+- Use SvelteKit for applications: file-based routing, server `load` functions, form actions, hooks, and adapters for deployment targets. Use plain Svelte with [Vite](vite.md) only for embedded widgets. SvelteKit is built on Vite, so the Vite environment-variable, dev-server, and build-output rules apply to it.
 - Server-first data: load data in `+page.server.ts` (or `+layout.server.ts`) for anything that needs secrets or authorization; use universal `load` only for public data.
 - Use **form actions** with `use:enhance` for mutations so forms work without JavaScript and enhance progressively; follow [forms and UI states](../../03-frontend/forms-and-ui-states.md).
 - Keep component state local with runes; share state through context or small `.svelte.ts` modules (avoid module-level state on the server, which is shared across requests and can leak user data).

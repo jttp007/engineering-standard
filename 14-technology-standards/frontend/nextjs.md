@@ -11,6 +11,7 @@ next_review: 2027-06-07
 
 - On 2026-12-07 the latest stable `next` is **16.5.0** (npm `latest`, published 2026-12-02; Node.js 20.9 or newer). Next.js 16 is **Active LTS** and Next.js 15 is **Maintenance LTS** under the official support policy (the page says 15.x security releases continue through 2027-01-31). Versions 14 and earlier are unsupported.
 - Next.js tracks React; confirm the React version your Next.js release requires. Recent releases use the App Router with React Server Components as the default model; the Pages Router remains for existing applications.
+- Next.js uses its own bundler pipeline, not Vite; the [Vite guide](vite.md) does not apply to it. Choose Vite for client-only single-page apps and Next.js when you want its server rendering and routing model.
 - Upgrade within the supported lines promptly. Security advisories have affected middleware, image optimization, and server features; subscribe to advisories and patch within the SLA in [vulnerability management](../../06-security/vulnerability-management.md).
 - Next.js 16 documents the request interception file as `proxy.ts` (earlier versions call it `middleware.ts`); check the name and behavior for your version.
 - Next.js changes caching defaults between majors. Read the upgrade guide and re-verify caching behavior with tests when upgrading.
