@@ -45,6 +45,7 @@ Findings from writing the tests:
 - **A secret scan of the tip misses most leaks.** The key in the first test is gone from the files but found by `git log -S` in the clone. The hook scans every commit in the push, so a key added and then removed in the same push is still refused.
 - **The hook must accept a push that removes a key already on the remote.** The first version of the deliberate bugs showed that a scanner reading removed lines as well as added ones would block the clean-up; a test now covers it. The key remains in the older commit, so it must still be rotated.
 - **A careless pattern matches too much.** The first bisect test used `grep -q ok` as the check and "broken" contains "ok"; the check is now an exact-line match. Bisect scripts need the same care as tests.
+- **Git's messages change between versions.** The first CI run failed on GitHub's runner because its newer Git prints "bisect found first 'bad' commit" where Git 2.43.0 prints "<hash> is the first bad commit". The test now reads `refs/bisect/bad`. Scripts should read refs and plumbing output, not porcelain messages.
 - **Reverting a merge is not like reverting a commit.** Git refuses without `-m 1` to name the mainline; the revert keeps the merge in history.
 
 Twenty-four deliberate bugs were run against the parser, the version rules, the scanner and the hook. Of the 19 that applied on the first run (five patterns needed updating after formatting), 18 were caught; the survivor, a scanner that also read removed lines, led to the removal test above. All 24 are now caught.

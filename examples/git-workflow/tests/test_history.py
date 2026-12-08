@@ -134,7 +134,9 @@ def test_small_commits_let_bisect_find_the_breaking_change(git: Git, workspace: 
         )
     git.run(repo, "bisect", "start", commits[-1], commits[0])
     result = git.run(repo, "bisect", "run", "sh", "-c", "grep -qx ok status.txt")
-    assert f"{commits[21]} is the first bad commit" in result.stdout
+    # Read the result from the ref, not the message: Git 2.43 prints "<hash> is the first bad
+    # commit" and newer versions print "bisect found first 'bad' commit".
+    assert git.out(repo, "rev-parse", "refs/bisect/bad") == commits[21]
     steps = result.stdout.count("running")
     assert steps <= 6  # about log2(31) builds instead of 31
     git.run(repo, "bisect", "reset")
