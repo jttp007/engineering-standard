@@ -1,0 +1,20 @@
+dnspython==2.9.2
+    # via pymongo
+iniconfig==2.3.1
+    # via pytest
+packaging==26.4
+    # via pytest
+pluggy==1.7.0
+    # via pytest
+psycopg==3.3.9
+    # via -r requirements.in
+psycopg-binary==3.3.9
+    # via psycopg
+pygments==2.21.0
+    # via pytest
+pymongo==4.20.2
+    # via -r requirements.in
+pytest==9.2.0
+    # via -r requirements.in
+ruff==0.17.6
+    # via -r requirements.in

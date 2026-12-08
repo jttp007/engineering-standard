@@ -39,6 +39,6 @@ Never point these tests at a shared or production database: they create and drop
 
 ## Limitations
 
-- Single-node engines. Replication lag, failover, and sharding are described in the standards but not exercised here.
+- Single-node engines. Replication lag, failover, partitioning, and sharding are exercised in [`examples/database-replication`](../database-replication/README.md).
 - Client tools inside containers receive passwords through environment variables (`MYSQL_PWD`, a shell variable for `mongodump`). That is acceptable for throwaway local engines only; production backup jobs should use option files, credential helpers, or platform IAM.
 - Timing-based assertions (lock waits) use generous timeouts; a heavily loaded machine could still make them flaky.

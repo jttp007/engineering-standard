@@ -1,0 +1,28 @@
+[project]
+name = "engineering-standard-database-replication-examples"
+version = "0.1.0"
+description = "Replication, failover, partitioning and sharding evidence for The Engineering Standard"
+requires-python = ">=3.11"
+dependencies = [
+  "psycopg[binary]>=3.2,<4",
+  "pymongo>=4.10,<5",
+  "pytest>=8,<10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q -rs"
+markers = ["test_commands: start mongod with enableTestCommands=1 (fail points)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "BLE"]
+# Long SQL string literals read better unbroken; the formatter still wraps code.
+ignore = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["replab"]

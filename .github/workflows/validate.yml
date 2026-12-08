@@ -103,6 +103,34 @@ jobs:
         if: always()
         run: bash scripts/engines.sh down
 
+  database-replication:
+    name: Database replication, failover, partitioning and sharding examples
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: examples/database-replication
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: examples/database-replication/requirements.lock
+      - name: Install pinned dependencies
+        run: python -m pip install -r requirements.lock
+      - name: Tests (each file starts and removes its own throwaway clusters)
+        run: python -m pytest
+      - name: Ruff format
+        run: ruff format --check .
+      - name: Ruff lint
+        run: ruff check .
+      - name: Remove leftover containers
+        if: always()
+        run: docker ps -aq --filter name=es-rep- | xargs -r docker rm -f -v
+
   frontend-examples:
     name: Frontend accessibility, forms, and security examples
     runs-on: ubuntu-latest
