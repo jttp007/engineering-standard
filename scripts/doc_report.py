@@ -8,7 +8,10 @@ Fails (exit 1) only on concrete errors:
 - the technology catalog's tables disagree with a guide's front matter, its REVIEW_TRACKER row or
   the examples it links, or leave a guide out;
 - the engineering principles page has a principle without a Kind (Rule with MUST, Heuristic with
-  SHOULD) or Evidence line, or a summary table that disagrees with the principles.
+  SHOULD) or Evidence line, or a summary table that disagrees with the principles;
+- an agent adapter (CLAUDE.md, CODEX.md, .github/copilot-instructions.md) does not point to AGENTS.md
+  and the README precedence, or the Copilot adapter, which some clients load without AGENTS.md,
+  leaves out one of the contract's essential rules or grows past its size budget.
 
 Reports, without failing, counts from the documentation standard:
 - pages with an Evidence section, and pages that link to a tested example in examples/;
@@ -209,6 +212,49 @@ def check_principles(relative: str = PRINCIPLES) -> list[str]:
     return problems
 
 
+ADAPTERS = ("CLAUDE.md", "CODEX.md", ".github/copilot-instructions.md")
+ADAPTER_LINKS = ("AGENTS.md", "INDEX.md")
+COPILOT_ADAPTER = ".github/copilot-instructions.md"
+# Rules from AGENTS.md that must reach Copilot surfaces which load only the Copilot adapter.
+COPILOT_RULES = {
+    "precedence": r"cannot override",
+    "validator": r"python scripts/validate_repository\.py",
+    "no fabrication": r"[Nn]ever fabricate",
+    "conventional commits": r"Conventional Commit",
+    "no push without authorization": r"push without separate authorization",
+    "no secrets in examples": r"credentials",
+    "report evidence": r"checks you ran",
+}
+COPILOT_BUDGET = 4000  # characters; keep the always-loaded file short
+
+
+def check_adapters() -> list[str]:
+    problems = []
+    for relative in ADAPTERS:
+        path = ROOT / relative
+        if not path.is_file():
+            problems.append(f"{relative}: missing agent adapter")
+            continue
+        text = path.read_text(encoding="utf-8")
+        targets = {target.rsplit("/", 1)[-1] for target in re.findall(r"\]\(([^)#]+)", text)}
+        for name in ADAPTER_LINKS:
+            if name not in targets:
+                problems.append(f"{relative}: does not link {name}")
+        if "README.md" not in text or not re.search(r"(precedence|priority) hierarchy", text):
+            problems.append(f"{relative}: does not point to the precedence hierarchy in README.md")
+        if re.search(r"\b(may|can|should) override\b", text, flags=re.IGNORECASE):
+            problems.append(f"{relative}: claims repository guidance can override higher-priority instructions")
+    copilot = ROOT / COPILOT_ADAPTER
+    if copilot.is_file():
+        text = copilot.read_text(encoding="utf-8")
+        for rule, pattern in COPILOT_RULES.items():
+            if not re.search(pattern, text):
+                problems.append(f"{COPILOT_ADAPTER}: missing the '{rule}' rule")
+        if len(text) > COPILOT_BUDGET:
+            problems.append(f"{COPILOT_ADAPTER}: {len(text)} characters, over the {COPILOT_BUDGET}-character budget")
+    return problems
+
+
 def section(body: str, title: str) -> str:
     match = re.search(rf"^## {re.escape(title)}\s*$(.*?)(?=^## |\Z)", body, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
     return match.group(1) if match else ""
@@ -265,8 +311,8 @@ def main() -> int:
     for path in result["overdue"]:
         print(f"  - {path}")
     problems = (check_examples() + check_normative_levels(standard_markdown_files()) + check_catalog()
-                + check_principles())
-    print("Example README, normative-level, catalog and principles checks")
+                + check_principles() + check_adapters())
+    print("Example README, normative-level, catalog, principles and adapter checks")
     for problem in problems:
         print(f"ERROR: {problem}")
     print(f"Result: {'FAIL' if problems else 'PASS'} ({len(problems)} problem(s))")

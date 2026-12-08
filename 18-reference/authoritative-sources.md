@@ -62,7 +62,7 @@ Summaries only; counsel decides what applies.
 | --- | --- | --- |
 | [AGENTS.md format](https://agents.md/) | Living format | [AGENTS.md](../AGENTS.md) |
 | [OpenAI Codex AGENTS.md discovery](https://developers.openai.com/codex/guides/agents-md/) | Product documentation; behavior varies by version | [CODEX.md](../CODEX.md) |
-| [GitHub Copilot instruction file support](https://docs.github.com/en/copilot/reference/custom-instructions-support) and [instruction precedence](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions) | Product documentation; support differs by client | [Copilot adapter](../.github/copilot-instructions.md) |
+| [GitHub Copilot instruction file support](https://docs.github.com/en/copilot/reference/custom-instructions-support) and [instruction precedence](https://docs.github.com/en/copilot/concepts/prompting-and-context/custom-instructions) | Product documentation; support differs by client (checked 2026-12-08) | [Copilot adapter](../.github/copilot-instructions.md) |
 | [Claude Code memory and instruction files](https://code.claude.com/docs/en/memory) | Product documentation; behavior varies by version | [CLAUDE.md](../CLAUDE.md) |
 | [C4 model](https://c4model.com/) and [ADR community](https://adr.github.io/) | Living references | [Architecture decision records](../01-architecture/architecture-decision-records.md), [system design](../01-architecture/system-design.md) |
 
