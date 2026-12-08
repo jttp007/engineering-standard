@@ -2,8 +2,8 @@
 id: technology.catalog
 status: current
 owner: Technology Standards Maintainer
-last_reviewed: 2026-12-06
-next_review: 2027-06-06
+last_reviewed: 2026-12-08
+next_review: 2027-06-08
 ---
 # Technology standards catalog
 
@@ -11,56 +11,76 @@ These pages define focused defaults for the named ecosystems. They supplement, a
 
 Individual technology pages are drafts pending competent review. A checked release date or official link is evidence for that specific version statement, not approval of the whole guide.
 
+## How to read the tables
+
+- **Status** and **Last reviewed** come from each guide's front matter. `draft` means pending review; no guide is `current` yet.
+- **Review state** is the guide's row in [REVIEW_TRACKER.md](../REVIEW_TRACKER.md). `READY_FOR_VALIDATION` means the editorial pass found no blocking gap and a competent reviewer still has to validate it.
+- **Tested examples** are the example folders the guide links to; each runs in CI. A guide's claims are only as tested as what those examples exercise, which each example's README lists under its limits.
+
+`python scripts/doc_report.py` fails when a table row disagrees with the guide's front matter or the tracker, when a guide's tested examples differ from the links in the guide, or when a guide is missing from the tables, so the tables cannot drift silently.
+
+## Choosing a technology
+
+Start from the problem and the domain standards, not from a guide. Record the choice, the alternatives and the version policy in an [architecture decision record](../17-templates/architecture-decision-record.md). Before adopting a version, read its guide's version and support section and the official lifecycle source it links, and prefer a version with security support for the life of the project's next release.
+
 ## Languages
 
-- [TypeScript](languages/typescript.md)
-- [JavaScript](languages/javascript.md)
-- [Python](languages/python.md)
-- [Go](languages/go.md)
-- [Java](languages/java.md)
-- [C#](languages/csharp.md)
-- [PHP](languages/php.md)
-- [Rust](languages/rust.md)
-- [SQL](languages/sql.md)
-- [Bash](languages/bash.md)
+| Guide | Status | Last reviewed | Review state | Tested examples |
+| --- | --- | --- | --- | --- |
+| [TypeScript](languages/typescript.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [JavaScript](languages/javascript.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [Python](languages/python.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md), [secure-fastapi](../examples/secure-fastapi/README.md) |
+| [Go](languages/go.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [Java](languages/java.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [C#](languages/csharp.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [PHP](languages/php.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [Rust](languages/rust.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [SQL](languages/sql.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [database-engines](../examples/database-engines/README.md), [languages](../examples/languages/README.md), [secure-fastapi](../examples/secure-fastapi/README.md) |
+| [Bash](languages/bash.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
 
 ## Frontend
 
-- [React](frontend/react.md)
-- [Next.js](frontend/nextjs.md)
-- [Vue](frontend/vue.md)
-- [Angular](frontend/angular.md)
-- [Svelte](frontend/svelte.md)
-- [Vite](frontend/vite.md)
+| Guide | Status | Last reviewed | Review state | Tested examples |
+| --- | --- | --- | --- | --- |
+| [React](frontend/react.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [frontend-a11y](../examples/frontend-a11y/README.md), [nextjs](../examples/nextjs/README.md) |
+| [Next.js](frontend/nextjs.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [nextjs](../examples/nextjs/README.md) |
+| [Vue](frontend/vue.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [vue](../examples/vue/README.md) |
+| [Angular](frontend/angular.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [angular](../examples/angular/README.md) |
+| [Svelte](frontend/svelte.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [sveltekit](../examples/sveltekit/README.md) |
+| [Vite](frontend/vite.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [frontend-a11y](../examples/frontend-a11y/README.md), [frontend-vite](../examples/frontend-vite/README.md) |
 
 ## Backend
 
 Backend guides add ecosystem-specific advice to the shared [backend baseline](../04-backend/backend-baseline.md), [API design](../04-backend/api-design.md), [data integration](../04-backend/data-integration.md), [background processing](../04-backend/background-processing.md), and [observability](../04-backend/observability.md). Review the named official lifecycle/support sources before selecting a version.
 
-- [Node.js](backend/nodejs.md)
-- [NestJS](backend/nestjs.md)
-- [Express](backend/express.md)
-- [FastAPI](backend/fastapi.md)
-- [Django](backend/django.md)
-- [Laravel](backend/laravel.md)
-- [Spring Boot](backend/spring-boot.md)
-- [ASP.NET Core](backend/aspnet-core.md)
-- [Go services](backend/go-services.md)
+| Guide | Status | Last reviewed | Review state | Tested examples |
+| --- | --- | --- | --- | --- |
+| [Node.js](backend/nodejs.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [node-web](../examples/node-web/README.md) |
+| [NestJS](backend/nestjs.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [node-web](../examples/node-web/README.md) |
+| [Express](backend/express.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [node-web](../examples/node-web/README.md) |
+| [FastAPI](backend/fastapi.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [python-web](../examples/python-web/README.md), [secure-fastapi](../examples/secure-fastapi/README.md) |
+| [Django](backend/django.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [python-web](../examples/python-web/README.md) |
+| [Laravel](backend/laravel.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [laravel](../examples/laravel/README.md) |
+| [Spring Boot](backend/spring-boot.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [spring-boot](../examples/spring-boot/README.md) |
+| [ASP.NET Core](backend/aspnet-core.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [aspnet-core](../examples/aspnet-core/README.md) |
+| [Go services](backend/go-services.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [go-service](../examples/go-service/README.md) |
 
 ## Databases and infrastructure
 
-- [PostgreSQL](databases/postgresql.md)
-- [MySQL](databases/mysql.md)
-- [SQLite](databases/sqlite.md)
-- [MongoDB](databases/mongodb.md)
-- [Redis](databases/redis.md)
-- [Docker](infrastructure/docker.md)
-- [Kubernetes](infrastructure/kubernetes.md)
-- [Terraform and OpenTofu](infrastructure/terraform.md)
-- [GitHub Actions](infrastructure/github-actions.md)
-- [Linux](infrastructure/linux.md)
-- [Nginx](infrastructure/nginx.md)
-- [AWS, Azure, GCP, and self-hosting](infrastructure/cloud-platforms.md)
+| Guide | Status | Last reviewed | Review state | Tested examples |
+| --- | --- | --- | --- | --- |
+| [PostgreSQL](databases/postgresql.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [database-engines](../examples/database-engines/README.md) |
+| [MySQL](databases/mysql.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [database-engines](../examples/database-engines/README.md) |
+| [SQLite](databases/sqlite.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [database-engines](../examples/database-engines/README.md) |
+| [MongoDB](databases/mongodb.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [database-engines](../examples/database-engines/README.md) |
+| [Redis](databases/redis.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [database-engines](../examples/database-engines/README.md) |
+| [Docker](infrastructure/docker.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [infrastructure](../examples/infrastructure/README.md) |
+| [Kubernetes](infrastructure/kubernetes.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [infrastructure](../examples/infrastructure/README.md) |
+| [Terraform and OpenTofu](infrastructure/terraform.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [infrastructure](../examples/infrastructure/README.md) |
+| [GitHub Actions](infrastructure/github-actions.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [infrastructure](../examples/infrastructure/README.md) |
+| [Linux](infrastructure/linux.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [infrastructure](../examples/infrastructure/README.md) |
+| [Nginx](infrastructure/nginx.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [infrastructure](../examples/infrastructure/README.md) |
+| [AWS, Azure, GCP, and self-hosting](infrastructure/cloud-platforms.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [infrastructure](../examples/infrastructure/README.md) |
 
 ## Version and maintenance rule
 

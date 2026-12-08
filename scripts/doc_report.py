@@ -4,7 +4,9 @@
 Fails (exit 1) only on concrete errors:
 - an example README runs `npm run <script>` for a script that package.json does not define;
 - a path in the first column of an example README table does not exist in the example;
-- a "Recommended practices" section uses a mandatory keyword (MUST, SHALL, REQUIRED).
+- a "Recommended practices" section uses a mandatory keyword (MUST, SHALL, REQUIRED);
+- the technology catalog's tables disagree with a guide's front matter, its REVIEW_TRACKER row or
+  the examples it links, or leave a guide out.
 
 Reports, without failing, counts from the documentation standard:
 - pages with an Evidence section, and pages that link to a tested example in examples/;
@@ -105,6 +107,53 @@ def check_normative_levels(paths: list[Path]) -> list[str]:
     return problems
 
 
+CATALOG = "14-technology-standards/README.md"
+CATALOG_ROW = re.compile(r"^\| \[[^\]]+\]\(([^)]+\.md)\) \| ([^|]+) \| ([^|]+) \| `([^`]+)` \| ([^|]+) \|$")
+
+
+def tracker_state(tracker: str, relative: str) -> str | None:
+    for line in tracker.splitlines():
+        if line.startswith(f"| [") and f"]({relative})" in line:
+            return line.split("|")[3].strip()
+    return None
+
+
+def check_catalog() -> list[str]:
+    catalog = ROOT / CATALOG
+    base = catalog.parent
+    tracker = (ROOT / "REVIEW_TRACKER.md").read_text(encoding="utf-8")
+    problems = []
+    listed: list[str] = []
+    for line in without_fenced_code(catalog.read_text(encoding="utf-8")).splitlines():
+        match = CATALOG_ROW.match(line)
+        if match is None:
+            continue
+        link, status, reviewed, state, examples = (part.strip() for part in match.groups())
+        listed.append(link)
+        guide = base / link
+        if not guide.is_file():
+            problems.append(f"{CATALOG}: {link} does not exist")
+            continue
+        meta, body = metadata_for(guide)
+        if status != meta.get("status"):
+            problems.append(f"{CATALOG}: {link} status is {meta.get('status')}, table says {status}")
+        if reviewed != meta.get("last_reviewed"):
+            problems.append(f"{CATALOG}: {link} last reviewed {meta.get('last_reviewed')}, table says {reviewed}")
+        actual_state = tracker_state(tracker, f"{base.name}/{link}")
+        if state != actual_state:
+            problems.append(f"{CATALOG}: {link} review state is {actual_state}, table says {state}")
+        linked = sorted(set(re.findall(r"\]\(\.\./\.\./examples/([^)/]+)/", without_fenced_code(body))))
+        shown = sorted(set(re.findall(r"\]\(\.\./examples/([^)/]+)/", examples)))
+        if linked != shown:
+            problems.append(f"{CATALOG}: {link} links examples {linked or 'none'}, table shows {shown or 'none'}")
+    guides = sorted(path.relative_to(base).as_posix() for path in base.rglob("*.md") if path != catalog)
+    for guide in guides:
+        count = listed.count(guide)
+        if count != 1:
+            problems.append(f"{CATALOG}: {guide} is listed {count} times")
+    return problems
+
+
 def section(body: str, title: str) -> str:
     match = re.search(rf"^## {re.escape(title)}\s*$(.*?)(?=^## |\Z)", body, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
     return match.group(1) if match else ""
@@ -160,8 +209,8 @@ def main() -> int:
     print(f"- Pages past next_review: {len(result['overdue'])}")
     for path in result["overdue"]:
         print(f"  - {path}")
-    problems = check_examples() + check_normative_levels(standard_markdown_files())
-    print("Example README and normative-level checks")
+    problems = check_examples() + check_normative_levels(standard_markdown_files()) + check_catalog()
+    print("Example README, normative-level and catalog checks")
     for problem in problems:
         print(f"ERROR: {problem}")
     print(f"Result: {'FAIL' if problems else 'PASS'} ({len(problems)} problem(s))")
