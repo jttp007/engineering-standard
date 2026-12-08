@@ -883,6 +883,7 @@ VALID_STATUS = {"current", "draft", "deprecated", "retired"}
 LINK_RE = re.compile(r"(?<!!)\[[^\]]*\]\(([^)]+)\)")
 URL_RE = re.compile(r"https?://[^\s)>]+")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*#*\s*$")
+FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 TERMINOLOGY_VARIANTS = {
     r"\bJavascript\b": "JavaScript",
     r"\bTypescript\b": "TypeScript",
@@ -925,6 +926,37 @@ TECH_REQUIRED_HEADING_GROUPS = {
 DOMAIN_DIRECTORIES = DOC_DIRS[1:14]
 
 
+def without_fenced_code(text: str) -> str:
+    """Blank the lines of fenced code blocks, keeping line numbers.
+
+    A shell comment such as "# Objective" or a Markdown sample inside a fence is not a heading,
+    and a link inside a fence is not rendered, so neither may satisfy or fail a check.
+    An unclosed fence runs to the end of the document, as in CommonMark.
+    """
+    lines = []
+    fence = None
+    for line in text.split("\n"):
+        match = FENCE_RE.match(line)
+        if fence is None:
+            if match:
+                fence = match.group(1)
+                lines.append("")
+            else:
+                lines.append(line)
+            continue
+        lines.append("")
+        if match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence) and line.strip() == match.group(1):
+            fence = None
+    return "\n".join(lines)
+
+
+def headings_in(body: str) -> set[str]:
+    return {
+        match.group(1).strip().lower()
+        for match in map(HEADING_RE.match, without_fenced_code(body).splitlines()) if match
+    }
+
+
 def metadata_for(path: Path):
     text = path.read_text(encoding="utf-8")
     if not text.startswith("---\n"):
@@ -942,7 +974,7 @@ def metadata_for(path: Path):
 
 
 def anchors_for(path: Path) -> set[str]:
-    text = path.read_text(encoding="utf-8")
+    text = without_fenced_code(path.read_text(encoding="utf-8"))
     counts = defaultdict(int)
     anchors = set()
     for line in text.splitlines():
@@ -1022,7 +1054,7 @@ def check_metadata(paths: list[Path]) -> list[str]:
                 seen[doc_id] = path
         if meta.get("status") and meta["status"] not in VALID_STATUS:
             errors.append(f"{relative}: status must be one of {', '.join(sorted(VALID_STATUS))}")
-        if not re.search(r"^#\s+\S", body, flags=re.MULTILINE):
+        if not re.search(r"^#\s+\S", without_fenced_code(body), flags=re.MULTILINE):
             errors.append(f"{relative}: missing level-one title")
         dates = {}
         for key in ("last_reviewed", "next_review"):
@@ -1038,10 +1070,7 @@ def check_metadata(paths: list[Path]) -> list[str]:
         if meta.get("owner", "").lower() in {"tbd", "todo", "unknown"}:
             errors.append(f"{relative}: owner must be an accountable role, not a placeholder")
         if meta.get("id") in TEMPLATE_SECTIONS:
-            headings = {
-                match.group(1).strip().lower()
-                for match in map(HEADING_RE.match, body.splitlines()) if match
-            }
+            headings = headings_in(body)
             for section in TEMPLATE_SECTIONS[meta["id"]]:
                 if section.lower() not in headings:
                     errors.append(f"{relative}: required template section missing: {section}")
@@ -1053,10 +1082,7 @@ def check_required_sections() -> list[str]:
     for directory in DOMAIN_DIRECTORIES:
         for path in sorted((ROOT / directory).rglob("*.md")):
             _, body = metadata_for(path)
-            headings = {
-                match.group(1).strip().lower()
-                for match in map(HEADING_RE.match, body.splitlines()) if match
-            }
+            headings = headings_in(body)
             for section in ("objective", "references", "last reviewed"):
                 if section not in headings:
                     errors.append(f"{path.relative_to(ROOT).as_posix()}: required section missing: {section}")
@@ -1067,10 +1093,7 @@ def check_required_sections() -> list[str]:
         if not path.is_file():
             continue
         _, body = metadata_for(path)
-        headings = {
-            match.group(1).strip().lower()
-            for match in map(HEADING_RE.match, body.splitlines()) if match
-        }
+        headings = headings_in(body)
         for label, alternatives in TECH_REQUIRED_HEADING_GROUPS.items():
             if not any(any(term in heading for term in alternatives) for heading in headings):
                 errors.append(f"{path.relative_to(ROOT).as_posix()}: technology section missing: {label}")
@@ -1081,7 +1104,7 @@ def check_links(paths: list[Path]) -> list[str]:
     errors = []
     anchor_cache = {}
     for source in paths:
-        text = source.read_text(encoding="utf-8")
+        text = without_fenced_code(source.read_text(encoding="utf-8"))
         for match in LINK_RE.finditer(text):
             target = match.group(1).strip().split(maxsplit=1)[0].strip("<>")
             if not target or target.startswith("#"):

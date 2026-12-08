@@ -21,17 +21,19 @@ def remote_urls(paths):
     })
 
 
-def probe(url):
+def probe(url, timeout=8):
+    """Return (url, status, issue). An issue starting with "HTTP " is a confirmed failure; any
+    other issue means the reference could not be verified."""
     headers = {"User-Agent": "Engineering-Standards-Link-Check/1.0"}
     request = Request(url, method="HEAD", headers=headers)
     try:
-        with urlopen(request, timeout=8) as response:
+        with urlopen(request, timeout=timeout) as response:
             return url, response.status, None
     except HTTPError as error:
         if error.code in {403, 404, 405, 501}:
             fallback = Request(url, headers={**headers, "Range": "bytes=0-0"})
             try:
-                with urlopen(fallback, timeout=8) as response:
+                with urlopen(fallback, timeout=timeout) as response:
                     return url, response.status, None
             except HTTPError as retry_error:
                 if retry_error.code in {401, 403, 429} or retry_error.code >= 500:

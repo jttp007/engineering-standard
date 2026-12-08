@@ -29,6 +29,8 @@ jobs:
         with:
           # Oldest version the README supports, so the validators stay stdlib-only and 3.10-compatible.
           python-version: "3.10"
+      - name: Validator fixture tests
+        run: python -m unittest discover -s scripts/tests -v
       - name: Validate repository metadata, sections, and structure
         run: python scripts/validate_repository.py
       - name: Validate required structure
