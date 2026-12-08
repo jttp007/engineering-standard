@@ -136,6 +136,7 @@ REQUIRED_EXAMPLE_FILES = [
     "examples/frontend-a11y/tests/e2e/accessibility.spec.mjs",
     "examples/frontend-a11y/tests/e2e/forms.spec.mjs",
     "examples/frontend-a11y/tests/e2e/security.spec.mjs",
+    "examples/frontend-a11y/tests/e2e/responsive.spec.mjs",
     "examples/frontend-a11y/tests/react/SignupForm.test.jsx",
     "examples/frontend-vite/README.md",
     "examples/frontend-vite/package.json",

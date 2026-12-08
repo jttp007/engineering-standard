@@ -91,8 +91,9 @@ export function listPage(state) {
 <p>Check your connection and try again. Your data was not changed.</p>
 <p><a class="button" href="/list">Try again</a></p></div>`;
   } else {
-    region = `<div id="projects"><table>
-<caption>Your projects</caption>
+    // A focusable, labelled scroll region keeps table semantics on narrow screens.
+    region = `<div id="projects" class="table-scroll" role="region" aria-labelledby="projects-caption" tabindex="0"><table>
+<caption id="projects-caption">Your projects</caption>
 <thead><tr><th scope="col">Project</th><th scope="col">Status</th></tr></thead>
 <tbody>${PROJECTS.map((p) => `<tr><th scope="row">${h(p.name)}</th><td>${h(p.status)}</td></tr>`).join("")}</tbody>
 </table></div>`;

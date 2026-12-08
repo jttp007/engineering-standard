@@ -2,8 +2,8 @@
 id: frontend.responsive-design-and-browser-compatibility
 status: draft
 owner: Frontend Standards Maintainer
-last_reviewed: 2026-12-07
-next_review: 2027-06-07
+last_reviewed: 2026-12-08
+next_review: 2027-06-08
 ---
 # Responsive design and browser compatibility
 
@@ -34,7 +34,7 @@ Covers responsive layout, reflow, container queries, user preference media featu
 - Use container queries (`@container`) for components that live in variable-width slots, and viewport queries for page-level layout.
 - Use logical properties (`margin-inline`, `padding-block`, `inset-inline-start`) so layouts mirror correctly for right-to-left languages. Avoid text in images, and allow 30-40% longer strings for translation.
 - Images and media never overflow: `max-inline-size: 100%`, `height: auto`, and set intrinsic dimensions (see [performance](rendering-and-performance.md)).
-- Tables: keep real table semantics. On narrow screens, scroll the table within a labelled, focusable region rather than converting rows to unlabeled blocks.
+- Tables: keep real table semantics. On narrow screens, scroll the table within a labelled, focusable region (`role="region"`, `aria-labelledby` the caption, `tabindex="0"`) rather than converting rows to unlabeled blocks. The example's test widens the cells at 320 px and checks that the region scrolls, the page does not, and the arrow keys scroll the region.
 
 ### Input and interaction
 
@@ -51,9 +51,9 @@ Honor these media features and test them:
 | Feature | Behavior |
 | --- | --- |
 | `prefers-reduced-motion: reduce` | Remove or reduce non-essential animation, parallax, and auto-play. |
-| `prefers-color-scheme` | Provide a dark theme from role-named design tokens, and set `color-scheme`. Keep contrast at 4.5:1 for text in both. |
+| `prefers-color-scheme` | Provide a dark theme from role-named design tokens, and set `color-scheme: light dark`. Keep contrast at 4.5:1 for text in both, and run the accessibility scan in each scheme (tested on every page and state of the example). |
 | `prefers-contrast: more` | Increase borders and contrast where it helps. |
-| `forced-colors: active` | Do not fight forced colors; avoid `background-image` for meaning, use `currentColor` and system colors for borders and focus. |
+| `forced-colors: active` | Do not fight forced colors: no `forced-color-adjust: none` on controls or focus styles, and no `background-image` for meaning. Keep real borders (`solid`, not `transparent` tricks) on controls. In Chrome the focus outline already becomes `Highlight` and disabled buttons `GrayText` without extra rules (tested). |
 | `prefers-reduced-data` | Optional; treat as a hint only, as support is limited. |
 | Print | Provide a print stylesheet for content pages (hide navigation, show URLs for links where useful). |
 
@@ -107,8 +107,18 @@ Mobile-first layout with a container query and logical properties:
 .card-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 .card { container-type: inline-size; padding-inline: 1rem; padding-block: 0.75rem; }
 @container (min-width: 28rem) { .card { display: grid; grid-template-columns: 8rem 1fr; gap: 1rem; } }
-@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
-@media (forced-colors: active) { .button { border: 1px solid ButtonText; } }
+```
+
+User preferences, condensed from the [example](../examples/frontend-a11y/README.md)'s stylesheet (each rule has a browser test):
+
+```css
+:root { --text: #1b1b1b; --bg: #ffffff; --border: #6b6b6b; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --text: #f2f2f2; --bg: #121212; --border: #9e9e9e; } }
+@media (prefers-contrast: more) { :root { --border: var(--text); } input { border-width: 3px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media print { .skip-link, nav, button { display: none !important; } main a[href^="/"]::after { content: " (" attr(href) ")"; } }
+.skip-link { position: absolute; inset-inline-start: 0.5rem; }  /* moves to the right in right-to-left text */
+.table-scroll { overflow-x: auto; }
 ```
 
 Playwright projects that run one suite on three engines:
@@ -121,11 +131,12 @@ projects: [
 ]
 ```
 
-The example suite verifies reflow at 320, 768, and 1280 px with no horizontal scroll, text-spacing overrides, and 200% text size in real Chrome. The stylesheet honors `prefers-reduced-motion`, but no test asserts it. The suite runs Chrome only; adding Firefox and WebKit projects is the recommended next step for any production adoption.
+The [example](../examples/frontend-a11y/README.md) suite verifies, in Chromium: reflow at 320, 768, and 1280 px with no horizontal scroll, text-spacing overrides, and 200% text size; a table scrolling inside its own region; zoom allowed by the viewport; the dark theme passing axe, contrast included, on every page and state; reduced motion removing transitions; more contrast thickening borders; forced colours keeping system colours; print hiding navigation and showing link targets; touch target sizes on a 320 px touch screen; and logical properties mirroring under `dir="rtl"`. Preferences are emulated with Playwright's `emulateMedia`, not set in an operating system. Fifteen deliberate bugs in those rules were all caught. Firefox, WebKit and real devices are not run; adding them is the next step for a production adoption.
 
 ## Anti-patterns
 
 - Disabling zoom, fixing widths in `px`, or locking orientation without a need.
+- `forced-color-adjust: none` on controls or focus styles, which removes the user's system colours.
 - Hover-only controls and tooltips with essential information.
 - Branching on user-agent strings, or "is mobile" flags, instead of feature and capability checks.
 - Designing for one device size, then fixing the rest with `!important`.
@@ -172,9 +183,10 @@ Read the repository's support policy before using a new CSS or JavaScript featur
 - [MDN: Responsive design](https://developer.mozilla.org/docs/Learn_web_development/Core/CSS_layout/Responsive_Design) and [CSS container queries](https://developer.mozilla.org/docs/Web/CSS/CSS_containment/Container_queries).
 - [MDN: Using media queries for accessibility](https://developer.mozilla.org/docs/Web/CSS/Media_Queries/Using_media_queries_for_accessibility).
 - [web.dev: Baseline](https://web.dev/baseline) and [Browserslist](https://github.com/browserslist/browserslist).
-- [Playwright: Projects](https://playwright.dev/docs/test-projects).
+- [Playwright: Projects](https://playwright.dev/docs/test-projects) and [emulateMedia](https://playwright.dev/docs/api/class-page#page-emulate-media); checked 2026-12-08.
+- [MDN: forced-color-adjust](https://developer.mozilla.org/docs/Web/CSS/forced-color-adjust).
 - Executable evidence: [frontend examples](../examples/frontend-a11y/README.md).
 
 ## Last reviewed
 
-2026-12-07
+2026-12-08

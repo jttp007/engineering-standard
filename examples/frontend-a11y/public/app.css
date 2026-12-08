@@ -7,6 +7,20 @@
   --danger: #b00020;      /* 6.9:1 on white */
   --border: #6b6b6b;      /* 5.3:1 on white; form control borders need 3:1 */
   --focus: #1a1a1a;
+  color-scheme: light dark;
+}
+/* Dark theme from the same role-named tokens; every pair keeps 4.5:1 or more for text. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #f2f2f2;
+    --muted: #c4c4c4;
+    --bg: #121212;
+    --accent: #8ab4f8;
+    --accent-text: #121212;
+    --danger: #ff8a80;
+    --border: #9e9e9e;
+    --focus: #ffffff;
+  }
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: 100%; }
@@ -18,7 +32,7 @@ a { color: var(--accent); }
 a, button, input { min-height: 1.5rem; }
 nav a { display: inline-block; padding: 0.5rem 0.25rem; }
 .brand { margin: 0; font-weight: 700; }
-.skip-link { position: absolute; left: 0.5rem; top: -4rem; background: var(--bg); padding: 0.5rem 1rem; border: 2px solid var(--focus); }
+.skip-link { position: absolute; inset-inline-start: 0.5rem; top: -4rem; background: var(--bg); padding: 0.5rem 1rem; border: 2px solid var(--focus); }
 .skip-link:focus { top: 0.5rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .field { margin: 0 0 1.25rem; }
@@ -27,14 +41,28 @@ label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
 .error-text { margin: 0 0 0.25rem; color: var(--danger); font-weight: 600; }
 input { width: 100%; max-width: 100%; padding: 0.5rem; font: inherit; border: 2px solid var(--border); border-radius: 4px; }
 input[aria-invalid="true"] { border-color: var(--danger); }
-button, .button { display: inline-block; padding: 0.625rem 1.25rem; font: inherit; font-weight: 600; color: var(--accent-text); background: var(--accent); border: 2px solid var(--accent); border-radius: 4px; text-decoration: none; cursor: pointer; }
+button, .button { display: inline-block; padding: 0.625rem 1.25rem; font: inherit; font-weight: 600; color: var(--accent-text); background: var(--accent); border: 2px solid var(--accent); border-radius: 4px; text-decoration: none; cursor: pointer; transition: background-color 150ms ease-in-out; }
 button[disabled] { cursor: not-allowed; opacity: 1; background: #595959; border-color: #595959; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .error-summary, .error-panel { border: 3px solid var(--danger); padding: 1rem; margin-bottom: 1.5rem; }
 .error-summary h2, .error-panel h2 { margin-top: 0; color: var(--danger); font-size: 1.25rem; }
-.error-summary ul { margin: 0; padding-left: 1.25rem; }
+.error-summary ul { margin: 0; padding-inline-start: 1.25rem; }
 .status { min-height: 1.5rem; margin: 0.75rem 0 0; color: var(--muted); }
 table { width: 100%; border-collapse: collapse; }
-caption { text-align: left; font-weight: 600; padding-bottom: 0.5rem; }
-th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); }
+caption { text-align: start; font-weight: 600; padding-bottom: 0.5rem; }
+th, td { text-align: start; padding: 0.5rem; border-bottom: 1px solid var(--border); }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+/* Narrow screens: the table keeps its semantics and scrolls inside its own labelled region. */
+.table-scroll { overflow-x: auto; }
+.table-scroll:focus-visible { outline: 3px solid var(--focus); }
+@media (prefers-contrast: more) {
+  :root { --border: var(--text); --muted: var(--text); }
+  input, .error-summary, .error-panel { border-width: 3px; }
+}
+/* Forced colours: no overrides. Chrome maps focus outlines to Highlight and disabled controls to
+   GrayText itself; forced-color-adjust: none anywhere here would undo that. */
+@media print {
+  .skip-link, nav, button, .status { display: none !important; }
+  body { color: #000; background: #fff; }
+  main a[href^="http"]::after, main a[href^="/"]::after { content: " (" attr(href) ")"; }
+}
