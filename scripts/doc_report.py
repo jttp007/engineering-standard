@@ -6,7 +6,9 @@ Fails (exit 1) only on concrete errors:
 - a path in the first column of an example README table does not exist in the example;
 - a "Recommended practices" section uses a mandatory keyword (MUST, SHALL, REQUIRED);
 - the technology catalog's tables disagree with a guide's front matter, its REVIEW_TRACKER row or
-  the examples it links, or leave a guide out.
+  the examples it links, or leave a guide out;
+- the engineering principles page has a principle without a Kind (Rule with MUST, Heuristic with
+  SHOULD) or Evidence line, or a summary table that disagrees with the principles.
 
 Reports, without failing, counts from the documentation standard:
 - pages with an Evidence section, and pages that link to a tested example in examples/;
@@ -154,6 +156,59 @@ def check_catalog() -> list[str]:
     return problems
 
 
+PRINCIPLES = "00-foundations/engineering-principles.md"
+PRINCIPLE_HEADING = re.compile(r"^## (\d+)\. (.+)$", re.MULTILINE)
+PRINCIPLE_ROW = re.compile(r"^\| (\d+) \| \[([^\]]+)\]\(#[^)]+\) \| (\w+) \|$", re.MULTILINE)
+PRINCIPLE_LABELS = ("Kind", "Explanation", "Why it matters", "When it applies", "Good example",
+                    "Bad example", "Common mistakes", "Agent enforcement", "Evidence")
+KIND_LINE = re.compile(r"^\*\*Kind:\*\* (\w+)\. (.+)$", re.MULTILINE)
+KIND_KEYWORD = {"Rule": re.compile(r"\bMUST\b"), "Heuristic": re.compile(r"\bSHOULD\b")}
+
+
+def check_principles(relative: str = PRINCIPLES) -> list[str]:
+    """Each principle says whether it is a Rule (MUST) or a Heuristic (SHOULD), links its evidence,
+    and appears in the summary table under the same title and kind."""
+    _, body = metadata_for(ROOT / relative)
+    body = without_fenced_code(body)
+    problems = []
+    headings = [(int(number), title.strip()) for number, title in PRINCIPLE_HEADING.findall(body)]
+    if not headings:
+        problems.append(f"{relative}: no numbered principles")
+    elif [number for number, _ in headings] != list(range(1, len(headings) + 1)):
+        problems.append(f"{relative}: principles are not numbered 1 to {len(headings)} in order")
+    kinds = {}
+    for number, title in headings:
+        text = section(body, f"{number}. {title}")
+        for label in PRINCIPLE_LABELS:
+            if len(re.findall(rf"^\*\*{re.escape(label)}:\*\* \S", text, flags=re.MULTILINE)) != 1:
+                problems.append(f"{relative}: principle {number} needs one '{label}' line")
+        match = KIND_LINE.search(text)
+        if match is None:
+            continue
+        kind, statement = match.groups()
+        kinds[number] = kind
+        statement = INLINE_CODE.sub("", statement)
+        if kind not in KIND_KEYWORD:
+            problems.append(f"{relative}: principle {number} kind is {kind}, not Rule or Heuristic")
+            continue
+        other = "Heuristic" if kind == "Rule" else "Rule"
+        if not KIND_KEYWORD[kind].search(statement) or KIND_KEYWORD[other].search(statement):
+            word = "MUST" if kind == "Rule" else "SHOULD"
+            problems.append(f"{relative}: principle {number} is a {kind}, so its statement uses {word} and only {word}")
+        evidence = re.search(r"^\*\*Evidence:\*\* (.+)$", text, flags=re.MULTILINE)
+        if evidence and not re.search(r"\]\([^)]+\)", evidence.group(1)):
+            problems.append(f"{relative}: principle {number} Evidence line links nothing")
+    rows = {int(number): (title, kind) for number, title, kind in PRINCIPLE_ROW.findall(body)}
+    for number, title in headings:
+        if number not in rows:
+            problems.append(f"{relative}: principle {number} is missing from the summary table")
+        elif rows[number] != (title, kinds.get(number)):
+            problems.append(f"{relative}: summary row {number} says {rows[number]}, principle says {(title, kinds.get(number))}")
+    for number in sorted(set(rows) - {n for n, _ in headings}):
+        problems.append(f"{relative}: summary row {number} has no principle")
+    return problems
+
+
 def section(body: str, title: str) -> str:
     match = re.search(rf"^## {re.escape(title)}\s*$(.*?)(?=^## |\Z)", body, flags=re.MULTILINE | re.DOTALL | re.IGNORECASE)
     return match.group(1) if match else ""
@@ -209,8 +264,9 @@ def main() -> int:
     print(f"- Pages past next_review: {len(result['overdue'])}")
     for path in result["overdue"]:
         print(f"  - {path}")
-    problems = check_examples() + check_normative_levels(standard_markdown_files()) + check_catalog()
-    print("Example README, normative-level and catalog checks")
+    problems = (check_examples() + check_normative_levels(standard_markdown_files()) + check_catalog()
+                + check_principles())
+    print("Example README, normative-level, catalog and principles checks")
     for problem in problems:
         print(f"ERROR: {problem}")
     print(f"Result: {'FAIL' if problems else 'PASS'} ({len(problems)} problem(s))")

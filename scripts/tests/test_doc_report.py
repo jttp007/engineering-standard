@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
+import io
 import json
 import sys
 import tempfile
 import textwrap
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -176,6 +179,106 @@ class CatalogTests(Fixture):
             "14-technology-standards/README.md: languages/go.md is listed 2 times",
             "14-technology-standards/README.md: languages/rust.md is listed 0 times",
         ])
+
+
+class PrinciplesTests(Fixture):
+    PAGE = "00-foundations/engineering-principles.md"
+    LABELS = ("Explanation", "Why it matters", "When it applies", "Good example", "Bad example",
+              "Common mistakes", "Agent enforcement")
+
+    def principle(self, number: int, title: str, kind: str, statement: str, *, drop: str = "",
+                  evidence: str = "[standard](../a.md)") -> str:
+        lines = [f"## {number}. {title}", "", f"**Kind:** {kind}. {statement}"]
+        lines += [f"**{label}:** text." for label in self.LABELS]
+        lines.append(f"**Evidence:** {evidence}")
+        return "\n".join(line for line in lines if not (drop and line.startswith(f"**{drop}:**"))) + "\n"
+
+    def check(self, rows: list[tuple[int, str, str]], principles: list[str]) -> list[str]:
+        table = "| # | Principle | Kind |\n| --- | --- | --- |\n" + "".join(
+            f"| {n} | [{title}](#{n}-x) | {kind} |\n" for n, title, kind in rows)
+        self.write(self.PAGE, META.format(next="2027-01-01") + "# P\n\n" + table + "\n" + "\n".join(principles))
+        return d.check_principles()
+
+    def good(self) -> tuple[list[tuple[int, str, str]], list[str]]:
+        return ([(1, "Least privilege", "Rule"), (2, "Measure first", "Heuristic")],
+                [self.principle(1, "Least privilege", "Rule", "Each identity MUST have only what it needs."),
+                 self.principle(2, "Measure first", "Heuristic", "A change SHOULD state its target.")])
+
+    def test_a_consistent_page_passes(self) -> None:
+        self.assertEqual(self.check(*self.good()), [])
+
+    def test_the_repository_page_passes(self) -> None:
+        d.ROOT = v.ROOT = self._saved[1]
+        self.assertEqual(d.check_principles(), [])
+
+    def test_a_kind_must_use_its_keyword_and_only_its_keyword(self) -> None:
+        rows, _ = self.good()
+        self.assertEqual(self.check(rows, [
+            self.principle(1, "Least privilege", "Rule", "Each identity SHOULD have only what it needs."),
+            self.principle(2, "Measure first", "Heuristic", "A change SHOULD state its target and MUST measure."),
+        ]), [
+            f"{self.PAGE}: principle 1 is a Rule, so its statement uses MUST and only MUST",
+            f"{self.PAGE}: principle 2 is a Heuristic, so its statement uses SHOULD and only SHOULD",
+        ])
+
+    def test_keywords_in_inline_code_do_not_count(self) -> None:
+        rows, _ = self.good()
+        self.assertEqual(self.check(rows, [
+            self.principle(1, "Least privilege", "Rule", "Each identity has only what it needs (`MUST`)."),
+            self.principle(2, "Measure first", "Heuristic", "A change SHOULD state its target."),
+        ]), [f"{self.PAGE}: principle 1 is a Rule, so its statement uses MUST and only MUST"])
+
+    def test_unknown_kinds_missing_lines_and_unlinked_evidence_are_reported(self) -> None:
+        rows = [(1, "Least privilege", "Rule"), (2, "Measure first", "Guideline")]
+        self.assertEqual(self.check(rows, [
+            self.principle(1, "Least privilege", "Rule", "Each identity MUST have only what it needs.",
+                           drop="Bad example", evidence="see the tests"),
+            self.principle(2, "Measure first", "Guideline", "A change SHOULD state its target."),
+        ]), [
+            f"{self.PAGE}: principle 1 needs one 'Bad example' line",
+            f"{self.PAGE}: principle 1 Evidence line links nothing",
+            f"{self.PAGE}: principle 2 kind is Guideline, not Rule or Heuristic",
+        ])
+
+    def test_a_principle_without_a_kind_line_is_reported(self) -> None:
+        rows, _ = self.good()
+        self.assertEqual(self.check(rows, [
+            self.principle(1, "Least privilege", "Rule", "Each identity MUST have only what it needs.", drop="Kind"),
+            self.principle(2, "Measure first", "Heuristic", "A change SHOULD state its target."),
+        ]), [
+            f"{self.PAGE}: principle 1 needs one 'Kind' line",
+            f"{self.PAGE}: summary row 1 says ('Least privilege', 'Rule'), principle says ('Least privilege', None)",
+        ])
+
+    def test_the_table_must_match_the_principles(self) -> None:
+        _, principles = self.good()
+        rows = [(1, "Least privilege", "Heuristic"), (3, "Ghost", "Rule")]
+        self.assertEqual(self.check(rows, principles), [
+            f"{self.PAGE}: summary row 1 says ('Least privilege', 'Heuristic'), principle says ('Least privilege', 'Rule')",
+            f"{self.PAGE}: principle 2 is missing from the summary table",
+            f"{self.PAGE}: summary row 3 has no principle",
+        ])
+
+    def test_a_repeated_line_is_reported(self) -> None:
+        rows, principles = self.good()
+        principles[1] += "**Evidence:** [another](../b.md)\n"
+        self.assertEqual(self.check(rows, principles), [f"{self.PAGE}: principle 2 needs one 'Evidence' line"])
+
+    def test_main_fails_on_a_principles_problem(self) -> None:
+        with mock.patch.object(d, "check_principles", return_value=["page: problem"]), \
+                mock.patch.object(d, "check_examples", return_value=[]), \
+                mock.patch.object(d, "check_normative_levels", return_value=[]), \
+                mock.patch.object(d, "check_catalog", return_value=[]), \
+                mock.patch.object(d, "standard_markdown_files", return_value=[]), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(d.main(), 1)
+        self.assertIn("ERROR: page: problem", out.getvalue())
+
+    def test_principles_must_be_numbered_in_order(self) -> None:
+        rows, principles = self.good()
+        self.assertIn(f"{self.PAGE}: principles are not numbered 1 to 2 in order",
+                      self.check(rows, list(reversed(principles))))
+        self.assertEqual(self.check([], []), [f"{self.PAGE}: no numbered principles"])
 
 
 class RepositoryTests(unittest.TestCase):
