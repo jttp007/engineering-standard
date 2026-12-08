@@ -1,0 +1,10 @@
+/vendor/
+/.phpunit.cache/
+/bootstrap/cache/*
+/storage/framework/cache/data/*
+/storage/framework/views/*
+/storage/framework/sessions/*
+/storage/logs/*
+!.gitkeep
+/database/*.sqlite
+.env

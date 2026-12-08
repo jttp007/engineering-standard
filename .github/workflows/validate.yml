@@ -843,3 +843,56 @@ jobs:
           cache-dependency-path: examples/spring-boot/pom.xml
       - name: Compile with warnings as errors and run the tests (contract, Tomcat limits, shutdown, signals)
         run: mvn -B -ntp verify
+
+  aspnet-core-example:
+    name: ASP.NET Core example (.NET 10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/aspnet-core
+    env:
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: examples/aspnet-core/global.json
+      - name: Build (warnings as errors) and run the tests (contract, Kestrel limits, shutdown, signals)
+        run: dotnet test --solution Projects.slnx
+      - name: Vulnerable package check
+        run: |
+          dotnet list Projects.slnx package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then exit 1; fi
+
+  laravel-example:
+    name: Laravel example (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest and newest PHP that Laravel 13 supports.
+        php: ["8.3", "8.5"]
+    defaults:
+      run:
+        working-directory: examples/laravel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@4424c9aab975b57bd706ee5a39c6b4334d6e4f60 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_sqlite, curl
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies
+        run: composer install --no-interaction --no-progress
+      - name: Dependency audit
+        run: composer audit --locked
+      - name: PHPUnit (contract, outbound client, defaults, processes behind php -S)
+        run: php vendor/bin/phpunit
