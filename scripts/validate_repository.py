@@ -1015,7 +1015,7 @@ def check_structure() -> list[str]:
     for relative in REQUIRED_TECH:
         if not (tech_root / relative).is_file():
             errors.append(f"missing requested technology page: 14-technology-standards/{relative}")
-    for script in ("validate_repository.py", "check_links.py", "validate_structure.py"):
+    for script in ("validate_repository.py", "check_links.py", "validate_structure.py", "doc_report.py"):
         if not (ROOT / "scripts" / script).is_file():
             errors.append(f"missing validation script: scripts/{script}")
     return errors

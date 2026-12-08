@@ -37,6 +37,8 @@ jobs:
         run: python scripts/validate_structure.py
       - name: Check internal links
         run: python scripts/check_links.py
+      - name: Documentation measures and example README check
+        run: python scripts/doc_report.py
 
   secure-fastapi:
     name: FastAPI reference example
