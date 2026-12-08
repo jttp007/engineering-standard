@@ -52,6 +52,19 @@ public sealed class CapturedLogs : ILoggerProvider
         throw new TimeoutException($"no log entry containing '{text}'");
     }
 
+    /// <summary>Waits for one entry that matches; the log may be shared with other tests.</summary>
+    public async Task<LogEntry> WaitForAsync(Func<LogEntry, bool> match, TimeSpan? timeout = null)
+    {
+        var deadline = DateTime.UtcNow + (timeout ?? TimeSpan.FromSeconds(5));
+        while (DateTime.UtcNow < deadline)
+        {
+            var found = Entries.Where(match).ToList();
+            if (found.Count > 0) return Assert.Single(found);
+            await Task.Delay(20);
+        }
+        throw new TimeoutException("no matching log entry");
+    }
+
     private sealed class Logger(CapturedLogs owner, string category) : ILogger
     {
         private static readonly AsyncLocal<string?> RequestId = new();

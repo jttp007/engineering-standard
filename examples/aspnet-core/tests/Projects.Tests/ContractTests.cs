@@ -443,16 +443,19 @@ public sealed class ContractTests(ContractFixture fixture) : IClassFixture<Contr
         using (var socket = new TcpClient())
         {
             await socket.ConnectAsync("127.0.0.1", fixture.Running.Port, TestContext.Current.CancellationToken);
-            await socket.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"GET /projects/{id}/budget?currency=EUR HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {Tokens.A}\r\n\r\n"), TestContext.Current.CancellationToken);
+            await socket.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"GET /projects/{id}/budget?currency=EUR HTTP/1.1\r\nHost: x\r\nAuthorization: Bearer {Tokens.A}\r\nX-Request-Id: disconnect-1\r\n\r\n"), TestContext.Current.CancellationToken);
             await entered.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
         }
         // Well before the 300 ms deadline: the client's disconnect cancelled it.
         var started = TimeProvider.System.GetTimestamp();
         await cancelled.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
         Assert.True(TimeProvider.System.GetElapsedTime(started) < TimeSpan.FromMilliseconds(250));
-        await Task.Delay(300, TestContext.Current.CancellationToken);
-        Assert.DoesNotContain(Logs.Entries, e => e.Level >= LogLevel.Warning && e.Message.Contains("upstream", StringComparison.Ordinal));
-        Assert.DoesNotContain(Logs.Entries, e => e.Level >= LogLevel.Error);
+        // The fixture's log is shared with other tests (some log upstream
+        // warnings on purpose), so look only at this request's entries.
+        var line = await Logs.WaitForAsync(e => e.RequestId == "disconnect-1" && e.Category == "Projects.Access");
+        Assert.StartsWith("request GET /projects/{id}/budget ", line.Message, StringComparison.Ordinal);
+        Assert.EndsWith(" True", line.Message, StringComparison.Ordinal); // Aborted
+        Assert.DoesNotContain(Logs.Entries, e => e.RequestId == "disconnect-1" && e.Level >= LogLevel.Warning);
     }
 
     [Fact]
@@ -493,8 +496,8 @@ public sealed class ContractTests(ContractFixture fixture) : IClassFixture<Contr
     {
         var id = await api.CreateAsync(Tokens.A, "Apollo", 100);
         await api.GetAsync($"/projects/{id}/budget?currency=EUR&api_key=SECRET", "token", Tokens.A, "X-Request-Id", "access-log-check");
-        var line = (await Logs.WaitForAsync("/projects/{id}/budget")).Single(e => e.RequestId == "access-log-check");
-        Assert.Equal("Projects.Access", line.Category);
+        var line = await Logs.WaitForAsync(e => e.RequestId == "access-log-check" && e.Category == "Projects.Access");
+        Assert.StartsWith("request GET /projects/{id}/budget 422 ", line.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(id, line.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("SECRET", line.Message, StringComparison.Ordinal);
         Assert.DoesNotContain(Logs.Entries, e => e.Message.Contains("SECRET", StringComparison.Ordinal));
