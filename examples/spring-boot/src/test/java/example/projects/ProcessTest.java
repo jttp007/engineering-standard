@@ -38,13 +38,13 @@ class ProcessTest {
         }
     }
 
-    /** Starts the application and returns its port, or -1 if it exited first. */
     /** Everything the process wrote, once it has exited and its output is read. */
     private String output() throws Exception {
         outputClosed.get(10, TimeUnit.SECONDS);
         return String.join("\n", lines);
     }
 
+    /** Starts the application and returns its port, or -1 if it exited first. */
     private int start(Map<String, String> env) throws Exception {
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         var builder = new ProcessBuilder(java, "-cp", System.getProperty("java.class.path"),
