@@ -2,142 +2,157 @@
 id: technology.frontend.svelte
 status: draft
 owner: Frontend Standards Maintainer
-last_reviewed: 2026-12-07
-next_review: 2027-06-07
+last_reviewed: 2026-12-08
+next_review: 2027-06-08
 ---
 # Svelte and SvelteKit
 
 ## Version context
 
-- On 2026-12-07 the latest stable `svelte` is **5.60.2** (npm `latest`, published 2026-12-04) and the latest stable `@sveltejs/kit` is **3.5.0** (published 2026-12-04; requires Node.js 22.17 or newer). SvelteKit 2.x remains published on the `version-2` tag (2.70.4). Check the SvelteKit migration guide before moving from 2 to 3.
-- Svelte 5 uses **runes** (`$state`, `$derived`, `$effect`, `$props`, `$bindable`) and snippets. Svelte 4 patterns (`export let`, `$:`, stores for local state) are legacy; new code should use runes.
-- Svelte has no published long-term-support schedule that this page verified; plan on staying within the latest major and review releases at least every 6 months.
-- This repository does not yet include a Svelte application. Cross-framework patterns (progressive enhancement, forms, CSP, redirect guard, accessibility checks) are proven in [frontend examples](../../examples/frontend-a11y/README.md).
+Checked 2026-12-08:
 
-## Recommended architecture
+- **Releases.** The latest stable `svelte` is **5.60.2** (published 2026-12-04) and `@sveltejs/kit` is **3.5.1** (published 2026-12-07). SvelteKit 3.0.0 shipped on 1 October 2026; 2.x is still published on the `version-2` tag (2.70.4). No long-term-support schedule was found for either project: stay on the latest major and upgrade within weeks of a release.
+- **SvelteKit 3 needs** Node.js 22.17, Svelte 5.57.1, Vite 8.0.12, `@sveltejs/vite-plugin-svelte` 7, and TypeScript 6 or 7.1 (it refuses 7.0). `svelte-check` 4.7.9 accepts TypeScript 5 or 6 only, so the example pins TypeScript 6.0.3.
+- **SvelteKit 3 changes that matter here** (from the [migration guide](https://svelte.dev/docs/kit/migrating-to-sveltekit-3)): `svelte.config.js` is gone and its options go to the `sveltekit()` Vite plugin; `csrf.checkOrigin` is removed, so the origin check is always on and `csrf.trustedOrigins` lists exceptions; cookies without a `path` default to `/`; `$lib` becomes a `#lib` subpath import with file extensions; any `server` directory or filename segment is server-only; `$app/stores` is removed in favour of `$app/state`; enhanced form actions answer with the status passed to `fail()`; `handleError` receives every error and can set the status.
+- **Advisories in 2026.** CVE-2026-114060 (medium, fixed in 3.0.0): an open redirect through enhanced form submissions on routes that accept paths starting with `//`. CVE-2026-128118 (high, fixed in 3.1.1): server-only imports reached through `src/params.js` could put server secrets in the client bundle. Patch within the SLA in [vulnerability management](../../06-security/vulnerability-management.md).
+- Svelte 5 uses **runes** (`$state`, `$derived`, `$effect`, `$props`, `$props.id()`) and snippets; Svelte 4 patterns (`export let`, `$:`) are legacy.
+- The tested example is [`examples/sveltekit`](../../examples/sveltekit/README.md): SvelteKit 3.5.1 with `adapter-node`, 102 test cases against the built server.
 
-- Use SvelteKit for applications: file-based routing, server `load` functions, form actions, hooks, and adapters for deployment targets. Use plain Svelte with [Vite](vite.md) only for embedded widgets. SvelteKit is built on Vite, so the Vite environment-variable, dev-server, and build-output rules apply to it.
-- Server-first data: load data in `+page.server.ts` (or `+layout.server.ts`) for anything that needs secrets or authorization; use universal `load` only for public data.
-- Use **form actions** with `use:enhance` for mutations so forms work without JavaScript and enhance progressively; follow [forms and UI states](../../03-frontend/forms-and-ui-states.md).
-- Keep component state local with runes; share state through context or small `.svelte.ts` modules (avoid module-level state on the server, which is shared across requests and can leak user data).
-- Choose per-route rendering (prerender, SSR, or client only) deliberately and record it ([rendering and performance](../../03-frontend/rendering-and-performance.md)).
-- Handle errors with `+error.svelte` and the `handleError` hook; add loading, empty, and error states to each data view.
+## Recommended architecture and structure
 
-## Project structure
+- Use SvelteKit for applications. Use plain Svelte with [Vite](vite.md) only for embedded widgets.
+- Load anything that needs a session in server `load` functions (`+page.server.ts`), mutate through form actions, and expose JSON through `+server.ts` endpoints. Treat all three as public HTTP endpoints.
+- **Authorization lives in a data layer**, not in a layout. Layout and page `load` functions run in parallel, so a redirect from the layout does not stop the page's `load` from running, and layout data is not re-checked on every navigation. In the example every data-layer function reads the session itself through `getRequestEvent()`, and pages turn a missing session into a redirect while endpoints answer 401.
+- Keep data in `src/lib/server/` (server-only by rule) and framework-free logic (validation, redirect checks, formatting) in `src/lib/`.
+- Module-level state on the server is shared by every request and every user. Keep only process-wide data there, never "the current user"; put per-request data in `event.locals`.
 
 ```text
 src/
-  routes/            +page.svelte, +page.server.ts, +layout.svelte, +error.svelte
-  lib/               components, utilities, server-only code (lib/server)
-  hooks.server.ts    security headers, auth, error handling
-svelte.config.js     adapter, csp, alias
+  hooks.server.ts       init (configuration check), handle (session lookup, headers), handleError
+  lib/                  framework-free modules, imported as #lib/....ts
+  lib/server/           sessions, data layer (server-only)
+  routes/               +page.server.ts (load, actions), +page.svelte, +server.ts, +error.svelte
+vite.config.ts          sveltekit({ adapter, csp, csrf, compilerOptions })
 ```
 
-Place server-only code under `src/lib/server`; SvelteKit refuses to bundle it into client code.
+## Conventions and dependencies
 
-## Coding conventions
-
-- Use TypeScript, `svelte-check`, and `eslint-plugin-svelte` (which includes accessibility checks) in CI; Svelte's compiler also emits accessibility warnings: treat them as errors.
-- Prefer `$derived` for computed values and avoid `$effect` for state synchronization; use `$effect` only for external side effects with cleanup.
-- Use keyed `{#each items as item (item.id)}` blocks with stable IDs.
-- Use semantic elements, labels, and `aria-*` attributes as in [accessibility](../../03-frontend/accessibility-and-semantic-html.md); manage focus after navigation (SvelteKit resets focus to the body or `autofocus` element after navigation; verify it matches your needs).
-- Return validation errors from actions with `fail(400, {...})` and render them in an error summary.
-
-## Dependency management
-
-- Commit the lockfile; use `npm ci`; pin exact versions for `svelte`, `@sveltejs/kit`, `@sveltejs/vite-plugin-svelte`, `vite`, and the adapter, and upgrade them together.
-- Verify third-party Svelte libraries support Svelte 5 runes before adopting; prefer small libraries and platform features.
+- Pin `svelte`, `@sveltejs/kit`, the adapter, `vite`, `@sveltejs/vite-plugin-svelte`, `svelte-check`, and TypeScript exactly; commit the lockfile; run `svelte-check --fail-on-warnings` in CI so accessibility warnings fail the build.
+- In SvelteKit 3, `tsconfig.json` extends `$app/tsconfig` and must keep `$app/types` in `types` if it sets `types` at all; the build warns otherwise.
+- Use `use:enhance` on every form so it works without JavaScript and is enhanced with it. Pass `update({ reset: false })` when a failed submission should keep what the user typed, and move focus to the error after `await tick()`.
+- **Use `defaultValue`, not `value`, on inputs that echo a failed submission.** With `value={form?.name ?? ""}`, hydration overwrites whatever the user typed before the JavaScript loaded. The example's first browser test runs failed intermittently because the typed username was cleared that way; a test now holds the scripts back, types, and checks that the text survives.
+- Use `$props.id()` for label and `aria-describedby` IDs.
+- Return `fail(status, data)` with only the fields the page needs; in SvelteKit 3 the status reaches the browser for enhanced submissions too (the example's test sees 422).
 
 ## Security requirements
 
-- Svelte escapes text interpolation and attributes. `{@html ...}` renders raw HTML: forbid it unless sanitized (DOMPurify with an allow-list) and reviewed.
-- Configure SvelteKit's built-in CSRF origin check for form submissions (on by default; do not disable it without a replacement control) and set a CSP via `kit.csp` with nonce or hash mode so inline hydration scripts are allowed without `'unsafe-inline'`.
-- Do not store per-user data in module-level variables on the server; use `event.locals` populated in `hooks.server.ts`.
-- Only variables from `$env/static/public` or `$env/dynamic/public` (prefix `PUBLIC_`) reach the browser; keep secrets in `$env/*/private`, which cannot be imported by client code.
-- Authorize in `load` functions and actions *and* in a hook for broad rules; remember layouts' `load` functions do not protect child endpoints, and `+server.ts` endpoints need their own checks.
-- Validate all inputs with a schema; validate redirect targets and URLs as in [frontend security](../../03-frontend/frontend-security.md).
+- **CSP.** Configure `csp` in the `sveltekit()` plugin with `mode: "auto"`: SvelteKit adds a per-response nonce (or hashes for prerendered pages) to the scripts and styles it generates. Two places break a `style-src` without `'unsafe-inline'`: the default `app.html` wraps the body in `<div style="display: contents">` (move it to a class), and SvelteKit's route announcer hides itself with a style attribute. Allow that one attribute with `'unsafe-hashes'` and its hash; without it the announcer is not hidden and each page title appears on screen after navigation. The example's tests check both.
+- **CSRF.** SvelteKit refuses cross-origin `POST`, `PUT`, `PATCH`, and `DELETE` requests with form content types (`application/x-www-form-urlencoded`, `multipart/form-data`, `text/plain`) with a plain-text 403, before hooks run, so that response carries none of the headers set in `handle`. It does not check JSON requests: a cookie-authenticated `+server.ts` endpoint compares `Origin` with `url.origin` itself. Keep `trustedOrigins` empty unless a named third party must post forms.
+- **Origin.** `adapter-node` takes the public URL from `ORIGIN` (or the protocol and host headers you name); SvelteKit's CSRF check and `url.origin` depend on it. Check it in the `init` hook: `adapter-node` awaits `init` before listening, so a throw ends the process with status 1.
+- **Cookies.** `cookies.set` defaults to `httpOnly`, `sameSite: "lax"`, and `secure` except on `http://localhost`. For a `__Host-` cookie set `secure: true` explicitly, and delete it with the same options: `cookies.delete(name, { path: "/" })` on localhost omits `Secure`, the browser ignores it, and sign-out leaves the cookie (the example's mutation test shows this).
+- **Data sent to the page.** Everything a `load` function returns is serialized into the page or the `__data.json` used for client-side navigation; return only display fields. The example's test reads `__data.json` directly to check the same rules apply there.
+- **Errors.** `handleError` receives every error in SvelteKit 3. Log unknown errors with a reference and return only a generic message and the reference.
+- **Caching.** SvelteKit sets no `Cache-Control` on rendered pages. Pages that read the session need `private, no-store`; the example sets it in `handle` unless a route set its own.
+- Never use `{@html}` with untrusted content without a sanitizer; keep secrets in server-only modules and private environment variables.
 
 ## Testing strategy
 
-- Component tests with Vitest and `@testing-library/svelte` (browser mode or jsdom), querying by role and label; add `axe-core` checks.
-- End-to-end tests with Playwright against a production build (`vite build` then `vite preview`), including no-JavaScript form submission, keyboard flows, headers, and authorization of each route and endpoint.
-- Unit-test `load` functions, actions, and hooks with mocked `event` objects; test cancellation and error states.
+- Unit-test framework-free modules with `node --test`.
+- Run Playwright against the built server (`vite build`, then `node build`), not `vite dev`: CSRF checks apply only in production builds.
+- Test each action and endpoint without JavaScript as well as enhanced, the data endpoint (`__data.json`) without a session and for another user's record, cross-origin form posts, cookie attributes and deletion, headers on pages, endpoints, and errors, and focus after a failed submission.
+- Hold back the application's scripts with `page.route` to test what happens to input typed before hydration.
+- Start the built server as a child process with bad configuration and expect a non-zero exit.
 
 ## Performance considerations
 
-- Svelte compiles to small, targeted DOM updates with no virtual DOM; the main cost is usually data loading and third-party code.
-- Use SvelteKit preloading (`data-sveltekit-preload-data`) sensibly, prerender what is static, stream non-essential data from `load` with promises, and lazy-load heavy components with dynamic `import()`.
-- Use responsive images (`@sveltejs/enhanced-img` or equivalent) with dimensions; self-host fonts; follow [rendering and performance](../../03-frontend/rendering-and-performance.md).
+- Server `load` for data, streaming promises for slow parts, and `data-sveltekit-preload-data="hover"` for likely navigations.
+- `adapter-node` serves `/_app/immutable/` with `public,max-age=31536000,immutable` (checked by the example); in SvelteKit 3 it serves only files known at build time.
+- `version.pollInterval` now defaults to one hour; set it to suit your release cadence.
 
 ## Deployment standards
 
-- Choose the adapter for the target (`adapter-node` for containers, static adapter for prerendered sites, or a platform adapter) and test the production output, not just the dev server.
-- Serve hashed assets with immutable caching; configure security headers in `hooks.server.ts` or at the edge. With `adapter-node`, set the `ORIGIN` and trusted proxy headers correctly so CSRF and URL handling work behind a proxy.
-- Gate deploys on `svelte-check`, lint, tests, bundle budgets, and `npm audit`; retain rollback builds.
+- Build once, run `node build` as a non-root user with `ORIGIN`, `PORT`, and, behind a proxy, `PROTOCOL_HEADER`, `HOST_HEADER` and `ADDRESS_HEADER` with `XFF_DEPTH`; set `BODY_SIZE_LIMIT` deliberately.
+- With more than one instance: shared session and rate-limit stores.
+- Health checks on an endpoint that reads no session.
+
+## Frontend standards mapping
+
+Apply [frontend security](../../03-frontend/frontend-security.md), [forms and UI states](../../03-frontend/forms-and-ui-states.md), [accessibility and semantic HTML](../../03-frontend/accessibility-and-semantic-html.md), and [rendering and performance](../../03-frontend/rendering-and-performance.md).
 
 ## Common anti-patterns
 
-- `{@html}` with user data; disabling CSRF checks to make a form work.
-- Module-level mutable state on the server shared across requests.
-- Using `$effect` to copy and synchronize state instead of `$derived`.
-- Fetching private data in a universal `load` (it runs in the browser too).
-- Relying on layout `load` for authorization of child routes or endpoints.
-- Missing keys in `{#each}`; silencing accessibility warnings.
-- Mixing Svelte 4 and Svelte 5 idioms in the same component.
+- Authorization only in `+layout.server.ts` or in `handle`.
+- `value=` on inputs in server-rendered forms that users can type into before hydration.
+- Inline `style` attributes with a strict CSP; dropping the announcer's hash.
+- `cookies.delete(name)` for a cookie set with explicit `secure: true`.
+- JSON endpoints that trust cookies without checking `Origin`; `trustedOrigins: ["*"]`.
+- Returning whole records from `load`; per-user data in module scope.
+- `{@html}` with unsanitized input; testing only against `vite dev`.
 
 ## Production readiness checklist
 
-- [ ] Svelte and SvelteKit versions pinned and upgraded together; Node.js version meets the SvelteKit requirement.
-- [ ] `svelte-check`, lint, and accessibility warnings are errors in CI.
-- [ ] No unreviewed `{@html}`; CSP via `kit.csp`; CSRF origin check enabled; secrets only in private env modules.
-- [ ] Forms work without JavaScript and are enhanced; loading, empty, and error states covered.
-- [ ] Every route, action, and `+server.ts` endpoint authorizes on the server.
-- [ ] Production build tested end to end in multiple browsers; budgets enforced.
+- [ ] SvelteKit 3.1.1 or later, Svelte, adapter and Vite pinned; `npm audit` clean; `svelte-check --fail-on-warnings` in CI.
+- [ ] Every `load`, action and endpoint goes through a data layer that checks the session; other users' records answer 404.
+- [ ] CSP in `mode: "auto"` without `'unsafe-inline'`, the announcer hash, and no inline styles in `app.html`; security headers from `handle`.
+- [ ] `ORIGIN` checked in `init`; `trustedOrigins` empty or justified; `Origin` checked in JSON endpoints.
+- [ ] `__Host-` cookies with `secure: true`, deleted with the same options; server-side session revocation.
+- [ ] Forms work without JavaScript, keep input across hydration, and move focus to errors.
+- [ ] Rendered pages `private, no-store`; immutable assets cached.
+- [ ] Playwright and axe pass against `node build`.
 
 ## Implementation examples
 
-```ts
-// +page.server.ts
-import { fail, redirect } from "@sveltejs/kit";
-import type { Actions } from "./$types";
+From [`examples/sveltekit`](../../examples/sveltekit/README.md). The plugin configuration:
 
+```ts
+sveltekit({
+  adapter: adapter(),
+  csp: {
+    mode: "auto",
+    directives: {
+      "default-src": ["self"],
+      "script-src": ["self"],
+      "style-src": ["self", "unsafe-hashes", "sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo="],
+      "object-src": ["none"],
+      "base-uri": ["self"],
+      "form-action": ["self"],
+      "frame-ancestors": ["none"],
+    },
+  },
+  csrf: { trustedOrigins: [] },
+});
+```
+
+A form action that checks the session through the data layer and answers with the right status:
+
+```ts
 export const actions: Actions = {
-  default: async ({ request, locals }) => {
-    if (!locals.user) redirect(303, "/login");
-    const data = await request.formData();
-    const email = String(data.get("email") ?? "").trim();
-    if (!/^\S+@\S+\.\S+$/.test(email)) return fail(400, { email, errors: { email: "Enter an email like name@example.com." } });
-    // persist, then redirect (post/redirect/get)
-    redirect(303, "/welcome");
+  default: async ({ request }) => {
+    const form = await request.formData();
+    const values = { name: text(form.get("name"), 200), budget: text(form.get("budget"), 40) };
+    const parsed = parseProject(formFields(form));
+    return orSignIn("/projects", () => {
+      if (!parsed.ok) {
+        listProjects(); // check the session before answering with validation errors
+        return fail(422, { errors: parsed.errors, values, message: "" });
+      }
+      const { id } = createProject(parsed.data); // reads the session itself
+      redirect(303, `/projects/${id}`);
+    });
   },
 };
 ```
 
-```svelte
-<script lang="ts">
-  import { enhance } from "$app/forms";
-  let { form } = $props();
-</script>
-<form method="POST" use:enhance>
-  <label for="email">Email address</label>
-  <input id="email" name="email" type="email" autocomplete="email" value={form?.email ?? ""}
-         aria-invalid={form?.errors?.email ? "true" : undefined} aria-describedby={form?.errors?.email ? "email-err" : undefined}>
-  {#if form?.errors?.email}<p id="email-err">{form.errors.email}</p>{/if}
-  <button>Continue</button>
-</form>
-```
-
-These snippets use the same server-validated, progressively enhanced form pattern that is tested with a plain Node server in the [frontend examples](../../examples/frontend-a11y/README.md); they have not been executed in a Svelte test run in this repository. Check SvelteKit 3 API details against the current documentation before use.
-
 ## References
 
-- [Svelte documentation](https://svelte.dev/docs/svelte/overview); checked 2026-12-07.
-- [SvelteKit documentation](https://svelte.dev/docs/kit/introduction).
-- [SvelteKit: Form actions](https://svelte.dev/docs/kit/form-actions) and [Configuration (csp, csrf)](https://svelte.dev/docs/kit/configuration).
-- [Svelte: Testing](https://svelte.dev/docs/svelte/testing).
-- [Svelte: Accessibility warnings](https://svelte.dev/docs/svelte/compiler-warnings).
-- npm registry data for `svelte` (latest 5.60.2) and `@sveltejs/kit` (latest 3.5.0), read 2026-12-07.
+- [Svelte documentation](https://svelte.dev/docs/svelte/overview) (checked 2026-12-08)
+- [SvelteKit documentation](https://svelte.dev/docs/kit/introduction)
+- [Migrating to SvelteKit 3](https://svelte.dev/docs/kit/migrating-to-sveltekit-3)
+- [SvelteKit: Form actions](https://svelte.dev/docs/kit/form-actions)
+- [CVE-2026-114060](https://advisories.gitlab.com/npm/@sveltejs/kit/CVE-2026-114060/) and [CVE-2026-128118](https://advisories.gitlab.com/npm/@sveltejs/kit/CVE-2026-128118/)
+- npm registry data for `svelte` (5.60.2) and `@sveltejs/kit` (3.5.1), read 2026-12-08
+- [SvelteKit example](../../examples/sveltekit/README.md)
 
 ## Last reviewed
 
-2026-12-07
+2026-12-08. Versions checked on that date; the example ran with SvelteKit 3.5.1, Svelte 5.60.2, `adapter-node` 6.0.7 and Node.js 22.23.5. Review again with each SvelteKit minor release that changes security behaviour.

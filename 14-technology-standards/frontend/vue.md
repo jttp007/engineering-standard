@@ -2,132 +2,143 @@
 id: technology.frontend.vue
 status: draft
 owner: Frontend Standards Maintainer
-last_reviewed: 2026-12-07
-next_review: 2027-06-07
+last_reviewed: 2026-12-08
+next_review: 2027-06-08
 ---
 # Vue
 
 ## Version context
 
-- On 2026-12-07 the latest stable `vue` is **3.5.47** (npm `latest`, published 2026-12-03). A 3.6 line is in release-candidate status (`rc`, 3.6.0-rc.18) and adds the opt-in Vapor rendering mode; do not adopt release candidates in production without a recorded decision.
-- Vue 2 reached end of life on 2023-12-31; migrate remaining Vue 2 applications.
-- Use the Composition API with `<script setup>` and TypeScript for new code. The Options API remains supported for existing code.
-- Typical stack: [Vite](vite.md) for builds (Vue's official tooling), Vue Router, Pinia for shared state, Vitest and Vue Test Utils for tests, Nuxt when server rendering or file-based routing is wanted. Check each tool's support for your Vue version and Node.js version.
-- This repository does not yet include a Vue application. The cross-framework patterns (forms, security headers, CSP, redirect guard, accessibility checks) are proven in [frontend examples](../../examples/frontend-a11y/README.md) with React and plain HTML.
+Checked 2026-12-08:
 
-## Recommended architecture
+- **Releases.** The latest stable `vue` is **3.5.47** (published 2026-12-03). Vue 3.6 is a release candidate (`rc`, 3.6.0-rc.18) with the opt-in Vapor rendering mode; do not adopt it in production without a recorded decision. Vue 2 reached end of life on 31 December 2023.
+- **Router.** `vue-router` **5.6.1** is the latest; 5.0.0 (29 January 2026) merged file-based routing from `unplugin-vue-router` into the router without breaking the 4.x API, per the [v4 to v5 migration guide](https://router.vuejs.org/guide/migration/v4-to-v5). 4.x stays on the `v4-latest` tag (4.6.5).
+- **Tooling.** [Vite](vite.md) 8 with `@vitejs/plugin-vue` 6.1.1, Vitest 5 and Vue Test Utils 2.6.0 for tests, `vue-tsc` 3.4.1 for type checks. `vue-tsc` 3.4.1 does not run with TypeScript 7.0.2 (it cannot resolve `typescript/lib/tsc`, which TypeScript 7 does not export); the example pins TypeScript 6.0.3. Use Nuxt when you need server rendering.
+- Use the Composition API with `<script setup lang="ts">` for new code.
+- The tested example is [`examples/vue`](../../examples/vue/README.md): a single-page app on Vue 3.5.47 and Vue Router 5.6.1 with component, build-output and browser tests.
 
-- Single-file components, small and focused; extract reusable logic into composables (`useXxx`) that return refs and functions, with clear inputs and cleanup.
-- Organize by feature with a shared design-system layer ([component architecture](../../03-frontend/component-architecture-and-design-systems.md)).
-- Keep server data in a cache layer (Nuxt `useAsyncData`/`useFetch`, TanStack Vue Query, or Pinia Colada) and keep Pinia for genuinely shared client state; follow [state management](../../03-frontend/state-management-and-data-fetching.md).
-- Use props down, events up (`defineEmits`), and `v-model` via `defineModel`; avoid mutating props and avoid deep `provide`/`inject` for general state.
-- Model async views with loading, empty, error, and success states; use `<Suspense>` only after understanding its status in your version.
+## Recommended architecture and structure
 
-## Project structure
+- Single-file components that stay small; logic shared between components goes into composables (`useXxx`) that return refs and functions and clean up after themselves (`onScopeDispose`).
+- Put every call to the server in one API module that applies a deadline, accepts an `AbortSignal`, parses responses with a schema, and turns failures into a small set of error kinds the UI can show. Inject it with `provide`/`inject` so component tests can pass a fake.
+- Give data views explicit states (loading, error with retry, empty, success) and cancel the request in flight when the user reloads or leaves; ignore answers that arrive late.
+- Route guards, hidden links and disabled buttons are conveniences. Everything in the bundle runs on the user's machine, so the API checks every request itself.
+- Pinia for state shared across routes; local state first, as in [state management](../../03-frontend/state-management-and-data-fetching.md).
 
 ```text
 src/
-  main.ts, App.vue
-  router/            route definitions with lazy imports
-  features/<name>/   components, composables, api, tests
-  components/        design-system primitives
-  stores/            Pinia stores (shared state only)
-  lib/               framework-free utilities
+  api.ts               the only module that calls the server
+  composables/         useAsync and friends
+  components/          ProjectForm.vue, SafeHtml.vue (the only v-html)
+  pages/               one component per route
+  router.ts, App.vue   routes, titles, focus after navigation
 ```
 
-## Coding conventions
+## Conventions and dependencies
 
-- Enable `eslint-plugin-vue` with the recommended (or strongly recommended) preset, `vue-tsc` for type checking, and TypeScript strict mode.
-- Use `ref` for values and `reactive` carefully; do not destructure reactive objects without `toRefs`. Use `computed` for derived state and `watch` only for side effects, with cleanup.
-- Always use `:key` with `v-for` using stable IDs; never combine `v-if` and `v-for` on one element.
-- Use semantic elements and labels; use `useId()` (Vue 3.5) to link labels and descriptions; follow [accessibility](../../03-frontend/accessibility-and-semantic-html.md) and [forms](../../03-frontend/forms-and-ui-states.md), including error summaries and focus management after route changes (announce route changes and move focus to the main heading).
-- Name multi-word components to avoid clashing with HTML elements.
-
-## Dependency management
-
-- Commit the lockfile; install with `npm ci`; pin exact versions for `vue`, `vue-router`, `pinia`, and the build tool, and keep the `vue` and compiler versions aligned.
-- Prefer a small set of maintained libraries with Vue 3 support; review size with a bundle analyzer.
+- Pin `vue`, `vue-router`, the Vite plugin, `vue-tsc` and TypeScript; commit the lockfile; run `vue-tsc --noEmit` in CI.
+- When `npm audit` flags a development-only transitive dependency, prefer an `overrides` entry to a patched release that the parent only uses in code you do not run, and record why. On 2026-12-08 Vue Test Utils 2.6.0 pulled in `glob` and `minimatch` releases with moderate advisories through `js-beautify`; the example overrides `glob` and `editorconfig` and says when to remove the override.
+- Use `useId()` for label, error and summary IDs. Use `v-model` with a single `reactive` object per form, validate with the same schema the server uses for fast feedback, and treat the server's answer as final.
+- Guard submit handlers against a second submission while one is in flight and disable the button; show server field errors in the same summary as local ones and move focus to it.
+- Single-page navigation is silent for screen readers: set `document.title` in `router.afterEach` and move focus to `<main>` after each client-side navigation, but not on the first load.
 
 ## Security requirements
 
-- Mustache interpolation and `:attr` bindings are escaped. `v-html` renders raw HTML: forbid it unless the content is sanitized (DOMPurify with an allow-list) and reviewed.
-- Never compile user-provided templates at runtime (equivalent to executing arbitrary code). Do not use `eval`-like APIs.
-- Validate URLs used in `:href`/`:src` and redirects, as in [frontend security](../../03-frontend/frontend-security.md). Vue does not sanitize `javascript:` URLs bound to `href`.
-- Only `VITE_`-prefixed env variables reach the browser: never put secrets there.
-- Set a CSP without `'unsafe-inline'` for scripts; use the CSP-compatible runtime build when templates are precompiled, and avoid the runtime compiler build in production.
-- Nuxt server routes and middleware are public endpoints: validate input, authorize on the server, and keep Nuxt patched.
+- **`v-html`.** Vue escapes text interpolation, but `v-html` inserts markup as is. Allow it in one component that sanitizes with DOMPurify and an allow-list of tags, attributes and URL schemes. The example's tests show `onerror`, `javascript:` and `data:` URLs, `style`, `iframe`, `svg` and `form` removed. With the CSP switched off the injected handlers still do not run, so the sanitizer, not the CSP, is what protects the page. With a strict CSP, Chrome still reports an inline event handler violation while DOMPurify parses such markup, although nothing runs; expect these reports in CSP monitoring.
+- **Bundle contents.** Only `VITE_`-prefixed variables reach the bundle, and everything in them is public. The example's build test sets an unprefixed secret and checks it is absent; widening `envPrefix` would ship it.
+- **CSP.** Use the runtime-only build (the default with `@vitejs/plugin-vue`): templates are compiled at build time, so the bundle has no `new Function` and needs no `'unsafe-eval'`. The full build (`vue/dist/vue.esm-bundler.js`) carries the template compiler. Vite's `index.html` has no inline script, so `script-src 'self'` and `style-src 'self'` work; the example serves that policy from `vite preview` and its browser tests see no violations in normal use.
+- **API calls.** `credentials: "same-origin"`, a deadline on every request, path segments encoded with `encodeURIComponent`, and responses checked against a schema before use.
+- **Source maps** stay out of the public build (`build.sourcemap: false`); upload them to the error tracker.
+- Validate URLs placed in `href`, `src` or `:to` from user data; avoid `javascript:` URLs.
 
 ## Testing strategy
 
-- Vitest with Vue Test Utils and Testing Library for Vue, querying by role and label. Add `axe-core` checks to component tests.
-- Playwright with `@axe-core/playwright` in Chromium, Firefox, and WebKit for keyboard, focus, reflow, and contrast.
-- Test composables in isolation, Pinia stores with `createTestingPinia`, and router guards with a real router instance.
-- Cover loading, error, empty, and success states, cancellation, and out-of-order responses.
+- Vitest with jsdom and Vue Test Utils: mount components with `attachTo: document.body` to check focus; provide a fake API; use `effectScope` to test composables, including cancellation and late answers.
+- `node --test` for the build output: environment variables, source maps, hashed names, no inline code, no `new Function`.
+- Playwright against `vite build` and `vite preview` with the production CSP, answering `/api` requests with `page.route`: loading, error and retry, empty, cancellation on leaving (`net::ERR_ABORTED`), keyboard use, focus after navigation, sanitizer behaviour, deep links, and axe with WCAG 2.2 AA tags.
 
 ## Performance considerations
 
-- Lazy-load routes (`() => import(...)`) and heavy components (`defineAsyncComponent`); use `v-once`/`v-memo` only after profiling.
-- Prefer `shallowRef` for large immutable data; avoid making huge objects deeply reactive; virtualize long lists.
-- Keep render functions cheap; avoid watchers that trigger cascades.
-- Follow the budgets in [rendering and performance](../../03-frontend/rendering-and-performance.md); use Nuxt rendering modes (static, hybrid, SSR) deliberately and avoid hydration mismatches.
+- Split routes with dynamic `import()` in route definitions once the bundle grows; the example's bundle is about 219 kB before compression, most of it Zod and DOMPurify.
+- `v-memo`, `shallowRef` and `markRaw` only where profiling shows a cost.
+- Serve hashed assets as immutable and `index.html` with revalidation.
 
 ## Deployment standards
 
-- `vite build` produces fingerprinted assets; serve them immutably and serve HTML with revalidation. For SPAs, configure history-mode fallback to `index.html` without hiding 404s for assets or API paths.
-- Set security headers and CSP at the server or CDN. For Nuxt SSR, deploy with a supported Nitro preset and a shared cache for multi-instance setups.
-- Gate deploys on `vue-tsc`, lint, unit and end-to-end tests, bundle budgets, and audit; keep rollback builds.
+- Build once in CI; serve `dist/` from a static host or CDN that sends the CSP and security headers and falls back to `index.html` for client-side routes.
+- Gate deploys on `vue-tsc`, unit, build-output and browser tests, bundle budgets and `npm audit`.
+
+## Frontend standards mapping
+
+Apply [frontend security](../../03-frontend/frontend-security.md), [forms and UI states](../../03-frontend/forms-and-ui-states.md), [accessibility and semantic HTML](../../03-frontend/accessibility-and-semantic-html.md), and [state management and data fetching](../../03-frontend/state-management-and-data-fetching.md).
 
 ## Common anti-patterns
 
-- `v-html` with user data; runtime template compilation of user input.
-- Mutating props; relying on deep watchers for derived state.
-- Index keys on dynamic lists; `v-if` with `v-for` together.
-- Putting all state in a global Pinia store; fetching data in many components without a cache.
-- Losing reactivity by destructuring `reactive` objects.
-- Clickable `div`s, missing labels, no focus management on route change in SPAs.
+- `v-html` with unsanitized input, or in more than one place.
+- Route guards as the only access control.
+- Secrets in `VITE_` variables, or a widened `envPrefix`.
+- The full Vue build in production, which needs `'unsafe-eval'`.
+- `fetch` calls in components without a deadline, cancellation or response check.
+- Data views without loading, error and empty states; no focus or title change after navigation.
 
 ## Production readiness checklist
 
-- [ ] Vue and tooling versions pinned; no Vue 2 or release candidates in production without decision.
-- [ ] Lint, `vue-tsc`, and accessibility checks enforced in CI.
-- [ ] No unreviewed `v-html`; user URLs and redirects validated.
-- [ ] Secrets absent from the bundle; CSP enforced.
-- [ ] Route changes announce and manage focus; states for loading, empty, error covered.
-- [ ] Cross-browser end-to-end and axe checks pass; bundle budgets enforced.
-- [ ] Error reporting and rollback in place.
+- [ ] Vue 3.5 and Vue Router 5 pinned; no release candidates in production without a decision; `npm audit` clean.
+- [ ] `vue-tsc`, component, build-output and browser tests in CI.
+- [ ] One sanitizing component for `v-html`, with tests for hostile markup.
+- [ ] No secrets in the bundle; no source maps in the public output.
+- [ ] Strict CSP from the host; runtime-only build.
+- [ ] Every request has a deadline and is cancelled on leave; responses are schema-checked.
+- [ ] Titles and focus follow navigation; forms focus an error summary; axe passes.
 
 ## Implementation examples
 
-```vue
-<script setup lang="ts">
-import { ref, computed, useId } from "vue";
-const email = ref("");
-const touched = ref(false);
-const id = useId();
-const error = computed(() => (touched.value && !/^\S+@\S+\.\S+$/.test(email.value) ? "Enter an email like name@example.com." : ""));
-</script>
+From [`examples/vue`](../../examples/vue/README.md). The composable that keeps one request in flight:
 
-<template>
-  <label :for="`${id}-email`">Email address</label>
-  <input :id="`${id}-email`" v-model="email" type="email" autocomplete="email"
-         :aria-invalid="error ? 'true' : undefined" :aria-describedby="error ? `${id}-err` : undefined"
-         @blur="touched = true">
-  <p v-if="error" :id="`${id}-err`">{{ error }}</p>
-</template>
+```ts
+export function useAsync<T>(load: (signal: AbortSignal) => Promise<T>) {
+  const state = shallowRef<AsyncState<T>>({ status: "loading" });
+  let controller: AbortController | undefined;
+
+  async function reload() {
+    controller?.abort();
+    const current = new AbortController();
+    controller = current;
+    state.value = { status: "loading" };
+    try {
+      const data = await load(current.signal);
+      if (controller === current) state.value = { status: "success", data };
+    } catch (error) {
+      if (controller !== current || current.signal.aborted) return;
+      state.value = { status: "error", message: error instanceof ApiError ? error.message : "Something went wrong." };
+    }
+  }
+
+  onScopeDispose(() => controller?.abort());
+  void reload();
+  return { state, reload };
+}
 ```
 
-This snippet follows the label, description, and invalid-state pattern tested in the [frontend examples](../../examples/frontend-a11y/README.md) but has not been executed in a Vue test run in this repository.
+The only place markup from outside becomes HTML:
+
+```ts
+const ALLOWED_TAGS = ["p", "br", "strong", "em", "ul", "ol", "li", "a", "code"];
+export function sanitizeHtml(html: string): string {
+  return DOMPurify.sanitize(html, { ALLOWED_TAGS, ALLOWED_ATTR: ["href"], ALLOWED_URI_REGEXP: /^(?:https?:|mailto:|\/)/i });
+}
+```
 
 ## References
 
-- [Vue documentation](https://vuejs.org/guide/introduction.html); checked 2026-12-07.
-- [Vue: Security](https://vuejs.org/guide/best-practices/security.html).
-- [Vue: Accessibility](https://vuejs.org/guide/best-practices/accessibility.html).
-- [Vue: Performance](https://vuejs.org/guide/best-practices/performance.html).
-- [Vue style guide](https://vuejs.org/style-guide/).
-- [Vue 2 end of life](https://v2.vuejs.org/lts/).
-- npm registry data for `vue` (latest 3.5.47; rc 3.6.0-rc.18), read 2026-12-07.
+- [Vue documentation](https://vuejs.org/guide/introduction.html) (checked 2026-12-08)
+- [Vue: Security](https://vuejs.org/guide/best-practices/security.html)
+- [Vue: Accessibility](https://vuejs.org/guide/best-practices/accessibility.html)
+- [Vue Router: migrating from v4 to v5](https://router.vuejs.org/guide/migration/v4-to-v5)
+- [Vue 2 end of life](https://v2.vuejs.org/lts/)
+- npm registry data for `vue` (3.5.47) and `vue-router` (5.6.1), read 2026-12-08
+- [Vue example](../../examples/vue/README.md)
 
 ## Last reviewed
 
-2026-12-07
+2026-12-08. Versions checked on that date; the example ran with Vue 3.5.47, Vue Router 5.6.1, Vite 8.4.2 and Node.js 22.23.5. Review again when Vue 3.6 is released.

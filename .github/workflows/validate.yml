@@ -929,3 +929,61 @@ jobs:
         run: npm run build
       - name: Browser tests against next start (Chrome is preinstalled on ubuntu-latest)
         run: npm run test:e2e
+
+  sveltekit-example:
+    name: SvelteKit example
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/sveltekit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: examples/sveltekit/package-lock.json
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Sync generated types and run svelte-check
+        run: npm run check
+      - name: Unit tests
+        run: npm run test:unit
+      - name: Production build with adapter-node
+        run: npm run build
+      - name: Browser tests against the built server (Chrome is preinstalled on ubuntu-latest)
+        run: npm run test:e2e
+
+  vue-example:
+    name: Vue example
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/vue
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: examples/vue/package-lock.json
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Type check
+        run: npm run typecheck
+      - name: Component and composable tests
+        run: npm run test:unit
+      - name: Validation and build tests
+        run: npm run test:node
+      - name: Browser tests against vite preview (Chrome is preinstalled on ubuntu-latest)
+        run: npm run test:e2e
