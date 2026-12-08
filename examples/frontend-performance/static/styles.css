@@ -1,0 +1,5 @@
+:root { color: #1b1b1b; background: #ffffff; font: 1rem/1.5 system-ui, sans-serif; }
+body { margin: 0 auto; max-width: 60rem; padding: 1rem; }
+img { max-inline-size: 100%; height: auto; }
+.hero { display: block; }
+button { font: inherit; padding: 0.625rem 1.25rem; }

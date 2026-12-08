@@ -1,0 +1,21 @@
+{
+  "name": "engineering-standard-frontend-performance-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "budgets": "node scripts/check-budgets.mjs budgets.json",
+    "test:node": "node --test \"tests/*.test.mjs\"",
+    "test:e2e": "playwright test",
+    "test": "npm run budgets && npm run test:node && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "lighthouse": "13.7.0",
+    "web-vitals": "6.2.3"
+  }
+}

@@ -2,8 +2,8 @@
 id: frontend.rendering-and-performance
 status: draft
 owner: Frontend Standards Maintainer
-last_reviewed: 2026-12-07
-next_review: 2027-06-07
+last_reviewed: 2026-12-08
+next_review: 2027-06-08
 ---
 # Rendering and performance
 
@@ -67,23 +67,24 @@ Set budgets per route type, record them in the repository, and fail CI when they
 | Largest image on a route | sized to its display size; modern format; 200 KB or less typical |
 | Third-party scripts | Each needs an owner, a reason, and a measured cost |
 
-Enforce with a bundle analyzer or size-limit check in CI and Lighthouse CI or equivalent lab checks on key routes. Lab scores vary; compare against a stored baseline and allow a tolerance.
+Enforce with a budget check in CI (a script over the built files, `size-limit`, or the bundler's own limits) and Lighthouse CI or equivalent lab checks on key routes. Measure JavaScript and CSS compressed, as they are transferred, and fail on an unknown route type instead of skipping it. Lab scores vary; assert on audits that pass or fail and on wide margins, or compare against a stored baseline with a tolerance.
 
 ### Images, fonts, and media
 
 - Provide `width` and `height` (or `aspect-ratio`) for every image and video to prevent layout shift.
 - Serve responsive images with `srcset` and `sizes`, in AVIF or WebP with a fallback where needed. Use SVG for icons and logos.
-- Do not lazy-load the LCP image. Give it `fetchpriority="high"` and preload it if it is discovered late. Lazy-load below-the-fold images with `loading="lazy"`.
+- Do not lazy-load the LCP image. Give it `fetchpriority="high"` and preload it if it is discovered late. Lazy-load below-the-fold images with `loading="lazy"`, and test that they are not requested until the user scrolls: an eager image still passes every load-time metric.
 - Self-host fonts, subset them, use `font-display: swap` or `optional`, preload only the one or two critical files, and match fallback metrics (`size-adjust`) to limit shift.
 - Provide `alt` text per [accessibility](accessibility-and-semantic-html.md); decorative images use empty `alt`.
 
 ### JavaScript and CSS
 
 - Split code by route and by rarely used feature (dynamic `import()`). Do not split so finely that waterfalls appear.
-- Avoid long tasks: break up work over 50 ms, move heavy computation to a Web Worker, yield to the main thread between chunks, and debounce input handlers.
+- Avoid long tasks: break up work over 50 ms, move heavy computation to a Web Worker, yield to the main thread between chunks (`scheduler.yield()` where supported, otherwise `setTimeout`), and debounce input handlers.
+- Show feedback for an interaction before doing its work: update the UI, yield so the browser can paint, then work. Yielding after the work keeps INP low but leaves the user without a response until it ends, so test what the user sees, not only the metric.
 - Keep render work cheap: avoid unnecessary re-renders, virtualize long lists, and memoize only where profiling shows a benefit.
 - Remove unused code and polyfills; target the browsers in the [support policy](responsive-design-and-browser-compatibility.md). Prefer platform features over libraries.
-- Inline only critical CSS where measured to help; otherwise serve one cacheable stylesheet. Avoid blocking third-party CSS.
+- Inline only critical CSS where measured to help; otherwise serve one cacheable stylesheet. Avoid blocking third-party CSS. Inline styles need `'unsafe-inline'`, a hash, or a nonce in `style-src`, so under a strict [Content Security Policy](frontend-security.md) one small external stylesheet, which Lighthouse still reports as render-blocking, is often the right trade.
 
 ### Caching and delivery
 
@@ -94,7 +95,8 @@ Enforce with a bundle analyzer or size-limit check in CI and Lighthouse CI or eq
 
 ### Measure continuously
 
-- Lab: Lighthouse or WebPageTest on key routes in CI with budgets. Field: RUM at p75 with alerts.
+- Lab: Lighthouse or WebPageTest on key routes in CI with budgets. Field: RUM at p75 with alerts. Lab results show causes; only field data shows whether users meet the thresholds.
+- In browser tests that read INP with `web-vitals`, poll for the value: the event timing entry is delivered after the next frame and an idle period, not straight after the click.
 - Profile before optimizing. Record the change and the before and after number in the pull request.
 
 ## Recommended practices
@@ -105,15 +107,40 @@ Enforce with a bundle analyzer or size-limit check in CI and Lighthouse CI or eq
 
 ## Implementation examples
 
-A budget check that fails the build when a bundle grows past its limit (using `size-limit`):
+Budgets per route type, recorded in the repository and checked by a script that measures JavaScript and CSS gzip-compressed and exits 1 on any excess (from [`examples/frontend-performance`](../examples/frontend-performance/README.md)):
 
 ```json
 {
-  "size-limit": [
-    { "path": "dist/assets/index-*.js", "limit": "170 kB", "gzip": true },
-    { "path": "dist/assets/index-*.css", "limit": "60 kB", "gzip": true }
-  ]
+  "routes": {
+    "good": {
+      "type": "content",
+      "javascript": ["static/app.js"],
+      "css": ["static/styles.css"],
+      "images": ["static/hero-1200.avif", "static/hero-1200.webp"]
+    }
+  },
+  "limits": {
+    "content": { "javascriptKb": 170, "cssKb": 60, "largestImageKb": 200 },
+    "application": { "javascriptKb": 300, "cssKb": 60, "largestImageKb": 200 }
+  }
 }
+```
+
+An interaction that gives feedback first, then does its work in chunks so the next paint is never held back for long:
+
+```js
+const yieldToMain = () =>
+  globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise((r) => setTimeout(r, 0));
+
+button.addEventListener("click", async () => {
+  status.textContent = "Filtering…";
+  await yieldToMain();               // let the browser paint the feedback
+  for (const chunk of chunks) {
+    work(chunk);                     // each chunk well under 50 ms
+    await yieldToMain();
+  }
+  status.textContent = "Filtered.";
+});
 ```
 
 A reserved-space image that cannot shift the layout:
@@ -134,7 +161,17 @@ const send = (m) => navigator.sendBeacon("/rum", JSON.stringify({ n: m.name, v: 
 onCLS(send); onINP(send); onLCP(send);
 ```
 
-The [frontend example](../examples/frontend-a11y/README.md) ships an app whose scripts and styles are small, external, and cacheable; it does not claim a Lighthouse score, and a budget check should be added to your own pipeline.
+## Evidence
+
+[`examples/frontend-performance`](../examples/frontend-performance/README.md) serves a good page and pages with one known problem each, and measures them with `web-vitals` 6.2.3 in Chromium, Lighthouse 13.7.0, and the budget check above; 15 tests run in CI. On 2026-12-08:
+
+- The good page had its hero as the LCP element, LCP under 2.5 s with the CPU slowed four times, and CLS under 0.01. Lighthouse scored it 0.94 with a 117 KB PNG hero and 0.99 with AVIF and WebP sources (3.4 KB and 5.4 KB).
+- A late image without dimensions gave CLS above 0.1; the same image with `width` and `height` gave under 0.01. The shift only showed once real content sat below the image: with one paragraph, CLS was 0.019.
+- A lazy-loaded hero failed Lighthouse's LCP discovery insight, and a synchronous script in `<head>` was reported as render-blocking.
+- 300 ms of work in one click handler gave an INP of about 300 ms; the same work after feedback, in six chunks, stayed within 200 ms.
+- Of 15 deliberate bugs, the first run caught 13. The two survivors, an eagerly loaded below-the-fold image and feedback moved after the work, led to the lazy-loading and feedback rules above.
+
+These are lab measurements in one Chromium build; they show causes but are not field data. Hydration and server rendering are covered by the [Next.js](../examples/nextjs/README.md) and [SvelteKit](../examples/sveltekit/README.md) examples, and small external, cacheable assets by the [frontend accessibility example](../examples/frontend-a11y/README.md). The thresholds and budgets above are starting points, not measured results.
 
 ## Anti-patterns
 
@@ -160,6 +197,7 @@ This whole page is the performance standard. The most effective levers, in order
 ## Testing requirements
 
 - CI fails on bundle budget breaches and on Lighthouse regressions beyond tolerance for key routes.
+- Browser tests check each fix against a page with the problem: the bad case must fail the same assertion the good case passes (for example, CLS above 0.1 without dimensions and under 0.01 with them).
 - A test confirms critical content is present in the initial HTML for routes that must work without JavaScript.
 - Hydration tests (or console-error checks in end-to-end runs) fail on mismatch warnings.
 - RUM dashboards and alerts exist for LCP, INP, and CLS at p75.
@@ -180,14 +218,16 @@ Do not add a dependency, third-party script, or large asset without stating its 
 
 ## References
 
-- [web.dev: Core Web Vitals thresholds](https://web.dev/articles/vitals); checked 2026-12-07.
+- [web.dev: Core Web Vitals thresholds](https://web.dev/articles/vitals); checked 2026-12-08.
 - [web.dev: Optimize Interaction to Next Paint](https://web.dev/articles/optimize-inp).
 - [web.dev: Optimize Largest Contentful Paint](https://web.dev/articles/optimize-lcp) and [Cumulative Layout Shift](https://web.dev/articles/optimize-cls).
 - [MDN: Lazy loading](https://developer.mozilla.org/docs/Web/Performance/Guides/Lazy_loading) and [Responsive images](https://developer.mozilla.org/docs/Web/HTML/Guides/Responsive_images).
 - [MDN: HTTP caching](https://developer.mozilla.org/docs/Web/HTTP/Guides/Caching).
-- [web-vitals library](https://github.com/GoogleChrome/web-vitals).
-- Executable evidence: [frontend examples](../examples/frontend-a11y/README.md).
+- [web-vitals library](https://github.com/GoogleChrome/web-vitals); version 6.2.3 tested.
+- [Lighthouse](https://developer.chrome.com/docs/lighthouse/overview); version 13.7.0 tested, which reports LCP discovery, image delivery and render-blocking requests as insight audits.
+- [MDN: Scheduler.yield()](https://developer.mozilla.org/docs/Web/API/Scheduler/yield).
+- Executable evidence: [frontend performance example](../examples/frontend-performance/README.md) and [frontend examples](../examples/frontend-a11y/README.md).
 
 ## Last reviewed
 
-2026-12-07
+2026-12-08

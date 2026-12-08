@@ -1,0 +1,14 @@
+{
+  "routes": {
+    "good": {
+      "type": "content",
+      "javascript": ["static/app.js"],
+      "css": ["static/styles.css"],
+      "images": ["static/hero-1200.avif", "static/hero-1200.webp", "static/hero-600.avif", "static/hero-600.webp"]
+    }
+  },
+  "limits": {
+    "content": { "javascriptKb": 170, "cssKb": 60, "largestImageKb": 200 },
+    "application": { "javascriptKb": 300, "cssKb": 60, "largestImageKb": 200 }
+  }
+}

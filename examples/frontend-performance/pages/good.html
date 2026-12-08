@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good page</title>
+<meta name="description" content="Performance example page: Good page.">
+<link rel="stylesheet" href="/static/styles.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body data-mode="yielding">
+<main>
+<h1>Projects overview</h1>
+<picture>
+<source type="image/avif" srcset="/static/hero-600.avif 600w, /static/hero-1200.avif 1200w" sizes="(min-width: 62rem) 58rem, calc(100vw - 2rem)">
+<source type="image/webp" srcset="/static/hero-600.webp 600w, /static/hero-1200.webp 1200w" sizes="(min-width: 62rem) 58rem, calc(100vw - 2rem)">
+<img class="hero" src="/static/hero.png" width="1200" height="600" alt="Chart of project budgets over the year" fetchpriority="high">
+</picture>
+<p>Budgets for all projects this year, updated daily.</p>
+<h2>This month</h2>
+<ul>
+<li>Apollo: on budget, 4 milestones left</li>
+<li>Gemini: 8% over budget, review on Friday</li>
+<li>Mercury: complete, final report sent</li>
+<li>Vostok: waiting for supplier quote</li>
+</ul>
+<p>Each project page shows its budget history, open risks and the people responsible. Figures are in US dollars and exclude tax.</p>
+<button id="filter" type="button">Filter projects</button>
+<p id="status" role="status"></p>
+<img src="/static/hero-1200.webp" width="1200" height="600" alt="" loading="lazy" style="margin-top:150vh">
+</main>
+</body>
+</html>
