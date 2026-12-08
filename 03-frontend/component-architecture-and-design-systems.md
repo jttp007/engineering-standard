@@ -2,8 +2,8 @@
 id: frontend.component-architecture-and-design-systems
 status: draft
 owner: Frontend Standards Maintainer
-last_reviewed: 2026-12-07
-next_review: 2027-06-07
+last_reviewed: 2026-12-08
+next_review: 2027-06-08
 ---
 # Component architecture and design systems
 
@@ -29,22 +29,27 @@ Covers component boundaries and APIs, composition, design tokens, design systems
 - Separate **presentational components** (render from props, no data fetching, no routing) from **container or route-level code** (fetching, mutations, navigation). Keep business rules in plain functions or services that components call, not inside templates.
 - Keep a component's public API small, typed, and stable: explicit props, events or callbacks with typed payloads, slots or children for composition. Prefer composition (`Card`, `Card.Header`) over boolean-flag explosions (`isLarge isPrimary isCompact`).
 - Do not leak implementation details (internal class names, DOM structure) as API. Forward native attributes and refs where a wrapped native element should be configurable (`id`, `aria-*`, `data-*`), so the component stays accessible when reused.
-- Make components controlled or uncontrolled deliberately and document which; support both for form controls where practical.
-- Keep side effects out of render. Clean up subscriptions, timers, and listeners. Avoid hidden global state.
+- Make components controlled or uncontrolled deliberately and document which; support both for form controls where practical. Test controlled mode by what the component renders after the parent changes the value, not only by the callback.
+- Choose safe defaults for native elements: a design-system button defaults to `type="button"` (a plain `<button>` inside a form submits it), and a link that opens a new tab accepts only `http:` and `https:` URLs, sets `rel="noopener noreferrer"`, and says that it opens a new tab.
+- Build modals on the native `<dialog>` element with `showModal()`, which makes the rest of the page inert, moves focus in, closes on Escape, and returns focus to the opener. Keep component state in step with the dialog's `close` event, which fires for Escape too.
+- Keep side effects out of render. Clean up subscriptions, timers, and listeners, and abort or ignore a load whose result is no longer wanted, so an older failure cannot replace a newer result. Avoid hidden global state.
 - Co-locate a component's styles, tests, and stories. Avoid deep cross-imports between feature folders; expose each feature through one public entry point.
 
 ### Folder and dependency structure
 
 - Organize by feature or domain first, then by technical type inside it (`features/billing/…`); keep a small shared layer (`ui/`, `lib/`) with no dependency on features. Dependencies point inward: features may use shared UI; shared UI MUST NOT import features.
-- Enforce boundaries with lint rules or dependency checks in CI (for example import restrictions), not just convention.
+- Enforce boundaries with lint rules or dependency checks in CI (for example ESLint `no-restricted-imports` patterns), not just convention. Test the rules against small files that must fail: a pattern that stops matching passes every file silently.
 - Keep one source for icons, fonts, and images; avoid per-feature copies.
 
 ### Design tokens and styling
 
-- Define design tokens for color, typography, spacing, radius, elevation, motion, and breakpoints as the single source of truth (CSS custom properties, or a token pipeline that outputs them). Components reference tokens, never raw values.
-- Name tokens by role (`--color-text-muted`, `--space-4`), not appearance (`--gray-600`) at the component layer. Provide light, dark, and high-contrast variants through tokens, and verify contrast for every pairing in every theme.
+- Define design tokens for color, typography, spacing, radius, elevation, motion, and breakpoints as the single source of truth (CSS custom properties, or a token pipeline that outputs them). Components reference tokens, never raw values. For token files shared between tools, use the [Design Tokens Format Module](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/) (2025.10, the first stable version): `$value`, `$type`, aliases such as `{palette.blue-700}`, and colours as objects with a colour space and components. Generate the CSS from the token files in the build and fail CI when the committed output is out of date.
+- Validate tokens when they are built: unknown and circular references, a reference to a token of another type, a hex fallback that disagrees with its components, and a theme that leaves out a role. Keep colour tokens opaque: a translucent colour has no single contrast ratio.
+- Name tokens by role (`--color-text-muted`, `--space-4`), not appearance (`--gray-600`) at the component layer, and do not emit the raw palette as custom properties, so components cannot reach it. Provide light, dark, and high-contrast variants through tokens. List every foreground and background pair the components use with its minimum (4.5:1 for text, 3:1 for borders and focus indicators) and check each pair in each theme in CI; a role can pass in one theme and fail in another.
+- Let user preferences choose the theme (`prefers-color-scheme`, `prefers-contrast`) unless the user picked one explicitly, and declare more contrast after dark so it wins when both apply.
 - Choose one styling approach per application (CSS Modules, utility classes such as Tailwind, CSS-in-JS with zero-runtime extraction, or framework-scoped styles) and apply it consistently. Avoid runtime CSS-in-JS in performance-sensitive paths; it adds JavaScript cost on the main thread.
 - Use the cascade deliberately: low specificity, no `!important` except for utilities, no styling by DOM depth. Use cascade layers (`@layer`) to control order between reset, tokens, components, and overrides.
+- Check component stylesheets for raw colours and lengths and for `var()` names that no token defines: an unknown custom property falls back silently in the browser. Read whole declaration blocks; a line-by-line check misses one-line rules.
 - Support user preferences through CSS: `prefers-color-scheme`, `prefers-reduced-motion`, `prefers-contrast`, and `forced-colors`.
 
 ### Design system governance
@@ -69,24 +74,53 @@ Covers component boundaries and APIs, composition, design tokens, design systems
 
 ## Implementation examples
 
-Token layer and a component that uses only tokens (CSS):
+Tokens in the Design Tokens Format Module (from [`examples/frontend-components`](../examples/frontend-components/README.md)). The palette holds values; each theme maps roles to the palette:
+
+```json
+{
+  "palette": {
+    "$type": "color",
+    "blue-700": { "$value": { "colorSpace": "srgb", "components": [0.0431, 0.3098, 0.6196], "hex": "#0b4f9e" } },
+    "white": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } }
+  }
+}
+```
+
+```json
+{
+  "color": {
+    "$type": "color",
+    "action": { "$value": "{palette.blue-700}" },
+    "action-text": { "$value": "{palette.white}" }
+  }
+}
+```
+
+The build checks each declared pair, such as `{ "foreground": "action-text", "background": "action", "minimum": 4.5 }`, in every theme, and writes only role and scale custom properties into a `tokens` cascade layer. Components then use roles only:
 
 ```css
-@layer reset, tokens, components;
-@layer tokens {
-  :root {
-    --color-text: #1b1b1b;
-    --color-action: #0b4f9e;
-    --color-action-text: #fff;
-    --space-2: 0.5rem;
-    --space-3: 0.75rem;
-    --radius-1: 4px;
-  }
-  @media (prefers-color-scheme: dark) { :root { --color-text: #f2f2f2; --color-action: #8ab4f8; --color-action-text: #0b1b33; } }
-}
 @layer components {
-  .button { padding: var(--space-3) var(--space-3); color: var(--color-action-text); background: var(--color-action); border-radius: var(--radius-1); }
+  .button--primary { color: var(--color-action-text); background: var(--color-action); }
+  .dialog::backdrop { background: color-mix(in srgb, var(--color-scrim) 50%, transparent); }
 }
+```
+
+Boundary rules in ESLint's flat config, tested with files that must fail:
+
+```js
+{
+  files: ["src/ui/**/*.{ts,tsx}"],
+  rules: { "no-restricted-imports": ["error", { patterns: [
+    { group: ["**/features", "**/features/**"], message: "The design system must not depend on features." },
+  ] }] },
+},
+{
+  files: ["src/features/**/*.{ts,tsx}"],
+  rules: { "no-restricted-imports": ["error", { patterns: [
+    // "../projects/ProjectCard" reaches into another feature; "../projects" does not.
+    { regex: "^\\.\\./(?!\\.\\.)[^/]+/.+", message: "Import another feature through its index." },
+  ] }] },
+},
 ```
 
 A composable, accessible component API (React sketch; the same shape applies in other frameworks via slots):
@@ -106,7 +140,18 @@ export function TextField({ label, hint, error, id, ...inputProps }) {
 }
 ```
 
-The [examples](../examples/frontend-a11y/README.md) include a React form tested by role and label with an automated scan, and the stylesheet uses role-named custom properties whose contrast is verified by the browser scan.
+## Evidence
+
+[`examples/frontend-components`](../examples/frontend-components/README.md) has a small design system (tokens in the 2025.10 format, `Button`, `TextField`, `Tabs`, `Dialog`, `ExternalLink`) and two feature folders, with 64 test cases run in CI. On 2026-12-08:
+
+- Every declared colour pair passed in the light, dark and high-contrast themes, and axe found no WCAG 2.2 A or AA violations in any theme, with the error field, another tab and the open dialog shown.
+- ESLint refused a feature import from the design system, deep imports into another feature, and `dangerouslySetInnerHTML`.
+- The native dialog moved focus in, made the page inert, closed on Escape, and returned focus to its opener; tabs followed the WAI-ARIA keyboard pattern; buttons kept a border and focus kept an outline in forced colours.
+- Writing the tests found a CSS checker that missed one-line rules, a tab list that overflowed a 320 pixel screen, and a translucent backdrop colour with no contrast ratio. Each led to a rule above.
+- Of 40 deliberate bugs, the first run caught 38. The survivors, controlled tabs that ignored their value and an older failing load that replaced a newer result, led to the controlled-mode and stale-load rules above.
+- typescript-eslint 8.75.0 supports TypeScript below 6.1 only, so a project that lints with it cannot yet move to TypeScript 7.
+
+The example has no component workshop, no pixel-comparison visual regression, no versioned package, and runs in Chromium only. The [frontend accessibility example](../examples/frontend-a11y/README.md) adds a React form tested by role and label.
 
 ## Anti-patterns
 
@@ -131,7 +176,8 @@ Tree-shakeable imports, no whole-library imports, lazy loading for rarely used h
 - Unit test behavior through roles and labels (Testing Library or equivalent), not implementation details.
 - Run an automated accessibility scan for each component state and a keyboard test for interactive components.
 - Add visual regression for shared components; test theming and token contrast.
-- Test boundary rules (import restrictions) in CI.
+- Test boundary rules (import restrictions) in CI, and test the rules and style checkers themselves with inputs that must fail.
+- Check generated token output is up to date and that every declared colour pair meets its minimum in every theme.
 
 ## AI agent instructions
 
@@ -143,18 +189,21 @@ Find and reuse existing components and tokens before writing new ones; do not in
 - [ ] Component API small and typed; native attributes forwarded; states covered.
 - [ ] Dependency direction enforced (shared never imports features).
 - [ ] Accessibility test and keyboard behavior verified for each interactive component.
-- [ ] Theme and contrast checked for light, dark, and forced-colors where supported.
+- [ ] Theme and contrast checked for light, dark, and forced-colors where supported; every declared colour pair checked in every theme.
+- [ ] Generated token CSS is current; component styles use tokens only.
 - [ ] Bundle and dependency impact assessed.
 
 ## References
 
-- [WAI-ARIA Authoring Practices Guide: Patterns](https://www.w3.org/WAI/ARIA/apg/patterns/); checked 2026-12-07.
-- [Design Tokens Community Group format](https://www.designtokens.org/) (specification in progress).
+- [WAI-ARIA Authoring Practices Guide: Patterns](https://www.w3.org/WAI/ARIA/apg/patterns/), including [Tabs](https://www.w3.org/WAI/ARIA/apg/patterns/tabs/); checked 2026-12-08.
+- [Design Tokens Format Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/) and [Color Module 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-color-20251028/), Design Tokens Community Group final reports; checked 2026-12-08.
+- [MDN: The dialog element](https://developer.mozilla.org/docs/Web/HTML/Reference/Elements/dialog).
+- [typescript-eslint: dependency versions](https://typescript-eslint.io/users/dependency-versions/); version 8.75.0 declares TypeScript `>=4.8.4 <6.1.0`.
 - [MDN: CSS cascade layers](https://developer.mozilla.org/docs/Web/CSS/@layer) and [Using CSS custom properties](https://developer.mozilla.org/docs/Web/CSS/Using_CSS_custom_properties).
 - [Nielsen Norman Group: 10 usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/).
 - [GOV.UK Design System](https://design-system.service.gov.uk/) and [Material Design](https://m3.material.io/) as examples of documented systems.
-- Executable evidence: [frontend examples](../examples/frontend-a11y/README.md).
+- Executable evidence: [frontend components example](../examples/frontend-components/README.md) and [frontend examples](../examples/frontend-a11y/README.md).
 
 ## Last reviewed
 
-2026-12-07
+2026-12-08

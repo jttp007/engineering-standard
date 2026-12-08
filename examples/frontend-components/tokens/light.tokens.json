@@ -1,0 +1,42 @@
+{
+  "color": {
+    "$type": "color",
+    "text": {
+      "$value": "{palette.gray-900}"
+    },
+    "text-muted": {
+      "$value": "{palette.gray-600}"
+    },
+    "surface": {
+      "$value": "{palette.white}"
+    },
+    "surface-raised": {
+      "$value": "{palette.gray-50}"
+    },
+    "border": {
+      "$value": "{palette.gray-500}"
+    },
+    "action": {
+      "$value": "{palette.blue-700}"
+    },
+    "action-text": {
+      "$value": "{palette.white}"
+    },
+    "action-hover": {
+      "$value": "{palette.blue-900}"
+    },
+    "danger": {
+      "$value": "{palette.red-700}"
+    },
+    "danger-text": {
+      "$value": "{palette.white}"
+    },
+    "focus": {
+      "$value": "{palette.blue-700}"
+    },
+    "scrim": {
+      "$description": "Behind modal dialogs, mixed with transparency in CSS.",
+      "$value": "{palette.black}"
+    }
+  }
+}

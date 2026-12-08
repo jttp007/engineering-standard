@@ -1,0 +1,70 @@
+{
+  "$description": "Every foreground and background pair the components use, with the WCAG 2.2 minimum contrast: 4.5 for text (1.4.3), 3 for focus indicators, borders of controls and other non-text parts (1.4.11).",
+  "pairs": [
+    {
+      "foreground": "text",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "text",
+      "background": "surface-raised",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "text-muted",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "text-muted",
+      "background": "surface-raised",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "action-text",
+      "background": "action",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "action-text",
+      "background": "action-hover",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "danger-text",
+      "background": "danger",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "action",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "danger",
+      "background": "surface",
+      "minimum": 4.5
+    },
+    {
+      "foreground": "border",
+      "background": "surface",
+      "minimum": 3
+    },
+    {
+      "foreground": "border",
+      "background": "surface-raised",
+      "minimum": 3
+    },
+    {
+      "foreground": "focus",
+      "background": "surface",
+      "minimum": 3
+    },
+    {
+      "foreground": "focus",
+      "background": "surface-raised",
+      "minimum": 3
+    }
+  ]
+}
