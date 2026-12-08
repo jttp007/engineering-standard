@@ -1,6 +1,7 @@
 // Runs Lighthouse against the example server in a headless Chrome.
 import * as chromeLauncher from "chrome-launcher";
 import lighthouse from "lighthouse";
+import desktopConfig from "lighthouse/core/config/desktop-config.js";
 import { createPerfServer } from "../server.mjs";
 
 export async function startServer() {
@@ -17,12 +18,11 @@ export async function launchChrome() {
   return chromeLauncher.launch({ chromeFlags, ...(chromePath === undefined ? {} : { chromePath }) });
 }
 
-// Desktop settings with Lighthouse's simulated throttling, performance category only.
+// Lighthouse's own desktop configuration (desktop screen, 40 ms RTT, 10 Mbit/s, no CPU slowdown)
+// with simulated throttling, performance category only. Setting only formFactor to "desktop" keeps
+// the mobile throttling (150 ms RTT, 1.6 Mbit/s, 4x CPU) while scoring against desktop thresholds.
 export async function audit(chrome, url) {
-  const result = await lighthouse(
-    url,
-    { port: chrome.port, output: "json", logLevel: "error", onlyCategories: ["performance"] },
-    { extends: "lighthouse:default", settings: { formFactor: "desktop", screenEmulation: { mobile: false, width: 1350, height: 940, deviceScaleFactor: 1, disabled: false }, throttlingMethod: "simulate" } },
-  );
+  const config = { ...desktopConfig, settings: { ...desktopConfig.settings, throttlingMethod: "simulate" } };
+  const result = await lighthouse(url, { port: chrome.port, output: "json", logLevel: "error", onlyCategories: ["performance"] }, config);
   return result.lhr;
 }

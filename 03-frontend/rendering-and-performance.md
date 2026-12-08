@@ -67,7 +67,7 @@ Set budgets per route type, record them in the repository, and fail CI when they
 | Largest image on a route | sized to its display size; modern format; 200 KB or less typical |
 | Third-party scripts | Each needs an owner, a reason, and a measured cost |
 
-Enforce with a budget check in CI (a script over the built files, `size-limit`, or the bundler's own limits) and Lighthouse CI or equivalent lab checks on key routes. Measure JavaScript and CSS compressed, as they are transferred, and fail on an unknown route type instead of skipping it. Lab scores vary; assert on audits that pass or fail and on wide margins, or compare against a stored baseline with a tolerance.
+Enforce with a budget check in CI (a script over the built files, `size-limit`, or the bundler's own limits) and Lighthouse CI or equivalent lab checks on key routes. Measure JavaScript and CSS compressed, as they are transferred, and fail on an unknown route type instead of skipping it. Lab scores vary; assert on audits that pass or fail and on wide margins, or compare against a stored baseline with a tolerance. Use the tool's complete configuration for a device class (in Lighthouse, `desktop-config.js` for desktop), not a single setting such as the form factor, and print the metrics when a score check fails.
 
 ### Images, fonts, and media
 
@@ -165,9 +165,10 @@ onCLS(send); onINP(send); onLCP(send);
 
 [`examples/frontend-performance`](../examples/frontend-performance/README.md) serves a good page and pages with one known problem each, and measures them with `web-vitals` 6.2.3 in Chromium, Lighthouse 13.7.0, and the budget check above; 15 tests run in CI. On 2026-12-08:
 
-- The good page had its hero as the LCP element, LCP under 2.5 s with the CPU slowed four times, and CLS under 0.01. Lighthouse scored it 0.94 with a 117 KB PNG hero and 0.99 with AVIF and WebP sources (3.4 KB and 5.4 KB).
+- The good page had its hero as the LCP element, LCP under 2.5 s with the CPU slowed four times, and CLS under 0.01. With Lighthouse's desktop configuration it scored 1.0; with mobile throttling and desktop scoring it scored 0.94 with a 117 KB PNG hero and 0.99 with AVIF and WebP sources (3.4 KB and 5.4 KB).
 - A late image without dimensions gave CLS above 0.1; the same image with `width` and `height` gave under 0.01. The shift only showed once real content sat below the image: with one paragraph, CLS was 0.019.
-- A lazy-loaded hero failed Lighthouse's LCP discovery insight, and a synchronous script in `<head>` was reported as render-blocking.
+- A lazy-loaded hero failed Lighthouse's LCP discovery insight, and a synchronous script in `<head>` was reported as render-blocking, with an estimated 250 ms cost.
+- Setting only `formFactor: "desktop"` kept Lighthouse's mobile throttling while scoring against desktop thresholds. The same good page scored 0.94 locally and 0.64 on a GitHub runner, which failed the first CI run. The tests now use Lighthouse's desktop configuration.
 - 300 ms of work in one click handler gave an INP of about 300 ms; the same work after feedback, in six chunks, stayed within 200 ms.
 - Of 15 deliberate bugs, the first run caught 13. The two survivors, an eagerly loaded below-the-fold image and feedback moved after the work, led to the lazy-loading and feedback rules above.
 
