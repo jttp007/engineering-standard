@@ -119,6 +119,15 @@ REQUIRED_EXAMPLE_FILES = [
     "examples/database-engines/tests/test_sqlite.py",
     "examples/database-engines/tests/test_mongodb.py",
     "examples/database-engines/tests/test_redis.py",
+    "starter-kit/README.md",
+    "starter-kit/new_project.py",
+    "starter-kit/stacks.json",
+    "starter-kit/template/AGENTS.md.tmpl",
+    "starter-kit/template/CLAUDE.md.tmpl",
+    "starter-kit/template/.github/copilot-instructions.md.tmpl",
+    "starter-kit/template/.github/pull_request_template.md.tmpl",
+    "starter-kit/template/.github/workflows/ci.yml.tmpl",
+    "starter-kit/tests/test_new_project.py",
     "examples/database-replication/README.md",
     "examples/database-replication/pyproject.toml",
     "examples/database-replication/requirements.in",
@@ -1201,7 +1210,7 @@ def main() -> int:
     roots = [ROOT / name for name in (
         "README.md", "AGENTS.md", "CLAUDE.md", "CODEX.md", "CONTRIBUTING.md", "INDEX.md",
         "PROGRESS.md", "QUALITY_ASSESSMENT.md", "REVIEW_TRACKER.md", "CHANGELOG.md",
-        ".github/copilot-instructions.md"
+        ".github/copilot-instructions.md", "starter-kit/README.md"
     )]
     errors.extend(check_links(paths + roots))
     errors.extend(check_references_and_terminology(paths + roots))

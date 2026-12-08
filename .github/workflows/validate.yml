@@ -31,6 +31,8 @@ jobs:
           python-version: "3.10"
       - name: Validator fixture tests
         run: python -m unittest discover -s scripts/tests -v
+      - name: Starter kit tests
+        run: python -m unittest discover -s starter-kit/tests -v
       - name: Validate repository metadata, sections, and structure
         run: python scripts/validate_repository.py
       - name: Validate required structure

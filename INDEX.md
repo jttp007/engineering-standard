@@ -9,6 +9,7 @@ Check document status in its front matter. Current pages are approved guidance. 
 | Task | Start with | Then consult |
 | --- | --- | --- |
 | Any code or documentation change | 15-ai-agent-protocols/universal-agent-protocol.md | 00-foundations/engineering-principles.md; 00-foundations/definition-of-done.md |
+| Start a new project that follows this standard | starter-kit/README.md | 16-checklists/project-startup.md; 00-foundations/definition-of-done.md |
 | New product, feature, or system | 15-ai-agent-protocols/planning-protocol.md | 15-ai-agent-protocols/architecture-design-protocol.md for significant design; 16-checklists/project-startup.md; 01-architecture/architecture-decision-records.md |
 | Significant system or architecture change | 15-ai-agent-protocols/architecture-design-protocol.md | 01-architecture/system-design.md; 16-checklists/architecture-review.md; 01-architecture/architecture-decision-records.md |
 | Schema, query, migration, or other database change | 05-databases/database-baseline.md | The focused data standard it routes to; the engine guide in 14-technology-standards/databases/ |

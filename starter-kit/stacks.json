@@ -1,0 +1,252 @@
+{
+  "_comment": "Stacks the starter kit can set up. Paths are relative to the root of The Engineering Standard. Edit here, then run the tests in starter-kit/tests.",
+  "always": [
+    "00-foundations/engineering-principles.md",
+    "00-foundations/definition-of-done.md",
+    "02-development/coding-standard.md",
+    "06-security/security-baseline.md",
+    "06-security/secrets-management.md",
+    "10-testing-and-quality/testing-strategy.md",
+    "13-git-and-workflows/git-and-change-management.md",
+    "07-devops/ci-and-supply-chain.md"
+  ],
+  "areas": {
+    "frontend": [
+      "03-frontend/frontend-baseline.md",
+      "03-frontend/accessibility-and-semantic-html.md",
+      "03-frontend/frontend-security.md",
+      "03-frontend/state-management-and-data-fetching.md",
+      "03-frontend/rendering-and-performance.md"
+    ],
+    "backend": [
+      "04-backend/backend-baseline.md",
+      "04-backend/api-design.md",
+      "04-backend/observability.md",
+      "06-security/api-security.md",
+      "06-security/authentication.md",
+      "06-security/authorization.md",
+      "02-development/error-handling.md"
+    ],
+    "database": [
+      "05-databases/database-baseline.md",
+      "05-databases/data-modeling-and-integrity.md",
+      "05-databases/migrations-and-schema-evolution.md",
+      "05-databases/transactions-and-concurrency.md",
+      "05-databases/backup-recovery-and-retention.md"
+    ],
+    "infrastructure": [
+      "07-devops/delivery-baseline.md",
+      "07-devops/release-and-rollback.md"
+    ]
+  },
+  "stacks": {
+    "react": {
+      "title": "React",
+      "area": "frontend",
+      "pages": [
+        "14-technology-standards/frontend/react.md",
+        "14-technology-standards/frontend/vite.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "nextjs": {
+      "title": "Next.js",
+      "area": "frontend",
+      "pages": [
+        "14-technology-standards/frontend/nextjs.md",
+        "14-technology-standards/frontend/react.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "vue": {
+      "title": "Vue",
+      "area": "frontend",
+      "pages": [
+        "14-technology-standards/frontend/vue.md",
+        "14-technology-standards/frontend/vite.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "angular": {
+      "title": "Angular",
+      "area": "frontend",
+      "pages": [
+        "14-technology-standards/frontend/angular.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "svelte": {
+      "title": "Svelte and SvelteKit",
+      "area": "frontend",
+      "pages": [
+        "14-technology-standards/frontend/svelte.md",
+        "14-technology-standards/frontend/vite.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "node": {
+      "title": "Node.js",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/nodejs.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "express": {
+      "title": "Express",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/express.md",
+        "14-technology-standards/backend/nodejs.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "nestjs": {
+      "title": "NestJS",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/nestjs.md",
+        "14-technology-standards/backend/nodejs.md",
+        "14-technology-standards/languages/typescript.md"
+      ],
+      "toolchain": "node"
+    },
+    "fastapi": {
+      "title": "FastAPI",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/fastapi.md",
+        "14-technology-standards/languages/python.md"
+      ],
+      "toolchain": "python"
+    },
+    "django": {
+      "title": "Django",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/django.md",
+        "14-technology-standards/languages/python.md"
+      ],
+      "toolchain": "python"
+    },
+    "go": {
+      "title": "Go services",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/go-services.md",
+        "14-technology-standards/languages/go.md"
+      ],
+      "toolchain": "go"
+    },
+    "spring-boot": {
+      "title": "Spring Boot",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/spring-boot.md",
+        "14-technology-standards/languages/java.md"
+      ],
+      "toolchain": "java"
+    },
+    "aspnet-core": {
+      "title": "ASP.NET Core",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/aspnet-core.md",
+        "14-technology-standards/languages/csharp.md"
+      ],
+      "toolchain": "dotnet"
+    },
+    "laravel": {
+      "title": "Laravel",
+      "area": "backend",
+      "pages": [
+        "14-technology-standards/backend/laravel.md",
+        "14-technology-standards/languages/php.md"
+      ],
+      "toolchain": "php"
+    },
+    "postgresql": {
+      "title": "PostgreSQL",
+      "area": "database",
+      "pages": [
+        "14-technology-standards/databases/postgresql.md",
+        "14-technology-standards/languages/sql.md"
+      ],
+      "toolchain": null
+    },
+    "mysql": {
+      "title": "MySQL",
+      "area": "database",
+      "pages": [
+        "14-technology-standards/databases/mysql.md",
+        "14-technology-standards/languages/sql.md"
+      ],
+      "toolchain": null
+    },
+    "mongodb": {
+      "title": "MongoDB",
+      "area": "database",
+      "pages": [
+        "14-technology-standards/databases/mongodb.md"
+      ],
+      "toolchain": null
+    },
+    "redis": {
+      "title": "Redis",
+      "area": "database",
+      "pages": [
+        "14-technology-standards/databases/redis.md",
+        "05-databases/caching-and-redis.md"
+      ],
+      "toolchain": null
+    },
+    "sqlite": {
+      "title": "SQLite",
+      "area": "database",
+      "pages": [
+        "14-technology-standards/databases/sqlite.md",
+        "14-technology-standards/languages/sql.md"
+      ],
+      "toolchain": null
+    },
+    "docker": {
+      "title": "Docker",
+      "area": "infrastructure",
+      "pages": [
+        "14-technology-standards/infrastructure/docker.md"
+      ],
+      "toolchain": null
+    },
+    "kubernetes": {
+      "title": "Kubernetes",
+      "area": "infrastructure",
+      "pages": [
+        "14-technology-standards/infrastructure/kubernetes.md"
+      ],
+      "toolchain": null
+    },
+    "terraform": {
+      "title": "Terraform",
+      "area": "infrastructure",
+      "pages": [
+        "14-technology-standards/infrastructure/terraform.md"
+      ],
+      "toolchain": null
+    },
+    "nginx": {
+      "title": "Nginx",
+      "area": "infrastructure",
+      "pages": [
+        "14-technology-standards/infrastructure/nginx.md"
+      ],
+      "toolchain": null
+    }
+  }
+}

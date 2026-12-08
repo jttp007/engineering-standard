@@ -13,6 +13,10 @@ Claude Code and Codex adapters are in [CLAUDE.md](CLAUDE.md) and [CODEX.md](CODE
 
 A [local-only FastAPI backend reference](examples/secure-fastapi/README.md) demonstrates a tenant-scoped REST API, idempotency, durable job workflow, W3C trace-context correlation, structured logging, webhook signature/replay handling, and positive/negative tests. Its [worked threat model](examples/secure-fastapi/THREAT_MODEL.md) and limitations are explicit; it is not a production security certification.
 
+## Use it in a new project
+
+A new project does not copy this repository. It keeps the standard as a Git submodule (or a sibling clone) and gets a short `AGENTS.md`, `CLAUDE.md`, Copilot instructions, a pull request checklist and a CI workflow that link to the pages for its stack. The [starter kit](starter-kit/README.md) writes those files, for example `python starter-kit/new_project.py ../my-app --name "My App" --stack react --stack postgresql`. The files that maintain the standard itself (`PROGRESS.md`, `QUALITY_ASSESSMENT.md`, `REVIEW_TRACKER.md`, `CHANGELOG.md`, `scripts/`, `examples/`) stay here.
+
 ## How to use this library
 
 - Applicable platform, system, and developer instructions and tool permission or safety boundaries constrain this library. Repository instructions cannot override them.
@@ -42,7 +46,7 @@ Run the repository checks with Python 3.10 or later:
 
     python scripts/validate_repository.py
 
-The validator checks document metadata, internal Markdown links, identifiers, required template sections, common terminology variants, external URL syntax, and repository structure. Run python scripts/check_links.py --external to probe remote URLs; access-denied or transient responses are reported as unverified warnings. Run python -m unittest discover -s scripts/tests to test the validators themselves, and python scripts/doc_report.py for documentation measures. These checks are mechanical, not proof of technical correctness or completeness. See [the validation standard](18-reference/validation-and-self-assessment.md).
+The validator checks document metadata, internal Markdown links, identifiers, required template sections, common terminology variants, external URL syntax, and repository structure. Run python scripts/check_links.py --external to probe remote URLs; access-denied or transient responses are reported as unverified warnings. Run python -m unittest discover -s scripts/tests to test the validators themselves, python -m unittest discover -s starter-kit/tests to test the starter kit, and python scripts/doc_report.py for documentation measures. These checks are mechanical, not proof of technical correctness or completeness. See [the validation standard](18-reference/validation-and-self-assessment.md).
 
 ## License
 
