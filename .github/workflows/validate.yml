@@ -790,3 +790,56 @@ jobs:
         run: npm ci
       - name: Compile with tsc and run the tests (Express, NestJS, server limits, signals)
         run: npm test
+
+  go-service-example:
+    name: Go service example (Go ${{ matrix.go }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        go: ["1.26", "1.27"]
+    defaults:
+      run:
+        working-directory: examples/go-service
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          # The latest patch of each supported release; the module has no dependencies to cache.
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Format
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: Vet
+        run: go vet ./...
+      - name: Tests with the race detector (server limits, shutdown, signals)
+        run: go test -race -count=1 ./...
+
+  spring-boot-example:
+    name: Spring Boot example (Java ${{ matrix.java }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        java: ["21", "25"]
+    defaults:
+      run:
+        working-directory: examples/spring-boot
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+          cache: maven
+          cache-dependency-path: examples/spring-boot/pom.xml
+      - name: Compile with warnings as errors and run the tests (contract, Tomcat limits, shutdown, signals)
+        run: mvn -B -ntp verify
