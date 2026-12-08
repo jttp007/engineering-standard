@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"]
+  },
+  "include": ["tests/node/**/*.ts", "tests/e2e/**/*.ts", "playwright.config.ts", "server.ts", "src/app/validation.ts", "src/app/format.ts"]
+}

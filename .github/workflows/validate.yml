@@ -987,3 +987,34 @@ jobs:
         run: npm run test:node
       - name: Browser tests against vite preview (Chrome is preinstalled on ubuntu-latest)
         run: npm run test:e2e
+
+  angular-example:
+    name: Angular example
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: examples/angular
+    env:
+      NG_CLI_ANALYTICS: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: examples/angular/package-lock.json
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Dependency audit
+        run: npm audit --audit-level=moderate
+      - name: Template and TypeScript checks
+        run: npm run typecheck
+      - name: Component tests (ng test with Vitest)
+        run: npm run test:unit
+      - name: Validation, build-output and host tests
+        run: npm run test:node
+      - name: Browser tests against the built app and host (Chrome is preinstalled on ubuntu-latest)
+        run: npm run test:e2e
