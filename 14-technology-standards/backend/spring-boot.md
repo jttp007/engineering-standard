@@ -18,7 +18,7 @@ Checked 2026-12-08:
   - Jackson 3 is the default JSON library (`tools.jackson` packages, `JsonMapper`). Some Jackson 2 habits fail: `JsonNode.asDouble()` throws on a non-numeric node.
   - Jakarta EE 11 (Servlet 6.1) and Tomcat 11.
 - **Java.** Use a current LTS release: Java 25, or Java 21. Virtual threads need Java 21; on Java 21 a virtual thread that blocks inside `synchronized` pins its carrier thread, which Java 24 removed (JEP 491), so Java 25 is the better runtime for them.
-- The tested example is [`examples/spring-boot`](../../examples/spring-boot/README.md): 59 tests on Java 21.0.13 here; CI runs Java 21 and 25.
+- The tested example is [`examples/spring-boot`](../../examples/spring-boot/README.md): 59 tests on Java 21.0.13 and 25.0.5 here, also limited to two CPUs; CI runs Java 21 and 25.
 
 ## Recommended architecture and structure
 
@@ -70,6 +70,7 @@ Checked 2026-12-08:
 ## Performance considerations
 
 - With `spring.threads.virtual.enabled=true`, each request runs on a virtual thread. In the example's test, 20 requests blocked on a slow upstream with only 4 Tomcat threads finished in under 1.8 seconds; with platform threads they queued and took at least 2.4 seconds. Bound what the virtual threads call instead: connection pools, outbound concurrency, and rate limits.
+- The JDK `HttpClient` completes responses on `CompletableFuture`'s default executor, the common `ForkJoinPool`. On Java 25 with two CPUs that pool has one worker: in the example's first CI run, a test task sleeping there stalled the next outbound call until its timeout (Java 21 runs such tasks on new threads when the pool would have one worker). Never run blocking work with `supplyAsync` or `runAsync` without an executor.
 - A blocking servlet request is not told that its client disconnected: the example's test shows the upstream call running to its deadline after the client has gone. Keep outbound deadlines short.
 - Tomcat's `connection-timeout` applies to each read, not to the whole header or body. A slowloris client that sends a header line every 300 ms was never cut off by a 500 ms timeout in the tests. Put a reverse proxy or load balancer with a total header timeout in front of Tomcat.
 - Size the JVM heap from the container's memory limit (`-XX:MaxRAMPercentage`), measure startup, and consider class-data sharing (CDS) or AOT caches where start time matters.
@@ -158,4 +159,4 @@ The example's `ServerLimitsTest` records the Tomcat behaviour this guide relies 
 
 ## Last reviewed
 
-2026-12-08. Versions checked on that date; the example ran on Java 21.0.13 with Spring Boot 4.2.0. Review again at each Spring Boot minor release (May and November) and when a Spring Security or Tomcat advisory affects the example.
+2026-12-08. Versions checked on that date; the example ran on Java 21.0.13 and 25.0.5 with Spring Boot 4.2.0. Review again at each Spring Boot minor release (May and November) and when a Spring Security or Tomcat advisory affects the example.

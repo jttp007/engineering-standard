@@ -3,6 +3,7 @@ package example.projects;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import example.projects.support.Api;
+import example.projects.support.Blocking;
 import example.projects.support.TestUpstream;
 import java.time.Duration;
 import java.util.List;
@@ -51,7 +52,7 @@ class VirtualThreadsTest {
             long started = System.nanoTime();
             List<CompletableFuture<Api.Response>> calls = IntStream.range(0, 20)
                     .mapToObj(i -> CompletableFuture.supplyAsync(() ->
-                            api.get("/projects/" + id + "/budget?currency=EUR", "token", Api.TOKEN_A)))
+                            api.get("/projects/" + id + "/budget?currency=EUR", "token", Api.TOKEN_A), Blocking.EXECUTOR))
                     .toList();
             for (var call : calls) {
                 assertThat(call.get().status()).isEqualTo(200);

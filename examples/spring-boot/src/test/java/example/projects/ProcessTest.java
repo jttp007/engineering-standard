@@ -3,6 +3,7 @@ package example.projects;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import example.projects.support.Api;
+import example.projects.support.Blocking;
 import example.projects.support.TestUpstream;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -89,7 +90,7 @@ class ProcessTest {
         var api = new Api(port);
         String id = api.create(Api.TOKEN_A, "Apollo", 100);
         var inFlight = CompletableFuture.supplyAsync(() ->
-                api.get("/projects/" + id + "/budget?currency=EUR", "token", Api.TOKEN_A));
+                api.get("/projects/" + id + "/budget?currency=EUR", "token", Api.TOKEN_A), Blocking.EXECUTOR);
         assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
 
         // SIGTERM on Linux and macOS. Process.destroy() would also close the

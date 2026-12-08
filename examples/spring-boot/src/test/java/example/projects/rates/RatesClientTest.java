@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import example.projects.config.ServiceProperties;
+import example.projects.support.Blocking;
 import example.projects.support.TestUpstream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -97,7 +98,7 @@ class RatesClientTest {
                 } catch (IOException e) {
                     return false;
                 }
-            });
+            }, Blocking.EXECUTOR);
             long started = System.nanoTime();
             assertThatThrownBy(() -> client("http://127.0.0.1:" + silent.getLocalPort() + "/", Duration.ofMillis(300)).rate("EUR"))
                     .isInstanceOf(UpstreamTimeoutException.class);
@@ -120,7 +121,7 @@ class RatesClientTest {
                 } catch (IOException | InterruptedException e) {
                     // the client gave up
                 }
-            });
+            }, Blocking.EXECUTOR);
             long started = System.nanoTime();
             assertThatThrownBy(() -> client("http://127.0.0.1:" + slow.getLocalPort() + "/", Duration.ofMillis(300)).rate("EUR"))
                     .isInstanceOf(UpstreamTimeoutException.class);

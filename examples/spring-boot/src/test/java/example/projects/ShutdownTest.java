@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import example.projects.store.ProjectStore;
 import example.projects.support.Api;
+import example.projects.support.Blocking;
 import example.projects.support.TestUpstream;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -72,7 +73,7 @@ class ShutdownTest {
                     + "Authorization: Bearer " + Api.TOKEN_A + "\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
             assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
 
-            var closing = CompletableFuture.runAsync(context::close);
+            var closing = CompletableFuture.runAsync(context::close, Blocking.EXECUTOR);
             Thread.sleep(300);
             assertThat(closing).isNotDone();
             assertThat(accepts(port)).as("new connections during the drain").isFalse();
@@ -95,7 +96,7 @@ class ShutdownTest {
         var api = new Api(port);
         String id = api.create(Api.TOKEN_A, "Apollo", 100);
         var stuck = CompletableFuture.supplyAsync(() ->
-                api.get("/projects/" + id + "/budget?currency=EUR", "token", Api.TOKEN_A));
+                api.get("/projects/" + id + "/budget?currency=EUR", "token", Api.TOKEN_A), Blocking.EXECUTOR);
         assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
         long started = System.nanoTime();
         context.close();
