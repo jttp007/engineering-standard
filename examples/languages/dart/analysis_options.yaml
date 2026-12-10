@@ -1,0 +1,24 @@
+include: package:lints/recommended.yaml
+
+analyzer:
+  language:
+    # No implicit downcasts from dynamic, no inference to dynamic, no raw generic types.
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # Lints are part of the contract: CI runs `dart analyze --fatal-infos`.
+    unused_import: error
+    unused_local_variable: error
+
+linter:
+  rules:
+    - avoid_dynamic_calls
+    - always_declare_return_types
+    - cancel_subscriptions
+    - close_sinks
+    - discarded_futures
+    - prefer_final_locals
+    - unawaited_futures
+    - unnecessary_lambdas
+    - use_super_parameters
