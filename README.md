@@ -15,7 +15,7 @@ A [local-only FastAPI backend reference](examples/secure-fastapi/README.md) demo
 
 ## Use it in a new project
 
-A new project does not copy this repository. It keeps the standard as a Git submodule (or a sibling clone) and gets a short `AGENTS.md`, `CLAUDE.md`, Copilot instructions, a pull request checklist and a CI workflow that link to the pages for its stack. The [starter kit](starter-kit/README.md) writes those files, for example `python starter-kit/new_project.py ../my-app --name "My App" --stack react --stack postgresql`. The files that maintain the standard itself (`PROGRESS.md`, `QUALITY_ASSESSMENT.md`, `REVIEW_TRACKER.md`, `CHANGELOG.md`, `scripts/`, `examples/`) stay here.
+A new project does not copy this repository. It keeps the standard as a Git submodule (or a sibling clone) and gets two short files, `AGENTS.md` and `CLAUDE.md`, that point an agent at the standard's index; the project records its own stack in `AGENTS.md`. The [starter kit](starter-kit/README.md) writes them, for example `python starter-kit/new_project.py ../my-app --name "My App" --add-submodule <url>`. The files that maintain the standard itself (`PROGRESS.md`, `QUALITY_ASSESSMENT.md`, `REVIEW_TRACKER.md`, `CHANGELOG.md`, `scripts/`, `examples/`) stay here.
 
 ## How to use this library
 

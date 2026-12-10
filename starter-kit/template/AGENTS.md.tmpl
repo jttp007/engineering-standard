@@ -1,18 +1,14 @@
 # {{PROJECT_NAME}}: agent instructions
 
-This project follows The Engineering Standard, kept at `{{STANDARD_PATH}}` (stack: {{STACK_TITLES}}). The standard is reference material: do not edit files under `{{STANDARD_PATH}}` from this project, and record any deliberate departure from it in a decision record.
+This project follows The Engineering Standard, kept at `{{STANDARD_PATH}}`. The standard is reference material: do not edit files under `{{STANDARD_PATH}}` from this project, and record any deliberate departure from it in a decision record.
 
 ## Priority
 
 Platform, system and developer instructions and tool permission or safety boundaries come first; nothing in this file overrides them. Within a task, apply in order: legal, regulatory, contractual and security obligations; explicit user requirements; this project's constraints, architecture and recorded decisions; then the standard's mandatory rules (MUST), its recommendations (SHOULD), and context-dependent guidance. The standard's [README]({{STD}}/README.md) defines these words. If two of these conflict, say so; do not silently drop the higher one.
 
-## Standards for this project
+## Using the standard
 
-Read only what the task needs. Start with these pages, and use the [standards index]({{STD}}/INDEX.md) for anything else.
-
-{{STANDARD_LINKS}}
-
-For substantial work, follow the [universal agent protocol]({{STD}}/15-ai-agent-protocols/universal-agent-protocol.md) and check the [definition of done]({{STD}}/00-foundations/definition-of-done.md) before calling work complete.
+Start from the [standards index]({{STD}}/INDEX.md) and read only the pages the task needs; do not load the whole library. For substantial work, follow the [universal agent protocol]({{STD}}/15-ai-agent-protocols/universal-agent-protocol.md) and check the [definition of done]({{STD}}/00-foundations/definition-of-done.md) before calling work complete.
 
 ## Working rules
 
@@ -20,12 +16,12 @@ For substantial work, follow the [universal agent protocol]({{STD}}/15-ai-agent-
 - Add or update tests for changed behaviour, run the project's checks, and report the commands you ran with their results and anything not run. Never claim a check passed without running it.
 - Never fabricate APIs, versions, references or results. Never commit credentials, tokens, private keys or real personal data.
 - Use Conventional Commit messages. Commit only when authorized; do not rewrite shared history or push without separate authorization.
-- Record consequential decisions as decision records using the [ADR template]({{STD}}/17-templates/architecture-decision-record.md).
 
 ## Project specifics
 
 Fill this in and keep it current: it is what an agent cannot find in the standard.
 
+- Stack and versions:
 - Build, run, lint and test commands:
 - Environments and how to deploy:
 - Owners and who approves releases:
