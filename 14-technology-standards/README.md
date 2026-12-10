@@ -2,8 +2,8 @@
 id: technology.catalog
 status: current
 owner: Technology Standards Maintainer
-last_reviewed: 2026-12-08
-next_review: 2027-06-08
+last_reviewed: 2026-12-09
+next_review: 2027-06-09
 ---
 # Technology standards catalog
 
@@ -37,6 +37,7 @@ Start from the problem and the domain standards, not from a guide. Record the ch
 | [Rust](languages/rust.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
 | [SQL](languages/sql.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [database-engines](../examples/database-engines/README.md), [languages](../examples/languages/README.md), [secure-fastapi](../examples/secure-fastapi/README.md) |
 | [Bash](languages/bash.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
+| [Dart](languages/dart.md) | draft | 2026-12-09 | `READY_FOR_VALIDATION` | [languages](../examples/languages/README.md) |
 
 ## Frontend
 
@@ -48,6 +49,15 @@ Start from the problem and the domain standards, not from a guide. Record the ch
 | [Angular](frontend/angular.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [angular](../examples/angular/README.md) |
 | [Svelte](frontend/svelte.md) | draft | 2026-12-08 | `READY_FOR_VALIDATION` | [sveltekit](../examples/sveltekit/README.md) |
 | [Vite](frontend/vite.md) | draft | 2026-12-07 | `READY_FOR_VALIDATION` | [frontend-a11y](../examples/frontend-a11y/README.md), [frontend-vite](../examples/frontend-vite/README.md) |
+
+## Mobile
+
+Mobile guides build on the frontend standards and the guides for their language: React Native on [React](frontend/react.md) and [TypeScript](languages/typescript.md), Flutter on [Dart](languages/dart.md). Both depend on store rules (App Store SDK and Google Play target API levels) that change every year; check them before each release.
+
+| Guide | Status | Last reviewed | Review state | Tested examples |
+| --- | --- | --- | --- | --- |
+| [React Native](mobile/react-native.md) | draft | 2026-12-09 | `READY_FOR_VALIDATION` | [react-native](../examples/react-native/README.md) |
+| [Flutter](mobile/flutter.md) | draft | 2026-12-09 | `READY_FOR_VALIDATION` | [flutter](../examples/flutter/README.md) |
 
 ## Backend
 

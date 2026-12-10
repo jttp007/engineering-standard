@@ -1196,13 +1196,13 @@ jobs:
         with:
           sdk: "3.14.3"
       - name: Resolve dependencies from the committed lockfile
-        run: bash ../../../.github/ci-annotate.sh run "dart pub get" dart pub get --enforce-lockfile
+        run: dart pub get --enforce-lockfile
       - name: Format
-        run: bash ../../../.github/ci-annotate.sh run "dart format" bash -c 'dart format --output=none --set-exit-if-changed . || { dart format . >/dev/null; git diff; exit 1; }'
+        run: dart format --output=none --set-exit-if-changed .
       - name: Analyze
-        run: bash ../../../.github/ci-annotate.sh run "dart analyze" dart analyze --fatal-infos
+        run: dart analyze --fatal-infos
       - name: Tests
-        run: bash ../../../.github/ci-annotate.sh run "dart test" dart test --reporter expanded
+        run: dart test --reporter expanded
 
   flutter-example:
     name: Flutter example
@@ -1225,13 +1225,11 @@ jobs:
         run: |
           flutter config --no-analytics
           flutter --version
-      - name: Resolve dependencies (lockfile refresh; prints the lockfile)
-        run: |
-          flutter pub get
-          bash ../../.github/ci-annotate.sh file "flutter pubspec.lock" pubspec.lock
+      - name: Resolve dependencies from the committed lockfile
+        run: flutter pub get --enforce-lockfile
       - name: Format
-        run: bash ../../.github/ci-annotate.sh run "flutter format" bash -c 'dart format --output=none --set-exit-if-changed lib test || { dart format lib test >/dev/null; git diff; exit 1; }'
+        run: dart format --output=none --set-exit-if-changed lib test
       - name: Analyze
-        run: bash ../../.github/ci-annotate.sh run "flutter analyze" flutter analyze --fatal-infos
+        run: flutter analyze --fatal-infos
       - name: Unit and widget tests
-        run: bash ../../.github/ci-annotate.sh run "flutter test" flutter test --reporter expanded
+        run: flutter test --reporter expanded
