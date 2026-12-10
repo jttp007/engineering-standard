@@ -45,7 +45,7 @@ On 2026-12-08, `scripts/tests` had 34 tests: 24 fixture tests that write small p
 
 Report counts and samples, not an invented composite score:
 
-- **Completeness:** requested topics implemented, in progress, planned, or absent, linked to PROGRESS.md.
+- **Completeness:** requested topics implemented, in progress, planned, or absent, recorded in the pull request.
 - **Accuracy:** number of pages with current primary-source references and number past review date; verify sampled claims against those sources.
 - **Usefulness:** inspect whether each sampled standard gives scope, decision criteria, example, verification, and failure modes.
 - **Security coverage:** map lifecycle areas to concrete controls and identify unowned gaps.
@@ -68,7 +68,6 @@ Report actual output and unresolved findings. Never say “all standards validat
 ## References
 
 - [Documentation standard](documentation-standard.md)
-- [Progress tracker](../PROGRESS.md)
 - [CommonMark 0.31.2: fenced code blocks](https://spec.commonmark.org/0.31.2/#fenced-code-blocks); checked 2026-12-08.
 - [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110) (HEAD, range requests, status codes).
 - [Python `unittest`](https://docs.python.org/3/library/unittest.html).

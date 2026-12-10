@@ -1,6 +1,6 @@
 # Starter kit: use the standard in a new project
 
-The standard's root holds files for maintaining the standard itself: `PROGRESS.md`, `QUALITY_ASSESSMENT.md`, `REVIEW_TRACKER.md`, `CHANGELOG.md`, `scripts/` and `examples/`. A new project does not need any of them. It needs the standard available as reference, and two short files that tell an agent how to use it. This kit writes those two files and nothing else.
+The standard's root holds files for maintaining the standard itself: `scripts/` and `examples/`. A new project does not need any of them. It needs the standard available as reference, and two short files that tell an agent how to use it. This kit writes those two files and nothing else.
 
 ## The architecture
 
@@ -37,7 +37,7 @@ Then fill in **Project specifics** in `AGENTS.md` and commit the two files and t
 ## Working with the standard afterwards
 
 - Clone the project with `git clone --recurse-submodules`, or run `git submodule update --init` after a plain clone, so the links resolve.
-- To move to a newer version, run `git submodule update --remote .standards/engineering-standard`, read the standard's `CHANGELOG.md`, then commit.
+- To move to a newer version, run `git submodule update --remote .standards/engineering-standard`, read the standard's Git log for the range, then commit.
 - Do not edit the standard inside the submodule; propose changes to the standard itself.
 
 ## Tests

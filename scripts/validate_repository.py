@@ -23,8 +23,7 @@ DOC_DIRS = [f"{number:02d}-{name}" for number, name in [
 ]]
 REQUIRED_ROOT_FILES = [
     "README.md", "AGENTS.md", "CLAUDE.md", "CODEX.md",
-    "CONTRIBUTING.md", "INDEX.md", "PROGRESS.md", "QUALITY_ASSESSMENT.md",
-    "REVIEW_TRACKER.md", "CHANGELOG.md", "LICENSE",
+    "CONTRIBUTING.md", "INDEX.md", "LICENSE",
 ]
 REQUIRED_DOCS = [
     "00-foundations/engineering-principles.md",
@@ -1255,7 +1254,6 @@ def main() -> int:
     errors.extend(check_required_sections())
     roots = [ROOT / name for name in (
         "README.md", "AGENTS.md", "CLAUDE.md", "CODEX.md", "CONTRIBUTING.md", "INDEX.md",
-        "PROGRESS.md", "QUALITY_ASSESSMENT.md", "REVIEW_TRACKER.md", "CHANGELOG.md",
         ".github/copilot-instructions.md", "starter-kit/README.md"
     )]
     errors.extend(check_links(paths + roots))

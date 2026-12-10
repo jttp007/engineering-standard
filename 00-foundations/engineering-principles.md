@@ -288,7 +288,7 @@ The **Evidence** line links the standard that holds the detailed controls and, w
 
 ## Evidence
 
-`python scripts/doc_report.py` checks this page's structure in CI: twenty numbered principles; each with a Kind line that is Rule or Heuristic and uses MUST for a Rule and SHOULD for a Heuristic, never both; an Evidence line with at least one link; and a summary table that matches the principles' titles and kinds. `python scripts/validate_repository.py` checks that every link resolves. The tests named on the Evidence lines run in the CI jobs for their examples. Deliberate bugs in the checker and the page (a principle without a Kind line, a Rule that says SHOULD, a table row with the wrong kind, a missing principle) are listed in [PROGRESS.md](../PROGRESS.md) with the checks that caught them.
+`python scripts/doc_report.py` checks this page's structure in CI: twenty numbered principles; each with a Kind line that is Rule or Heuristic and uses MUST for a Rule and SHOULD for a Heuristic, never both; an Evidence line with at least one link; and a summary table that matches the principles' titles and kinds. `python scripts/validate_repository.py` checks that every link resolves. The tests named on the Evidence lines run in the CI jobs for their examples. Deliberate bugs in the checker and the page (a principle without a Kind line, a Rule that says SHOULD, a table row with the wrong kind, a missing principle) were each caught by a test in `scripts/tests/test_doc_report.py` when the check was written.
 
 ## References
 

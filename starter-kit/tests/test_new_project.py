@@ -63,7 +63,7 @@ class GeneratedFilesTests(Project):
         code, out, _ = self.generate()
         self.assertEqual(code, 0)
         self.assertEqual(self.written(), EXPECTED)
-        for other in ("PROGRESS.md", "QUALITY_ASSESSMENT.md", "REVIEW_TRACKER.md", "CHANGELOG.md", ".github", "scripts"):
+        for other in ("PROGRESS.md", "CHANGELOG.md", ".github", "scripts", "examples"):
             self.assertNotIn(other, out)
         self.assertIn("does not exist yet", out, "the user is told to add the standard")
 

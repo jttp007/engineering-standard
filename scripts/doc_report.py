@@ -5,8 +5,8 @@ Fails (exit 1) only on concrete errors:
 - an example README runs `npm run <script>` for a script that package.json does not define;
 - a path in the first column of an example README table does not exist in the example;
 - a "Recommended practices" section uses a mandatory keyword (MUST, SHALL, REQUIRED);
-- the technology catalog's tables disagree with a guide's front matter, its REVIEW_TRACKER row or
-  the examples it links, or leave a guide out;
+- the technology catalog's tables disagree with a guide's front matter or the examples it links, or
+  leave a guide out;
 - the engineering principles page has a principle without a Kind (Rule with MUST, Heuristic with
   SHOULD) or Evidence line, or a summary table that disagrees with the principles;
 - an agent adapter (CLAUDE.md, CODEX.md, .github/copilot-instructions.md) does not point to AGENTS.md
@@ -113,27 +113,19 @@ def check_normative_levels(paths: list[Path]) -> list[str]:
 
 
 CATALOG = "14-technology-standards/README.md"
-CATALOG_ROW = re.compile(r"^\| \[[^\]]+\]\(([^)]+\.md)\) \| ([^|]+) \| ([^|]+) \| `([^`]+)` \| ([^|]+) \|$")
-
-
-def tracker_state(tracker: str, relative: str) -> str | None:
-    for line in tracker.splitlines():
-        if line.startswith(f"| [") and f"]({relative})" in line:
-            return line.split("|")[3].strip()
-    return None
+CATALOG_ROW = re.compile(r"^\| \[[^\]]+\]\(([^)]+\.md)\) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$")
 
 
 def check_catalog() -> list[str]:
     catalog = ROOT / CATALOG
     base = catalog.parent
-    tracker = (ROOT / "REVIEW_TRACKER.md").read_text(encoding="utf-8")
     problems = []
     listed: list[str] = []
     for line in without_fenced_code(catalog.read_text(encoding="utf-8")).splitlines():
         match = CATALOG_ROW.match(line)
         if match is None:
             continue
-        link, status, reviewed, state, examples = (part.strip() for part in match.groups())
+        link, status, reviewed, examples = (part.strip() for part in match.groups())
         listed.append(link)
         guide = base / link
         if not guide.is_file():
@@ -144,9 +136,6 @@ def check_catalog() -> list[str]:
             problems.append(f"{CATALOG}: {link} status is {meta.get('status')}, table says {status}")
         if reviewed != meta.get("last_reviewed"):
             problems.append(f"{CATALOG}: {link} last reviewed {meta.get('last_reviewed')}, table says {reviewed}")
-        actual_state = tracker_state(tracker, f"{base.name}/{link}")
-        if state != actual_state:
-            problems.append(f"{CATALOG}: {link} review state is {actual_state}, table says {state}")
         linked = sorted(set(re.findall(r"\]\(\.\./\.\./examples/([^)/]+)/", without_fenced_code(body))))
         shown = sorted(set(re.findall(r"\]\(\.\./examples/([^)/]+)/", examples)))
         if linked != shown:

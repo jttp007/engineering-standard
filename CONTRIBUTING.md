@@ -42,7 +42,7 @@ Use the template in 18-reference/documentation-standard.md where it helps. Keep 
 
 ## Release discipline
 
-For a material change, update INDEX.md and PROGRESS.md and, when affected, QUALITY_ASSESSMENT.md and REVIEW_TRACKER.md. Update CHANGELOG.md, run validation, inspect the complete and staged diffs, check for secrets, and include evidence and remaining gaps in the handoff. Stage only files related to the reviewed batch. Create a Conventional Commit after meaningful, independently verified work only when authorized; never rewrite history or push without separate authorization.
+For a material change, update INDEX.md and, when affected, README.md. Run validation, inspect the complete and staged diffs, check for secrets, and include evidence and remaining gaps in the handoff. Stage only files related to the reviewed batch. Create a Conventional Commit after meaningful, independently verified work only when authorized; never rewrite history or push without separate authorization.
 
 Use Semantic Versioning for published releases:
 
@@ -50,4 +50,4 @@ Use Semantic Versioning for published releases:
 - **MINOR** for new engineering capabilities, domains, or substantial standards.
 - **PATCH** for non-breaking corrections and clarifications.
 
-Keep an `Unreleased` section in CHANGELOG.md and explain breaking normative changes. Do not assign a stable release version until the release acceptance criteria in QUALITY_ASSESSMENT.md are met. A commit is not itself a release.
+Explain breaking normative changes in the commit message and in the release notes of the tag. Do not assign a stable release version until the standards have had an independent qualified review. A commit is not itself a release.

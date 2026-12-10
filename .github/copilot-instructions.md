@@ -11,6 +11,6 @@ Follow the priority hierarchy in [README.md](../README.md). Repository instructi
 - Use [INDEX.md](../INDEX.md) to find only the standards relevant to the task, and follow the matching protocol under `15-ai-agent-protocols/`.
 - Inspect the existing repository before proposing changes. Preserve established architecture and unrelated work. Make the smallest complete, reviewable change.
 - Use MUST and SHOULD as README.md defines them. Never fabricate references, versions, standards compliance or test results, and never put credentials or real sensitive data in examples.
-- After a documentation change, run `python scripts/validate_repository.py` and `python scripts/doc_report.py` and fix what they report. Keep README.md, INDEX.md, PROGRESS.md, QUALITY_ASSESSMENT.md, REVIEW_TRACKER.md and CHANGELOG.md in step when a change affects them.
+- After a documentation change, run `python scripts/validate_repository.py` and `python scripts/doc_report.py` and fix what they report. Keep README.md and INDEX.md in step when a change affects them.
 - Commit only when authorized, with a Conventional Commit message, staging only related files after checking them for secrets. Do not rewrite history or push without separate authorization.
 - Report what changed, the checks you ran with their results, and what remains unverified. A passing validator does not establish technical accuracy.

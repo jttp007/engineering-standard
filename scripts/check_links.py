@@ -58,8 +58,7 @@ def main():
     markdown = standard_markdown_files()
     markdown += [ROOT / name for name in (
         "README.md", "AGENTS.md", "CLAUDE.md", "CODEX.md",
-        "CONTRIBUTING.md", "INDEX.md", "PROGRESS.md", "QUALITY_ASSESSMENT.md",
-        "REVIEW_TRACKER.md", "CHANGELOG.md", ".github/copilot-instructions.md",
+        "CONTRIBUTING.md", "INDEX.md", ".github/copilot-instructions.md",
     )]
     internal_errors = check_links(markdown)
     result = report("Internal Markdown link validation", internal_errors)

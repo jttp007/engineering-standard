@@ -111,7 +111,7 @@ These are lab measurements; there is no field data.
 
 ## Review
 
-- A reviewer checks each substantive claim against its cited source or its test, and records the outcome, role and date in [REVIEW_TRACKER.md](../REVIEW_TRACKER.md). A passing validator is not a review.
+- A reviewer checks each substantive claim against its cited source or its test, and records the outcome, role and date in the pull request or the page's `last_reviewed` front matter. A passing validator is not a review.
 - A page moves from `draft` to `current` only after that review. Changing the review date without reviewing is not allowed.
 - Review the Evidence section by re-running the example, or by reading the CI run for the commit it names.
 

@@ -140,40 +140,33 @@ class MeasureTests(Fixture):
 
 
 class CatalogTests(Fixture):
-    ROW = "| [Go](languages/go.md) | draft | 2026-01-01 | `READY_FOR_VALIDATION` | [go-service](../examples/go-service/README.md) |"
+    ROW = "| [Go](languages/go.md) | draft | 2026-01-01 | [go-service](../examples/go-service/README.md) |"
 
     def setUp(self) -> None:
         super().setUp()
         self.write("14-technology-standards/languages/go.md", META.format(next="2027-01-01") + "# Go\n[ex](../../examples/go-service/README.md)\n")
         self.write("14-technology-standards/languages/rust.md", META.format(next="2027-01-01").replace("t.page", "t.rust") + "# Rust\n")
-        # The first row names a similar page, so a loose match would read the wrong state.
-        self.write("REVIEW_TRACKER.md", textwrap.dedent("""\
-            | [go-services](14-technology-standards/backend/go-services.md) | draft | NEEDS_RESEARCH | LOW | x | y | z |
-            | [go](14-technology-standards/languages/go.md) | draft | READY_FOR_VALIDATION | LOW | x | y | z |
-            | [rust](14-technology-standards/languages/rust.md) | draft | NEEDS_IMPROVEMENT | LOW | x | y | z |
-            """))
 
     def catalog(self, *rows: str) -> list[str]:
-        header = "| Guide | Status | Last reviewed | Review state | Tested examples |\n| --- | --- | --- | --- | --- |\n"
+        header = "| Guide | Status | Last reviewed | Tested examples |\n| --- | --- | --- | --- |\n"
         self.write("14-technology-standards/README.md", "# Catalog\n\n" + header + "\n".join(rows) + "\n")
         return d.check_catalog()
 
-    RUST = "| [Rust](languages/rust.md) | draft | 2026-01-01 | `NEEDS_IMPROVEMENT` | none |"
+    RUST = "| [Rust](languages/rust.md) | draft | 2026-01-01 | none |"
 
     def test_a_consistent_catalog_passes(self) -> None:
         self.assertEqual(self.catalog(self.ROW, self.RUST), [])
 
     def test_each_disagreement_is_reported(self) -> None:
-        bad_go = "| [Go](languages/go.md) | current | 2025-12-31 | `VALIDATED` | none |"
+        bad_go = "| [Go](languages/go.md) | current | 2025-12-31 | none |"
         self.assertEqual(self.catalog(bad_go, self.RUST), [
             "14-technology-standards/README.md: languages/go.md status is draft, table says current",
             "14-technology-standards/README.md: languages/go.md last reviewed 2026-01-01, table says 2025-12-31",
-            "14-technology-standards/README.md: languages/go.md review state is READY_FOR_VALIDATION, table says VALIDATED",
             "14-technology-standards/README.md: languages/go.md links examples ['go-service'], table shows none",
         ])
 
     def test_missing_duplicate_and_unknown_guides_are_reported(self) -> None:
-        ghost = "| [Zig](languages/zig.md) | draft | 2026-01-01 | `READY_FOR_VALIDATION` | none |"
+        ghost = "| [Zig](languages/zig.md) | draft | 2026-01-01 | none |"
         self.assertEqual(self.catalog(self.ROW, self.ROW, ghost), [
             "14-technology-standards/README.md: languages/zig.md does not exist",
             "14-technology-standards/README.md: languages/go.md is listed 2 times",
