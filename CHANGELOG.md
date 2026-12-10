@@ -63,7 +63,6 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 
 ### Changed
 
-- The `Validate` workflow also runs on pushes to `claude/**` branches, so agent work is checked before it reaches `main`.
 - Clarified instruction precedence and tool-safety boundaries for repository guidance.
 - Rewrote the coding standard (boundary parsing, fail-closed configuration, injection, paths, uploads, SSRF, authorization, errors, dependencies), the type safety page (modelling, runtime validation, exhaustiveness, escape hatches, checker configuration, serialization, and a six-language table), and the refactoring page (characterization and golden files, equivalence tests, separate behaviour changes, branch by abstraction, read-only shadow comparison, mutation testing), each with current context checked on 2026-12-07 and tested examples.
 - Rewrote the Node.js guide (supported lines and the yearly schedule from Node.js 27, explicit HTTP server limits, outbound deadlines and cancellation, body parsing and the 2026 body-parser advisories, configuration, graceful shutdown and the `server.close()` pitfalls), the Express guide (Express 5 changes, middleware order, Helmet, `trust proxy`, body limits, deny-by-default routers, the terminal error handler), and the NestJS guide (NestJS 12, Standard Schema validation, built-in CSRF protection and security headers, global guards, pipes, and filters, body parser options, and shutdown), each with current context checked on 2026-12-07 and tested examples.

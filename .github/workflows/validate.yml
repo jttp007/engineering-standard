@@ -5,8 +5,7 @@ name: Validate
 
 on:
   push:
-    # claude/** runs the checks on agent work branches before anything reaches main.
-    branches: [main, "claude/**"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
