@@ -176,17 +176,22 @@ class CatalogTests(Fixture):
 
 class PrinciplesTests(Fixture):
     PAGE = "00-foundations/engineering-principles.md"
+    EVIDENCE = "00-foundations/principles-evidence.md"
     LABELS = ("Explanation", "Why it matters", "When it applies", "Good example", "Bad example",
               "Common mistakes", "Agent enforcement")
 
-    def principle(self, number: int, title: str, kind: str, statement: str, *, drop: str = "",
-                  evidence: str = "[standard](../a.md)") -> str:
+    def principle(self, number: int, title: str, kind: str, statement: str, *, drop: str = "") -> str:
         lines = [f"## {number}. {title}", "", f"**Kind:** {kind}. {statement}"]
         lines += [f"**{label}:** text." for label in self.LABELS]
-        lines.append(f"**Evidence:** {evidence}")
         return "\n".join(line for line in lines if not (drop and line.startswith(f"**{drop}:**"))) + "\n"
 
-    def check(self, rows: list[tuple[int, str, str]], principles: list[str]) -> list[str]:
+    def evidence(self, *sections: tuple[int, str, str]) -> None:
+        body = "".join(f"## {n}. {title}\n\n**Evidence:** {text}\n\n" for n, title, text in sections)
+        self.write(self.EVIDENCE, META.format(next="2027-01-01") + "# E\n\n" + body)
+
+    def check(self, rows: list[tuple[int, str, str]], principles: list[str], *, evidence: bool = True) -> list[str]:
+        if evidence:
+            self.evidence(*[(n, title, "[standard](../a.md)") for n, title, _ in rows])
         table = "| # | Principle | Kind |\n| --- | --- | --- |\n" + "".join(
             f"| {n} | [{title}](#{n}-x) | {kind} |\n" for n, title, kind in rows)
         self.write(self.PAGE, META.format(next="2027-01-01") + "# P\n\n" + table + "\n" + "\n".join(principles))
@@ -221,17 +226,33 @@ class PrinciplesTests(Fixture):
             self.principle(2, "Measure first", "Heuristic", "A change SHOULD state its target."),
         ]), [f"{self.PAGE}: principle 1 is a Rule, so its statement uses MUST and only MUST"])
 
-    def test_unknown_kinds_missing_lines_and_unlinked_evidence_are_reported(self) -> None:
+    def test_unknown_kinds_and_missing_lines_are_reported(self) -> None:
         rows = [(1, "Least privilege", "Rule"), (2, "Measure first", "Guideline")]
         self.assertEqual(self.check(rows, [
             self.principle(1, "Least privilege", "Rule", "Each identity MUST have only what it needs.",
-                           drop="Bad example", evidence="see the tests"),
+                           drop="Bad example"),
             self.principle(2, "Measure first", "Guideline", "A change SHOULD state its target."),
         ]), [
             f"{self.PAGE}: principle 1 needs one 'Bad example' line",
-            f"{self.PAGE}: principle 1 Evidence line links nothing",
             f"{self.PAGE}: principle 2 kind is Guideline, not Rule or Heuristic",
         ])
+
+    def test_each_principle_needs_a_linked_section_on_the_evidence_page(self) -> None:
+        rows, principles = self.good()
+        self.evidence((1, "Least privilege", "see the tests"), (3, "Ghost", "[x](../a.md)"))
+        self.assertEqual(self.check(rows, principles, evidence=False), [
+            f"{self.EVIDENCE}: principle 1 Evidence line links nothing",
+            f"{self.EVIDENCE}: no section '2. Measure first'",
+        ])
+        (self.root / self.EVIDENCE).unlink()
+        self.assertEqual(self.check(rows, principles, evidence=False), [
+            f"{self.EVIDENCE}: missing; each principle needs a section there",
+        ])
+
+    def test_a_repeated_line_is_reported(self) -> None:
+        rows, principles = self.good()
+        principles[1] += "**Bad example:** again\n"
+        self.assertEqual(self.check(rows, principles), [f"{self.PAGE}: principle 2 needs one 'Bad example' line"])
 
     def test_a_principle_without_a_kind_line_is_reported(self) -> None:
         rows, _ = self.good()
@@ -246,16 +267,12 @@ class PrinciplesTests(Fixture):
     def test_the_table_must_match_the_principles(self) -> None:
         _, principles = self.good()
         rows = [(1, "Least privilege", "Heuristic"), (3, "Ghost", "Rule")]
-        self.assertEqual(self.check(rows, principles), [
+        self.evidence((1, "Least privilege", "[x](../a.md)"), (2, "Measure first", "[x](../a.md)"))
+        self.assertEqual(self.check(rows, principles, evidence=False), [
             f"{self.PAGE}: summary row 1 says ('Least privilege', 'Heuristic'), principle says ('Least privilege', 'Rule')",
             f"{self.PAGE}: principle 2 is missing from the summary table",
             f"{self.PAGE}: summary row 3 has no principle",
         ])
-
-    def test_a_repeated_line_is_reported(self) -> None:
-        rows, principles = self.good()
-        principles[1] += "**Evidence:** [another](../b.md)\n"
-        self.assertEqual(self.check(rows, principles), [f"{self.PAGE}: principle 2 needs one 'Evidence' line"])
 
     def test_main_fails_on_a_principles_problem(self) -> None:
         with mock.patch.object(d, "check_principles", return_value=["page: problem"]), \

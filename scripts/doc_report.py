@@ -149,17 +149,18 @@ def check_catalog() -> list[str]:
 
 
 PRINCIPLES = "00-foundations/engineering-principles.md"
+PRINCIPLES_EVIDENCE = "00-foundations/principles-evidence.md"
 PRINCIPLE_HEADING = re.compile(r"^## (\d+)\. (.+)$", re.MULTILINE)
 PRINCIPLE_ROW = re.compile(r"^\| (\d+) \| \[([^\]]+)\]\(#[^)]+\) \| (\w+) \|$", re.MULTILINE)
 PRINCIPLE_LABELS = ("Kind", "Explanation", "Why it matters", "When it applies", "Good example",
-                    "Bad example", "Common mistakes", "Agent enforcement", "Evidence")
+                    "Bad example", "Common mistakes", "Agent enforcement")
 KIND_LINE = re.compile(r"^\*\*Kind:\*\* (\w+)\. (.+)$", re.MULTILINE)
 KIND_KEYWORD = {"Rule": re.compile(r"\bMUST\b"), "Heuristic": re.compile(r"\bSHOULD\b")}
 
 
-def check_principles(relative: str = PRINCIPLES) -> list[str]:
-    """Each principle says whether it is a Rule (MUST) or a Heuristic (SHOULD), links its evidence,
-    and appears in the summary table under the same title and kind."""
+def check_principles(relative: str = PRINCIPLES, evidence: str = PRINCIPLES_EVIDENCE) -> list[str]:
+    """Each principle says whether it is a Rule (MUST) or a Heuristic (SHOULD), appears in the summary
+    table under the same title and kind, and has a section with a link on the evidence page."""
     _, body = metadata_for(ROOT / relative)
     body = without_fenced_code(body)
     problems = []
@@ -187,9 +188,6 @@ def check_principles(relative: str = PRINCIPLES) -> list[str]:
         if not KIND_KEYWORD[kind].search(statement) or KIND_KEYWORD[other].search(statement):
             word = "MUST" if kind == "Rule" else "SHOULD"
             problems.append(f"{relative}: principle {number} is a {kind}, so its statement uses {word} and only {word}")
-        evidence = re.search(r"^\*\*Evidence:\*\* (.+)$", text, flags=re.MULTILINE)
-        if evidence and not re.search(r"\]\([^)]+\)", evidence.group(1)):
-            problems.append(f"{relative}: principle {number} Evidence line links nothing")
     rows = {int(number): (title, kind) for number, title, kind in PRINCIPLE_ROW.findall(body)}
     for number, title in headings:
         if number not in rows:
@@ -198,6 +196,23 @@ def check_principles(relative: str = PRINCIPLES) -> list[str]:
             problems.append(f"{relative}: summary row {number} says {rows[number]}, principle says {(title, kinds.get(number))}")
     for number in sorted(set(rows) - {n for n, _ in headings}):
         problems.append(f"{relative}: summary row {number} has no principle")
+    problems.extend(_check_principles_evidence(headings, evidence))
+    return problems
+
+
+def _check_principles_evidence(headings: list[tuple[int, str]], evidence: str) -> list[str]:
+    path = ROOT / evidence
+    if not path.is_file():
+        return [f"{evidence}: missing; each principle needs a section there"]
+    _, body = metadata_for(path)
+    body = without_fenced_code(body)
+    problems = []
+    for number, title in headings:
+        text = section(body, f"{number}. {title}")
+        if not text.strip():
+            problems.append(f"{evidence}: no section '{number}. {title}'")
+        elif not re.search(r"^\*\*Evidence:\*\* .*\]\([^)]+\)", text, flags=re.MULTILINE):
+            problems.append(f"{evidence}: principle {number} Evidence line links nothing")
     return problems
 
 
