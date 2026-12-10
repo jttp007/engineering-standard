@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_demo/src/api.dart';
 import 'package:flutter_demo/src/projects_page.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 
@@ -59,7 +59,7 @@ void main() {
       await tester.pump();
       expect(
         tester.getSemantics(find.text('We could not reach the server.')),
-        containsSemantics(isLiveRegion: true),
+        isSemantics(isLiveRegion: true),
       );
 
       await tester.tap(find.widgetWithText(FilledButton, 'Try again'));

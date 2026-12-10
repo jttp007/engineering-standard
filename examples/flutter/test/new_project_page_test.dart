@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_demo/src/api.dart';
 import 'package:flutter_demo/src/new_project_page.dart';
 import 'package:flutter_demo/src/validation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fakes.dart';
 
@@ -117,7 +117,7 @@ void main() {
     await tester.pump();
     expect(
       tester.getSemantics(find.text('The server took too long to answer.')),
-      containsSemantics(isLiveRegion: true),
+      isSemantics(isLiveRegion: true),
     );
     expect(find.text('Enter a project name.'), findsNothing);
     handle.dispose();

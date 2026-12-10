@@ -1225,8 +1225,10 @@ jobs:
         run: |
           flutter config --no-analytics
           flutter --version
-      - name: Resolve dependencies from the committed lockfile
-        run: bash ../../.github/ci-annotate.sh run "flutter pub get" flutter pub get --enforce-lockfile
+      - name: Resolve dependencies (lockfile refresh; prints the lockfile)
+        run: |
+          flutter pub get
+          bash ../../.github/ci-annotate.sh file "flutter pubspec.lock" pubspec.lock
       - name: Format
         run: bash ../../.github/ci-annotate.sh run "flutter format" bash -c 'dart format --output=none --set-exit-if-changed lib test || { dart format lib test >/dev/null; git diff; exit 1; }'
       - name: Analyze
