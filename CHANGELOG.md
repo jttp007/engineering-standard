@@ -59,6 +59,7 @@ Changes to this repository are recorded here. Dates use ISO 8601. Published rele
 - `scripts/doc_report.py`: documentation measures (Evidence sections, links to tested examples, dated and versioned references, uppercase BCP 14 keywords, overdue reviews) and a check that fails when an example README names a missing script or file or a Recommended practices section uses a mandatory keyword; 9 tests; a CI step in the `standards` job.
 - `examples/git-workflow` with 46 tests: real Git in isolated repositories (secrets in history, refused non-fast-forward pushes, `--force-with-lease`, squash versus merge ancestry, merge reverts, bisect, GnuPG signatures, `.gitignore`), a Conventional Commits 1.0.0 parser with a Semantic Versioning 2.0.0 bump, and a credential-scanning pre-receive hook; and `git-workflow-examples` CI jobs on Python 3.12 and 3.14.
 - A Phase 8 entry in the progress tracker for later work on payments and money transactions (Panama and worldwide) and on domains, DNS, and hosting (Cloudflare, AWS, Google Cloud). Nothing in it is built yet.
+- A `mobile` category in the technology standards with React Native and Flutter guides, and a Dart language guide. `examples/react-native` (67 Jest tests on React Native 0.88.2 with React Native Testing Library), `examples/flutter` (58 unit and widget tests on Flutter 3.50.2 with `material_ui`), and a Dart folder in `examples/languages` (39 tests, including the shared vectors), each with a CI job; the Flutter job installs the SDK from the verified 3.50.2 tag.
 
 ### Changed
 

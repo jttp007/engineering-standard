@@ -1,10 +1,10 @@
 # Language examples
 
-Executable evidence for the language guides: [TypeScript](../../14-technology-standards/languages/typescript.md), [JavaScript](../../14-technology-standards/languages/javascript.md), [Python](../../14-technology-standards/languages/python.md), [Bash](../../14-technology-standards/languages/bash.md), [Go](../../14-technology-standards/languages/go.md), [Rust](../../14-technology-standards/languages/rust.md), [Java](../../14-technology-standards/languages/java.md), [PHP](../../14-technology-standards/languages/php.md), [C#](../../14-technology-standards/languages/csharp.md), and [SQL](../../14-technology-standards/languages/sql.md).
+Executable evidence for the language guides: [TypeScript](../../14-technology-standards/languages/typescript.md), [JavaScript](../../14-technology-standards/languages/javascript.md), [Python](../../14-technology-standards/languages/python.md), [Bash](../../14-technology-standards/languages/bash.md), [Go](../../14-technology-standards/languages/go.md), [Rust](../../14-technology-standards/languages/rust.md), [Java](../../14-technology-standards/languages/java.md), [PHP](../../14-technology-standards/languages/php.md), [C#](../../14-technology-standards/languages/csharp.md), [Dart](../../14-technology-standards/languages/dart.md), and [SQL](../../14-technology-standards/languages/sql.md).
 
 ## Shared test vectors
 
-`vectors/create-user.json` holds 28 cases for one small rule set: parse an untrusted "create user" payload into a typed value or a fixed-order list of field errors. Eight languages (TypeScript, JavaScript, Python, Go, Rust, Java, C#, and PHP) implement the rules and run the same file, so the implementations cannot drift apart.
+`vectors/create-user.json` holds 28 cases for one small rule set: parse an untrusted "create user" payload into a typed value or a fixed-order list of field errors. Nine languages (TypeScript, JavaScript, Python, Go, Rust, Java, C#, PHP, and Dart) implement the rules and run the same file, so the implementations cannot drift apart.
 
 The rules:
 
@@ -30,11 +30,12 @@ Vectors added during this work found real bugs: three "`null` is not missing" ve
 | `java` | `javac -Xlint:all -Werror` (release 25); JUnit 6 parameterized vectors; sealed `Result` records; code points versus UTF-16 units; `strip()` missing U+00A0; `readAtMost` with `readNBytes`. Jackson is test-only. | 34 |
 | `php` | PHPStan level `max` on `src` and `tests`; PHPUnit 12 strict mode; shared vectors decoded as objects; associative decoding cannot tell `{}` from `[]`; `mb_strlen` versus `strlen`; `trim()` missing U+00A0. | 31 |
 | `csharp` | .NET 10 with nullable, warnings as errors, `latest-recommended` analyzers, and code style in build; xUnit v3 on Microsoft.Testing.Platform; shared vectors; `ReadAtMostAsync` with an endless stream, cancellation, and no overflow at `int.MaxValue`. | 34 |
+| `dart` | `dart format`, `dart analyze --fatal-infos` with `strict-casts`, `strict-inference`, `strict-raw-types` and extra lints (`unawaited_futures`, `cancel_subscriptions`, and others); shared vectors with a `sealed` result and an exhaustive `switch`; `containsKey` to tell a missing key from `null`; runes versus UTF-16 units; `readAtMost` on a `Stream` that cancels the subscription at the limit or the deadline. | 39 (`dart test`: 28 vectors, 4 more parser tests, 7 for `readAtMost`) |
 | `sql` | SQLite `STRICT` schema with `CHECK`, `UNIQUE`, and foreign keys; named queries all parsed in a test; injection, `NULL` and `NOT IN`, `LEFT JOIN` counts, integer division, keyset pagination, upsert, window function, index use, foreign-key `PRAGMA` behavior; Ruff and `mypy --strict` on the tests. | 15 (pytest) |
 
 ## Run it
 
-Node.js 22.18 or newer, Python 3.12 or newer, Bash 4.4 or newer, Go 1.26 or newer, Rust 1.90 or newer, JDK 25 with Maven 3.9, PHP 8.3 or newer with Composer, and the .NET 10 SDK.
+Node.js 22.18 or newer, Python 3.12 or newer, Bash 4.4 or newer, Go 1.26 or newer, Rust 1.90 or newer, JDK 25 with Maven 3.9, PHP 8.3 or newer with Composer, the .NET 10 SDK, and the Dart 3.14 SDK.
 
 ```bash
 cd examples/languages/typescript && npm ci && npm run check
@@ -53,6 +54,7 @@ cd ../rust && cargo fmt --check && cargo clippy --locked --all-targets -- -D war
 cd ../java && mvn -B verify
 cd ../php && composer install && composer check
 cd ../csharp && dotnet test --solution LangDemo.slnx
+cd ../dart && dart pub get --enforce-lockfile && dart format --output=none --set-exit-if-changed . && dart analyze --fatal-infos && dart test
 ```
 
 ## Recorded result
@@ -67,6 +69,8 @@ On 2026-12-07 on Linux:
 - Oracle JDK 25.0.5.1 with Maven 3.9.11: 34 passed with `-Xlint:all -Werror`.
 - PHP 8.3.6: 31 passed (PHPUnit 12.5.47); PHPStan 2.4.0 level `max` reports no errors.
 - .NET SDK 10.0.115 (runtime 10.0.15): 34 passed; `dotnet list package --vulnerable` reports none.
+
+Dart was added on 2026-12-09 and runs in CI only (Dart 3.14.3 on Linux; no local Dart SDK was used): the `Dart example` job passed format, analysis and all 39 tests at commit 824a44b. Its first CI run failed only on formatting, because Dart 3.14's formatter splits some lines differently from the code as written; the formatted code and the lockfile produced by CI are committed.
 
 Mutations tried, each of which failed as intended:
 
