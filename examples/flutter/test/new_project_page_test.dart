@@ -17,10 +17,7 @@ Future<void> _open(
 );
 
 Future<void> _fill(WidgetTester tester, String name, String budget) async {
-  await tester.enterText(
-    find.widgetWithText(TextField, 'Project name'),
-    name,
-  );
+  await tester.enterText(find.widgetWithText(TextField, 'Project name'), name);
   await tester.enterText(
     find.widgetWithText(TextField, 'Budget in US dollars'),
     budget,
@@ -30,31 +27,32 @@ Future<void> _fill(WidgetTester tester, String name, String budget) async {
 final _submit = find.widgetWithText(FilledButton, 'Create project');
 
 void main() {
-  testWidgets('checks the fields first, then focuses a summary of the problems', (
-    tester,
-  ) async {
-    final api = FakeApi();
-    await _open(tester, api);
-    await _fill(tester, ' ', '12,50');
-    await tester.tap(_submit);
-    await tester.pump();
-    await tester.pump();
+  testWidgets(
+    'checks the fields first, then focuses a summary of the problems',
+    (tester) async {
+      final api = FakeApi();
+      await _open(tester, api);
+      await _fill(tester, ' ', '12,50');
+      await tester.tap(_submit);
+      await tester.pump();
+      await tester.pump();
 
-    expect(find.text('There are 2 problems'), findsOneWidget);
-    expect(find.text('Project name: Enter a project name.'), findsOneWidget);
-    expect(
-      find.text(
-        'Budget in US dollars: Enter an amount such as 1250 or 1250.50.',
-      ),
-      findsOneWidget,
-    );
-    // Each field shows its own error too.
-    expect(find.text('Enter a project name.'), findsOneWidget);
-    expect(FocusManager.instance.primaryFocus?.debugLabel, 'error summary');
-    expect(api.createCalls, isEmpty);
-    // What the user typed is kept.
-    expect(find.text('12,50'), findsOneWidget);
-  });
+      expect(find.text('There are 2 problems'), findsOneWidget);
+      expect(find.text('Project name: Enter a project name.'), findsOneWidget);
+      expect(
+        find.text(
+          'Budget in US dollars: Enter an amount such as 1250 or 1250.50.',
+        ),
+        findsOneWidget,
+      );
+      // Each field shows its own error too.
+      expect(find.text('Enter a project name.'), findsOneWidget);
+      expect(FocusManager.instance.primaryFocus?.debugLabel, 'error summary');
+      expect(api.createCalls, isEmpty);
+      // What the user typed is kept.
+      expect(find.text('12,50'), findsOneWidget);
+    },
+  );
 
   testWidgets('sends the parsed input and hands the created project on', (
     tester,
@@ -125,26 +123,27 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('ignores a second tap in the same frame and disables the button', (
-    tester,
-  ) async {
-    final api = FakeApi();
-    await _open(tester, api);
-    await _fill(tester, 'Apollo', '10');
-    // Two taps without a frame in between: the button is not rebuilt yet.
-    await tester.tap(_submit);
-    await tester.tap(_submit);
-    expect(api.createCalls, hasLength(1));
-    await tester.pump();
-    final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Creating…'),
-    );
-    expect(button.onPressed, isNull);
+  testWidgets(
+    'ignores a second tap in the same frame and disables the button',
+    (tester) async {
+      final api = FakeApi();
+      await _open(tester, api);
+      await _fill(tester, 'Apollo', '10');
+      // Two taps without a frame in between: the button is not rebuilt yet.
+      await tester.tap(_submit);
+      await tester.tap(_submit);
+      expect(api.createCalls, hasLength(1));
+      await tester.pump();
+      final button = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Creating…'),
+      );
+      expect(button.onPressed, isNull);
 
-    api.createCalls.single.$2.complete(project);
-    await tester.pump();
-    expect(tester.widget<FilledButton>(_submit).onPressed, isNotNull);
-  });
+      api.createCalls.single.$2.complete(project);
+      await tester.pump();
+      expect(tester.widget<FilledButton>(_submit).onPressed, isNotNull);
+    },
+  );
 
   testWidgets('does not report a result after the page is gone', (
     tester,

@@ -1195,10 +1195,8 @@ jobs:
       - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b # v1.8.2
         with:
           sdk: "3.14.3"
-      - name: Resolve dependencies (first run; prints the lockfile)
-        run: |
-          dart pub get
-          bash ../../../.github/ci-annotate.sh file "dart pubspec.lock" pubspec.lock
+      - name: Resolve dependencies from the committed lockfile
+        run: bash ../../../.github/ci-annotate.sh run "dart pub get" dart pub get --enforce-lockfile
       - name: Format
         run: bash ../../../.github/ci-annotate.sh run "dart format" bash -c 'dart format --output=none --set-exit-if-changed . || { dart format . >/dev/null; git diff; exit 1; }'
       - name: Analyze
@@ -1227,10 +1225,8 @@ jobs:
         run: |
           flutter config --no-analytics
           flutter --version
-      - name: Resolve dependencies (first run; prints the lockfile)
-        run: |
-          flutter pub get
-          bash ../../.github/ci-annotate.sh file "flutter pubspec.lock" pubspec.lock
+      - name: Resolve dependencies from the committed lockfile
+        run: bash ../../.github/ci-annotate.sh run "flutter pub get" flutter pub get --enforce-lockfile
       - name: Format
         run: bash ../../.github/ci-annotate.sh run "flutter format" bash -c 'dart format --output=none --set-exit-if-changed lib test || { dart format lib test >/dev/null; git diff; exit 1; }'
       - name: Analyze

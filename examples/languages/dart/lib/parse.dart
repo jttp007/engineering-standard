@@ -136,6 +136,8 @@ Object _parseDisplayName(Object? raw) {
   if (_control.hasMatch(name)) {
     return const FieldError('displayName', 'invalid_characters');
   }
-  if (name.runes.length > 80) return const FieldError('displayName', 'too_long');
+  if (name.runes.length > 80) {
+    return const FieldError('displayName', 'too_long');
+  }
   return name;
 }

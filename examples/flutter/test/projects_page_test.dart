@@ -15,9 +15,8 @@ Widget _app(
   double textScale = 1,
 }) => MaterialApp(
   builder: (context, child) => MediaQuery(
-    data: MediaQuery.of(
-      context,
-    ).copyWith(textScaler: TextScaler.linear(textScale)),
+    data: MediaQuery.of(context)
+        .copyWith(textScaler: TextScaler.linear(textScale)),
     child: child!,
   ),
   home: ProjectsPage(
@@ -45,31 +44,35 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('shows the error in a live region with a retry that loads again', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    final api = FakeApi();
-    await tester.pumpWidget(_app(api));
-    api.listCalls.single.completeError(
-      const ApiException(ApiErrorKind.network, 'We could not reach the server.'),
-    );
-    await tester.pump();
-    expect(
-      tester.getSemantics(find.text('We could not reach the server.')),
-      containsSemantics(isLiveRegion: true),
-    );
+  testWidgets(
+    'shows the error in a live region with a retry that loads again',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      final api = FakeApi();
+      await tester.pumpWidget(_app(api));
+      api.listCalls.single.completeError(
+        const ApiException(
+          ApiErrorKind.network,
+          'We could not reach the server.',
+        ),
+      );
+      await tester.pump();
+      expect(
+        tester.getSemantics(find.text('We could not reach the server.')),
+        containsSemantics(isLiveRegion: true),
+      );
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
-    await tester.pump();
-    expect(api.listCalls, hasLength(2));
-    expect(find.bySemanticsLabel('Loading projects'), findsOneWidget);
-    api.listCalls.last.complete([project]);
-    await tester.pump();
-    expect(find.text('Apollo'), findsOneWidget);
-    expect(find.text('We could not reach the server.'), findsNothing);
-    handle.dispose();
-  });
+      await tester.tap(find.widgetWithText(FilledButton, 'Try again'));
+      await tester.pump();
+      expect(api.listCalls, hasLength(2));
+      expect(find.bySemanticsLabel('Loading projects'), findsOneWidget);
+      api.listCalls.last.complete([project]);
+      await tester.pump();
+      expect(find.text('Apollo'), findsOneWidget);
+      expect(find.text('We could not reach the server.'), findsNothing);
+      handle.dispose();
+    },
+  );
 
   testWidgets('shows a generic message for errors that are not API errors', (
     tester,

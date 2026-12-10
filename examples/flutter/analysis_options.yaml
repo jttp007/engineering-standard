@@ -1,6 +1,8 @@
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
+  exclude:
+    - build/**
   language:
     # No implicit downcasts from dynamic, no inference to dynamic, no raw generic types.
     strict-casts: true

@@ -61,66 +61,75 @@ void main() {
     );
   });
 
-  test('sends the token as a Bearer header, and none without a token', () async {
-    final seen = <http.Request>[];
-    Future<http.Response> handler(http.Request request) async {
-      seen.add(request);
-      return _json({
-        'projects': [_projectJson],
-      });
-    }
+  test(
+    'sends the token as a Bearer header, and none without a token',
+    () async {
+      final seen = <http.Request>[];
+      Future<http.Response> handler(http.Request request) async {
+        seen.add(request);
+        return _json({
+          'projects': [_projectJson],
+        });
+      }
 
-    final projects = await _api(handler).listProjects();
-    expect(projects.single.name, 'Apollo');
-    expect(seen.single.url, Uri.parse('https://api.example.com/projects'));
-    expect(seen.single.headers['Authorization'], 'Bearer token-123');
+      final projects = await _api(handler).listProjects();
+      expect(projects.single.name, 'Apollo');
+      expect(seen.single.url, Uri.parse('https://api.example.com/projects'));
+      expect(seen.single.headers['Authorization'], 'Bearer token-123');
 
-    await _api(handler, token: null).listProjects();
-    expect(seen.last.headers.containsKey('Authorization'), isFalse);
-  });
+      await _api(handler, token: null).listProjects();
+      expect(seen.last.headers.containsKey('Authorization'), isFalse);
+    },
+  );
 
-  test('treats an answer of the wrong shape as an error, not as data', () async {
-    final wrongType = await _failure(
-      _api(
-        (_) async => _json({
-          'projects': [
-            {..._projectJson, 'budgetMinor': '1250'},
-          ],
-        }),
-      ).listProjects(),
-    );
-    expect(wrongType.kind, ApiErrorKind.invalidResponse);
+  test(
+    'treats an answer of the wrong shape as an error, not as data',
+    () async {
+      final wrongType = await _failure(
+        _api(
+          (_) async => _json({
+            'projects': [
+              {..._projectJson, 'budgetMinor': '1250'},
+            ],
+          }),
+        ).listProjects(),
+      );
+      expect(wrongType.kind, ApiErrorKind.invalidResponse);
 
-    final badId = await _failure(
-      _api(
-        (_) async => _json({
-          'projects': [
-            {..._projectJson, 'id': '../admin'},
-          ],
-        }),
-      ).listProjects(),
-    );
-    expect(badId.kind, ApiErrorKind.invalidResponse);
+      final badId = await _failure(
+        _api(
+          (_) async => _json({
+            'projects': [
+              {..._projectJson, 'id': '../admin'},
+            ],
+          }),
+        ).listProjects(),
+      );
+      expect(badId.kind, ApiErrorKind.invalidResponse);
 
-    final notJson = await _failure(
-      _api((_) async => http.Response('<html>', 200)).listProjects(),
-    );
-    expect(notJson.kind, ApiErrorKind.invalidResponse);
-  });
+      final notJson = await _failure(
+        _api((_) async => http.Response('<html>', 200)).listProjects(),
+      );
+      expect(notJson.kind, ApiErrorKind.invalidResponse);
+    },
+  );
 
-  test('turns 401 into a sign-in-again error and others into http errors', () async {
-    final unauthorized = await _failure(
-      _api((_) async => _json({}, 401)).listProjects(),
-    );
-    expect(unauthorized.kind, ApiErrorKind.unauthorized);
+  test(
+    'turns 401 into a sign-in-again error and others into http errors',
+    () async {
+      final unauthorized = await _failure(
+        _api((_) async => _json({}, 401)).listProjects(),
+      );
+      expect(unauthorized.kind, ApiErrorKind.unauthorized);
 
-    final server = await _failure(
-      _api((_) async => _json({}, 503)).listProjects(),
-    );
-    expect(server.kind, ApiErrorKind.http);
-    expect(server.status, 503);
-    expect(server.message, 'The server answered 503.');
-  });
+      final server = await _failure(
+        _api((_) async => _json({}, 503)).listProjects(),
+      );
+      expect(server.kind, ApiErrorKind.http);
+      expect(server.status, 503);
+      expect(server.message, 'The server answered 503.');
+    },
+  );
 
   test('sends the budget as decimal text and maps 422 field errors', () async {
     late http.Request sent;
@@ -142,18 +151,16 @@ void main() {
   });
 
   test('returns the created project', () async {
-    final created = await _api(
-      (_) async => _json(_projectJson, 201),
-    ).createProject(const ProjectInput(name: 'Apollo', budgetMinor: 125050));
+    final created = await _api((_) async => _json(_projectJson, 201))
+        .createProject(const ProjectInput(name: 'Apollo', budgetMinor: 125050));
     expect(created.id, _projectJson['id']);
     expect(created.createdAt, DateTime.utc(2026, 12, 9, 10));
   });
 
   test('tells a network failure from a deadline', () async {
     final offline = await _failure(
-      _api(
-        (_) async => throw http.ClientException('Connection refused'),
-      ).listProjects(),
+      _api((_) async => throw http.ClientException('Connection refused'))
+          .listProjects(),
     );
     expect(offline.kind, ApiErrorKind.network);
 

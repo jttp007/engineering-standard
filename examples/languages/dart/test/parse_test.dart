@@ -5,9 +5,9 @@ import 'package:lang_demo/parse.dart';
 import 'package:test/test.dart';
 
 void main() {
-  final vectors =
-      jsonDecode(File('../vectors/create-user.json').readAsStringSync())
-          as List<Object?>;
+  final vectors = jsonDecode(
+    File('../vectors/create-user.json').readAsStringSync(),
+  ) as List<Object?>;
 
   test('reads all shared vectors', () {
     expect(vectors, hasLength(28));
@@ -30,8 +30,9 @@ void main() {
           }
         } else {
           final expected = [
-            for (final error in (vector['errors'] as List<Object?>)
-                .cast<Map<String, Object?>>())
+            for (final error
+                in (vector['errors'] as List<Object?>)
+                    .cast<Map<String, Object?>>())
               FieldError(error['field'] as String, error['code'] as String),
           ];
           expect(result, isA<Invalid>());
@@ -45,7 +46,9 @@ void main() {
     test('a map that did not come from jsonDecode is not an object', () {
       // Map<Object, Object?> is not Map<String, Object?>, even with string keys.
       final result = parseCreateUser(<Object, Object?>{'email': 'a@b.co'});
-      expect((result as Invalid).errors, [const FieldError(r'$', 'not_object')]);
+      expect((result as Invalid).errors, [
+        const FieldError(r'$', 'not_object'),
+      ]);
     });
 
     test('length counts runes, not UTF-16 code units', () {

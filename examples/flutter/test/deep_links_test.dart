@@ -37,8 +37,11 @@ void main() {
     'standardapp://projects/${'a' * 2048}',
     'standardapp://projects?ref=${'a' * 2048}',
   ]) {
-    test('ignores ${link.length > 80 ? '${link.substring(0, 80)}…' : link}', () {
-      expect(parseDeepLink(link), isNull);
-    });
+    test(
+      'ignores ${link.length > 80 ? '${link.substring(0, 80)}…' : link}',
+      () {
+        expect(parseDeepLink(link), isNull);
+      },
+    );
   }
 }

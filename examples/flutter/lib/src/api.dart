@@ -27,12 +27,14 @@ final class Project {
   /// null when a field is missing or has the wrong type, instead of failing
   /// later with a TypeError from a cast somewhere in the UI.
   static Project? fromJson(Object? json) {
-    if (json case {
-      'id': final String id,
-      'name': final String name,
-      'budgetMinor': final int budgetMinor,
-      'createdAt': final String createdAt,
-    } when _uuid.hasMatch(id)) {
+    if (json
+        case {
+          'id': final String id,
+          'name': final String name,
+          'budgetMinor': final int budgetMinor,
+          'createdAt': final String createdAt,
+        }
+        when _uuid.hasMatch(id)) {
       final created = DateTime.tryParse(createdAt);
       if (created == null) return null;
       return Project(

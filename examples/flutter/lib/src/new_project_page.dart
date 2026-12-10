@@ -5,7 +5,10 @@ import 'package:flutter/material.dart';
 import 'api.dart';
 import 'validation.dart';
 
-const _labels = {Field.name: 'Project name', Field.budget: 'Budget in US dollars'};
+const _labels = {
+  Field.name: 'Project name',
+  Field.budget: 'Budget in US dollars',
+};
 
 class NewProjectPage extends StatefulWidget {
   const NewProjectPage({super.key, required this.api, required this.onCreated});
