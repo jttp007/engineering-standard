@@ -13,7 +13,7 @@ Make change history reviewable, recoverable and traceable to releases, without p
 
 ## Scope
 
-Covers commits and pull requests, branching and merge strategies, protecting shared history, secrets in history, commit message conventions, versioning and changelogs, signed commits, and review and release. Pipelines and supply-chain controls are in [CI pipelines and supply chain](../07-devops/ci-and-supply-chain.md); deployment and rollback are in [release and rollback](../07-devops/release-and-rollback.md). How AI agents in this repository may commit and push is set by [AGENTS.md](../AGENTS.md) and [CONTRIBUTING.md](../CONTRIBUTING.md).
+Covers commits and pull requests, branching and merge strategies, protecting shared history, secrets in history, commit message conventions, versioning and changelogs, signed commits, and review and release. Pipelines and supply-chain controls are in [CI pipelines and supply chain](../07-devops/ci-and-supply-chain.md); deployment and rollback are in [release and rollback](../07-devops/release-and-rollback.md). How people review pull requests (turnaround, comments, approval rules, code owners) is in [code review](code-review.md). How AI agents in this repository may commit and push is set by [AGENTS.md](../AGENTS.md) and [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Engineering principles
 

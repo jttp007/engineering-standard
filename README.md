@@ -32,7 +32,7 @@ See [INDEX.md](INDEX.md) for task-to-standard routing, lifecycle coverage, and c
 
 ## Current status
 
-The current inventory has 137 standards pages; each page's `status` and `last_reviewed` front matter record its content status and review date, and neither means independent validation. Git history records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+The current inventory has 143 standards pages; each page's `status` and `last_reviewed` front matter record its content status and review date, and neither means independent validation. Git history records repository changes; release versioning and maintenance rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Keep it current
 

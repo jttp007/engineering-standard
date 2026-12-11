@@ -20,7 +20,7 @@ Make security a lifecycle property, from requirements and design through operati
 - Classify data and minimize collection, retention, replication, telemetry, and access. Protect data in transit and at rest according to threat, contractual obligations, and recovery needs. Define key ownership and backup/deletion behavior. Card payments follow [payment card security](payment-card-security.md).
 - Protect secrets and workload identities through least privilege, approved storage, access audit, rotation/revocation, and exposure response. Keep credentials out of source, images, client bundles, logs, and support artifacts; see [secrets management](secrets-management.md).
 - Build and release traceable artifacts from reviewed source and controlled dependencies. Review dependency provenance and advisories; scan code, secrets, infrastructure, and images where those artifacts exist. Assign and verify remediation through [vulnerability management](vulnerability-management.md).
-- Log security-relevant decisions and operational signals with privacy, integrity, retention, access, alert, and incident requirements. Never log credentials, raw tokens, or unnecessary sensitive payloads.
+- Log security-relevant decisions and operational signals with privacy, integrity, retention, access, alert, and incident requirements. Never log credentials, raw tokens, or unnecessary sensitive payloads. Handle personal data as in [privacy and personal data](privacy-and-personal-data.md).
 - Maintain tested response, continuity, backup/restore, key compromise, identity recovery, and secure deletion processes. Security does not end at deployment.
 
 ## Frameworks and applicability
