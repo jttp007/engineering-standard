@@ -28,6 +28,7 @@ Applies to web user interfaces built with HTML, CSS, and JavaScript or TypeScrip
 | Breakpoints, reflow, browser support, progressive enhancement | [Responsive design and browser compatibility](responsive-design-and-browser-compatibility.md) |
 | Translations, plurals, number, money, and date formatting, time zones, right-to-left | [Internationalization and localization](internationalization-and-localization.md) |
 | Public pages in search results and link previews: status codes, canonical URLs, sitemaps, hreflang | [SEO and discoverability](seo-and-discoverability.md) |
+| Icons and visual assets, page shell and navigation, sign-in pages, home pages, search, and which pattern to use for dialogs, menus, toasts, and tables | [UI patterns and page recipes](ui-patterns-and-page-recipes.md) |
 | Build tooling, dev server, environment variables, bundle output | [Vite](../14-technology-standards/frontend/vite.md) |
 | Framework-specific rules | [React](../14-technology-standards/frontend/react.md), [Next.js](../14-technology-standards/frontend/nextjs.md), [Vue](../14-technology-standards/frontend/vue.md), [Angular](../14-technology-standards/frontend/angular.md), [Svelte](../14-technology-standards/frontend/svelte.md) |
 
