@@ -2,14 +2,13 @@
 """Set up a new project to follow The Engineering Standard.
 
 Writes AGENTS.md and CLAUDE.md into the target project, linking to the standard through the path
-where the project keeps it (a Git submodule by default, or a sibling clone). The files name no
+where the project keeps it (a sibling clone, ../engineering-standard, by default). The files name no
 stack: the project records its own stack in AGENTS.md. None of the standard's own maintenance files
 (trackers, validators, examples) is copied.
 
 Examples:
-  python starter-kit/new_project.py ../my-app --name "My App" --add-submodule <url-of-the-standard>
-  python starter-kit/new_project.py ../my-app --name "My App" \\
-      --standard-path ../engineering-standard          # a sibling clone instead of a submodule
+  python starter-kit/new_project.py ../my-app --name "My App"
+  python starter-kit/new_project.py ../my-app --name "My App" --standard-path ../tools/engineering-standard
 
 Standard library only; Python 3.10 or newer.
 """
@@ -18,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,7 +24,7 @@ from pathlib import Path
 KIT = Path(__file__).resolve().parent
 STANDARD = KIT.parent
 TEMPLATES = KIT / "template"
-DEFAULT_STANDARD_PATH = ".standards/engineering-standard"
+DEFAULT_STANDARD_PATH = "../engineering-standard"
 PLACEHOLDER = re.compile(r"\{\{([A-Z_]+)\}\}")
 
 
@@ -85,22 +83,12 @@ def write(files: dict[Path, str]) -> None:
         path.write_text(text, encoding="utf-8", newline="\n")
 
 
-def add_submodule(target: Path, url: str, standard_path: str) -> None:
-    if not (target / ".git").exists():
-        raise KitError(f"{target} is not a Git repository; run 'git init' there first")
-    if (target / standard_path).exists():
-        raise KitError(f"{standard_path} already exists in {target}")
-    subprocess.run(["git", "-C", str(target), "submodule", "add", "--", url, standard_path], check=True)
-
-
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("target", nargs="?", type=Path, help="the new project's root folder")
     parser.add_argument("--name", help="project name used in the generated files")
     parser.add_argument("--standard-path", default=DEFAULT_STANDARD_PATH,
                         help=f"where the project keeps the standard, relative to its root (default {DEFAULT_STANDARD_PATH})")
-    parser.add_argument("--add-submodule", metavar="URL",
-                        help="also run 'git submodule add URL <standard-path>' in the target")
     parser.add_argument("--force", action="store_true", help="overwrite files that already exist")
     args = parser.parse_args(argv)
 
@@ -111,17 +99,15 @@ def main(argv: list[str] | None = None) -> int:
         if not args.target.is_dir():
             raise KitError(f"{args.target} is not a folder")
         files = plan(args.target, choice, force=args.force)
-        if args.add_submodule:
-            add_submodule(args.target, args.add_submodule, choice.standard_path)
         write(files)
-    except (KitError, subprocess.CalledProcessError) as error:
+    except KitError as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
     for path in files:
         print(f"wrote {path.relative_to(args.target).as_posix()}")
     if not (args.target / choice.standard_path).exists():
-        print(f"\nThe links point to {choice.standard_path}, which does not exist yet. Add the standard there,")
-        print(f"for example: git submodule add <url-of-the-standard> {choice.standard_path}")
+        print(f"\nThe links point to {choice.standard_path}, which does not exist yet. Clone the standard there,")
+        print(f"for example: git clone https://github.com/jttp007/engineering-standard.git {choice.standard_path}")
     print("\nNext: fill in 'Project specifics' in AGENTS.md, then commit the files.")
     return 0
 
