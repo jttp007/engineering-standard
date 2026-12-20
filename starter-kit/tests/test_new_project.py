@@ -4,14 +4,11 @@ from __future__ import annotations
 
 import contextlib
 import io
-import os
 import re
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import new_project as kit  # noqa: E402
@@ -77,14 +74,8 @@ class GeneratedFilesTests(Project):
         self.assertIn("# Demo Shop: agent instructions", self.read("AGENTS.md"))
         self.assertIn("- Stack and versions:", self.read("AGENTS.md"), "the project records its own stack")
 
-    def test_every_link_resolves_with_the_standard_as_a_submodule(self) -> None:
-        self.generate()
-        (self.project / ".standards").mkdir()
-        (self.project / ".standards" / "engineering-standard").symlink_to(kit.STANDARD, target_is_directory=True)
-        self.assertEqual(self.broken_links(), [])
-
     def test_every_link_resolves_with_a_sibling_clone(self) -> None:
-        self.generate("--standard-path", "../engineering-standard")
+        self.generate()
         (self.root / "engineering-standard").symlink_to(kit.STANDARD, target_is_directory=True)
         self.assertEqual(self.broken_links(), [])
         self.assertIn("](../engineering-standard/INDEX.md)", self.read("CLAUDE.md"))
@@ -132,40 +123,6 @@ class SafetyTests(Project):
     def test_the_target_must_be_a_folder(self) -> None:
         code, _, err = run(str(self.root / "missing"), "--name", "Demo")
         self.assertEqual((code, "is not a folder" in err), (2, True))
-
-    def test_add_submodule_refuses_an_existing_standard_folder(self) -> None:
-        subprocess.run(["git", "init", "-q", str(self.project)], check=True)
-        (self.project / ".standards/engineering-standard").mkdir(parents=True)
-        code, _, err = self.generate("--add-submodule", "https://example.test/x.git")
-        self.assertEqual((code, "already exists" in err), (2, True))
-        self.assertFalse((self.project / "AGENTS.md").exists())
-
-    def test_add_submodule_needs_a_git_repository(self) -> None:
-        code, _, err = self.generate("--add-submodule", "https://example.test/x.git")
-        self.assertEqual(code, 2)
-        self.assertIn("not a Git repository", err)
-        self.assertEqual(self.written(), set())
-
-
-class SubmoduleTests(Project):
-    def test_add_submodule_adds_the_standard_at_the_chosen_path(self) -> None:
-        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.test", "-c", "commit.gpgsign=false",
-               "-c", "protocol.file.allow=always"]
-        origin = self.root / "origin"
-        origin.mkdir()
-        subprocess.run(git + ["init", "-q", str(origin)], check=True)
-        (origin / "INDEX.md").write_text("# Index\n")
-        (origin / "README.md").write_text("# Readme\n")
-        subprocess.run(git + ["-C", str(origin), "add", "."], check=True)
-        subprocess.run(git + ["-C", str(origin), "commit", "-q", "-m", "init"], check=True)
-        subprocess.run(git + ["init", "-q", str(self.project)], check=True)
-        allow_file = {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "protocol.file.allow", "GIT_CONFIG_VALUE_0": "always"}
-        with mock.patch.dict(os.environ, allow_file):  # Git refuses local-path submodules by default
-            code, out, err = run(str(self.project), "--name", "Demo", "--add-submodule", str(origin))
-        self.assertEqual(code, 0, err)
-        self.assertTrue((self.project / ".standards/engineering-standard/INDEX.md").is_file())
-        self.assertIn("path = .standards/engineering-standard", self.read(".gitmodules"))
-        self.assertNotIn("does not exist yet", out)
 
 
 if __name__ == "__main__":
